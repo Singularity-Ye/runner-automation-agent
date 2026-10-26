@@ -131,7 +131,8 @@ class PlaywrightBrowserSession:
 
     def send_action(self, action: str) -> bool:
         """
-        Dispatches virtual keyboard events to the browser DOM without touching OS physical keyboard.
+        Dispatches virtual keyboard and swipe events directly to the game iframe canvas.
+        Completely bypasses OS keyboard and handles cross-origin iframe barriers.
         """
         if action == "NOOP":
             return False
@@ -140,29 +141,83 @@ class PlaywrightBrowserSession:
         if now - self.last_action_time < self.cooldown_seconds:
             return False
 
-        key_map = {
-            "UP": "ArrowUp",
-            "DOWN": "ArrowDown",
-            "LEFT": "ArrowLeft",
-            "RIGHT": "ArrowRight"
+        key_details = {
+            "UP": ("ArrowUp", "ArrowUp", 38),
+            "DOWN": ("ArrowDown", "ArrowDown", 40),
+            "LEFT": ("ArrowLeft", "ArrowLeft", 37),
+            "RIGHT": ("ArrowRight", "ArrowRight", 39)
         }
 
-        target_key = key_map.get(action)
-        if target_key:
-            self.page.keyboard.press(target_key)
-            self.last_action_time = now
-            return True
+        entry = key_details.get(action)
+        if not entry:
+            return False
 
-        return False
+        target_key, code_name, key_code = entry
+
+        # 1. Direct canvas locator press in game iframe
+        if self.canvas:
+            try:
+                self.canvas.press(target_key, timeout=300)
+            except Exception:
+                pass
+
+        # 2. Synthetic KeyboardEvent + Swipe gesture inside game iframe
+        if self.game_frame:
+            try:
+                js_code = f"""() => {{
+                    const c = document.querySelector('canvas');
+                    if (c) c.focus();
+                    const opts = {{ key: '{target_key}', code: '{code_name}', keyCode: {key_code}, which: {key_code}, bubbles: true, cancelable: true }};
+                    const kd = new KeyboardEvent('keydown', opts);
+                    const ku = new KeyboardEvent('keyup', opts);
+                    window.dispatchEvent(kd);
+                    document.dispatchEvent(kd);
+                    if (c) c.dispatchEvent(kd);
+                    window.dispatchEvent(ku);
+                    document.dispatchEvent(ku);
+                    if (c) c.dispatchEvent(ku);
+
+                    // Touch/Drag swipe simulation for mobile Unity WebGL
+                    if (c) {{
+                        const rect = c.getBoundingClientRect();
+                        const cx = rect.width / 2;
+                        const cy = rect.height / 2;
+                        let tx = cx, ty = cy;
+                        if ('{action}' === 'UP') ty -= 160;
+                        if ('{action}' === 'DOWN') ty += 160;
+                        if ('{action}' === 'LEFT') tx -= 160;
+                        if ('{action}' === 'RIGHT') tx += 160;
+                        c.dispatchEvent(new MouseEvent('mousedown', {{ clientX: cx, clientY: cy, bubbles: true }}));
+                        c.dispatchEvent(new MouseEvent('mousemove', {{ clientX: tx, clientY: ty, bubbles: true }}));
+                        c.dispatchEvent(new MouseEvent('mouseup', {{ clientX: tx, clientY: ty, bubbles: true }}));
+                    }}
+                }}"""
+                self.game_frame.evaluate(js_code)
+            except Exception:
+                pass
+
+        self.last_action_time = now
+        return True
 
     def trigger_game_start(self):
         """
-        Clicks or presses space/Enter to start running.
+        Focuses canvas and triggers game start via Space / Click.
         """
         try:
-            self.canvas.click()
-            time.sleep(0.3)
-            self.page.keyboard.press("Space")
+            if self.canvas:
+                self.canvas.click(timeout=2000)
+                time.sleep(0.15)
+                self.canvas.press("Space", timeout=1000)
+            if self.game_frame:
+                self.game_frame.evaluate("""() => {
+                    const c = document.querySelector('canvas');
+                    if (c) c.focus();
+                    const opts = { key: ' ', code: 'Space', keyCode: 32, which: 32, bubbles: true, cancelable: true };
+                    window.dispatchEvent(new KeyboardEvent('keydown', opts));
+                    document.dispatchEvent(new KeyboardEvent('keydown', opts));
+                    window.dispatchEvent(new KeyboardEvent('keyup', opts));
+                    document.dispatchEvent(new KeyboardEvent('keyup', opts));
+                }""")
         except Exception:
             pass
 
