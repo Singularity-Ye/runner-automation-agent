@@ -32,7 +32,8 @@ class PlaywrightBrowserSession:
         self.cooldown_seconds = cooldown_seconds
         self.user_data_dir = Path(user_data_dir) if user_data_dir else DEFAULT_USER_DATA_DIR
         self.user_data_dir.mkdir(exist_ok=True)
-        self.last_action_time = 0.0
+        self.last_action_time = float('-inf')
+        self.last_action_error = None
 
         self.playwright = None
         self.context: Optional[BrowserContext] = None
@@ -134,33 +135,36 @@ class PlaywrightBrowserSession:
         Dispatches virtual control events directly to the game engine controller inside iframe.
         Instantaneous response, immune to focus loss or cross-origin barriers.
         """
+        self.last_action_error = None
         if action == "NOOP":
             return False
+        if action not in {"UP", "DOWN", "LEFT", "RIGHT"}:
+            self.last_action_error = f"Unsupported action: {action}"
+            return False
 
-        now = time.time()
+        now = time.monotonic()
         if now - self.last_action_time < self.cooldown_seconds:
+            self.last_action_error = "Action cooldown"
             return False
 
         if self.game_frame:
             try:
-                js_code = f"""() => {{
-                    const m = {{ preventDefault: () => {{}}, stopPropagation: () => {{}} }};
-                    if (window.game && window.game.controller) {{
-                        if ('{action}' === 'UP') window.game.controller.pressUp(m);
-                        else if ('{action}' === 'DOWN') window.game.controller.pressDown(m);
-                        else if ('{action}' === 'LEFT') window.game.controller.pressLeft(m);
-                        else if ('{action}' === 'RIGHT') window.game.controller.pressRight(m);
-                        return true;
-                    }}
-                    return false;
-                }}"""
-                self.game_frame.evaluate(js_code)
-                self.last_action_time = now
-                return True
-            except Exception:
-                pass
+                sent = self.game_frame.evaluate("""action => {
+                    const controller = window.game && window.game.controller;
+                    const method = {UP:'pressUp', DOWN:'pressDown', LEFT:'pressLeft', RIGHT:'pressRight'}[action];
+                    if (!controller || typeof controller[method] !== 'function') return false;
+                    controller[method]({preventDefault() {}, stopPropagation() {}});
+                    return true;
+                }""", action)
+                if sent is True:
+                    self.last_action_time = now
+                    return True
+                self.last_action_error = "Game controller is unavailable"
+            except Exception as exc:
+                self.last_action_error = str(exc)
+        else:
+            self.last_action_error = "Game frame is unavailable"
 
-        self.last_action_time = now
         return False
 
     def trigger_game_start(self):

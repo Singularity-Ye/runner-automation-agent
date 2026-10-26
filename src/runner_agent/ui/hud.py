@@ -84,7 +84,11 @@ class RunnerHUD:
         # Lane & Action
         curr_lane_str = ["LEFT", "CENTER", "RIGHT"][decision.target_lane] if 0 <= decision.target_lane <= 2 else "UNKNOWN"
         action_text = f"Lane: {curr_lane_str} | Action: {decision.action}"
+        if decision.action != "NOOP":
+            action_text += " SENT" if decision.dispatched else " NOT SENT"
         action_color = (0, 255, 0) if decision.action == "NOOP" else (0, 215, 255)
+        if decision.blocked:
+            action_color = (0, 0, 255)
         cv2.putText(hud_frame, action_text, (12, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.62, action_color, 2)
 
         # Reason & FPS

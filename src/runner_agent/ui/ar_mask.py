@@ -19,7 +19,7 @@ import win32api
 import win32con
 
 from ..decision.perspective import PerspectiveMapper
-from ..decision.subway import DecisionResult
+from ..decision.subway import DecisionConfig, DecisionResult
 from ..perception.schema import ObstacleEntity
 
 TRANSPARENT_KEY = "#000001"
@@ -43,6 +43,7 @@ class SubwayARMask:
         self.top = region["top"]
 
         self.root = tk.Tk()
+        self.root.withdraw()
         self.root.title("SubwaySurfersARMask")
         self.root.overrideredirect(True)
         self.root.geometry(f"{self.width}x{self.height}+{self.left}+{self.top}")
@@ -59,8 +60,10 @@ class SubwayARMask:
         )
         self.canvas.pack(fill="both", expand=True)
 
-        self.root.update()
+        self.root.update_idletasks()
         self._setup_win32_styles()
+        self.root.deiconify()
+        self.root.update()
 
         self.autopilot_enabled = True
         self.last_f8_state = False
@@ -69,22 +72,29 @@ class SubwayARMask:
 
     def _setup_win32_styles(self):
         user32 = ctypes.windll.user32
-        hwnd = user32.FindWindowW(None, "SubwaySurfersARMask")
-        if not hwnd:
-            hwnd = self.root.winfo_id()
-            hwnd = user32.GetParent(hwnd) or hwnd
+        # Use this Tk window's handle, never another instance with the same title.
+        user32.GetParent.argtypes = [ctypes.c_void_p]
+        user32.GetParent.restype = ctypes.c_void_p
+        user32.SetWindowDisplayAffinity.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+        user32.SetWindowDisplayAffinity.restype = ctypes.c_bool
+        user32.GetWindowLongW.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        user32.SetWindowLongW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_long]
+        hwnd = user32.GetParent(self.root.winfo_id()) or self.root.winfo_id()
 
         GWL_EXSTYLE = -20
         WS_EX_LAYERED = 0x00080000
         WS_EX_TRANSPARENT = 0x00000020
         WS_EX_TOOLWINDOW = 0x00000080
+        WS_EX_NOACTIVATE = 0x08000000
 
         old_style = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
-        user32.SetWindowLongW(hwnd, GWL_EXSTYLE, old_style | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW)
+        user32.SetWindowLongW(hwnd, GWL_EXSTYLE, old_style | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)
 
         # Exclude this window from desktop captures (e.g. BitBlt / mss)
         WDA_EXCLUDEFROMCAPTURE = 0x00000011
-        user32.SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE)
+        if not user32.SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE):
+            self.root.destroy()
+            raise RuntimeError("Windows could not exclude the AR overlay from screen capture")
 
     def poll_hotkeys(self) -> bool:
         """
@@ -160,16 +170,18 @@ class SubwayARMask:
         c.create_line(lb_far * w, hy, lb_near * w, ny, fill=COLOR_BLUE, width=2, dash=(6, 3))
         c.create_line(rb_far * w, hy, rb_near * w, ny, fill=COLOR_BLUE, width=2, dash=(6, 3))
 
-        # Danger Reaction Line (y = 0.45)
-        danger_y = 0.45 * h
-        dl_b, dr_b = self.mapper.get_lane_boundaries(0.45)
-        c.create_line(dl_b * w - 50, danger_y, dr_b * w + 50, danger_y, fill=COLOR_RED, width=2, dash=(4, 2))
-        c.create_text(
-            w // 2, danger_y - 10,
-            text="── [ 碰撞判定危险线 HORIZON ] ──",
-            fill=COLOR_RED,
-            font=("Consolas", 9, "bold")
-        )
+        # These are configurable trigger lines, not measured collision boundaries.
+        config = DecisionConfig()
+        for norm_y, color, label in (
+            (config.lethal_trigger_y, COLOR_RED, "列车规避触发线"),
+            (config.jump_trigger_y, COLOR_ORANGE, "跳跃/翻滚触发线"),
+        ):
+            danger_y = norm_y * h
+            dl_b, dr_b = self.mapper.get_lane_boundaries(norm_y)
+            c.create_line(dl_b * w - 50, danger_y, dr_b * w + 50, danger_y,
+                          fill=color, width=2, dash=(4, 2))
+            c.create_text(w // 2, danger_y - 10, text=label, fill=color,
+                          font=("Consolas", 9, "bold"))
 
         # 3. Draw Detected Obstacles (高亮目标框与标签)
         for ent in entities:
@@ -288,7 +300,13 @@ class SubwayARMask:
             "NOOP": "● 巡航保持 (STAY)"
         }
         action_str = action_map.get(decision.action, decision.action)
+        if decision.blocked:
+            action_str = "无法安全规避，需人工干预"
+        if decision.action != "NOOP":
+            action_str += " [已派发]" if decision.dispatched else " [未派发]"
         action_color = COLOR_GREEN if decision.action == "NOOP" else COLOR_YELLOW
+        if decision.blocked:
+            action_color = COLOR_RED
         if decision.action in ("LEFT", "RIGHT", "UP", "DOWN") and (lt > 0.6 or ct > 0.6 or rt > 0.6):
             action_color = COLOR_RED
 

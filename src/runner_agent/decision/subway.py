@@ -1,186 +1,226 @@
+"""Conservative three-lane decisions with explicit input acknowledgement.
+
+Obstacle layout is never evidence of the player's lane. Without a player
+observation, current_lane is an estimate based on successfully dispatched inputs.
+"""
+
+import math
 import time
-from dataclasses import dataclass
-from typing import List, Dict, Tuple
+from collections import deque
+from dataclasses import dataclass, field
+
 from ..perception.schema import ObstacleEntity
 from .perspective import PerspectiveMapper
 
+
+@dataclass(frozen=True)
+class DecisionConfig:
+    lane_danger_limit: float = 0.40
+    lethal_trigger_y: float = 0.45
+    jump_trigger_y: float = 0.68
+    roll_trigger_y: float = 0.68
+    jump_seconds: float = 0.65
+    roll_seconds: float = 0.55
+    lane_change_seconds: float = 0.30
+    obstacle_memory_seconds: float = 0.30
+    threat_decay_seconds: float = 0.15
+    # Short-horizon screen motion compensates frame age, not world-space physics.
+    input_lead_seconds: float = 0.08
+    max_prediction_y: float = 0.12
+    max_frame_age_seconds: float = 0.30
+
+
 @dataclass
 class DecisionResult:
-    action: str          # 'NOOP', 'UP', 'DOWN', 'LEFT', 'RIGHT'
+    action: str
     reason: str
     target_lane: int
-    lane_threats: List[float]
+    lane_threats: list[float]
+    source_lane: int = 1
+    obstacle_id: int | None = None
+    dispatched: bool | None = None
+    blocked: bool = False
+
+
+@dataclass
+class _Approach:
+    """Nearest encounter of a given class in one lane; not a full tracker."""
+
+    ident: int
+    bottom_y: float
+    last_seen: float
+    handled: bool = False
+    samples: deque = field(default_factory=lambda: deque(maxlen=6))
+
+    @property
+    def velocity(self) -> float:
+        if len(self.samples) < 2:
+            return 0.0
+        t0, y0 = self.samples[0]
+        t1, y1 = self.samples[-1]
+        return max(0.0, (y1 - y0) / (t1 - t0)) if t1 - t0 >= 0.04 else 0.0
+
 
 class SubwayDecisionEngine:
-    def __init__(self, mapper: PerspectiveMapper | None = None):
+    PLAYER_CLASSES = {"character", "player", "boy"}
+
+    def __init__(self, mapper: PerspectiveMapper | None = None,
+                 config: DecisionConfig | None = None, initial_lane: int = 1):
         self.mapper = mapper or PerspectiveMapper()
-        self.current_lane = 1  # 0: Left, 1: Center, 2: Right (game starts in center)
+        self.config = config or DecisionConfig()
+        self.reset(initial_lane)
+
+    def reset(self, initial_lane: int = 1):
+        if initial_lane not in (0, 1, 2):
+            raise ValueError("initial_lane must be 0, 1, or 2")
+        self.current_lane = initial_lane
         self.smooth_threats = [0.0, 0.0, 0.0]
         self.airborne_until = 0.0
         self.lane_locked_until = 0.0
+        self._lethal_until = [-math.inf] * 3
+        self._last_evaluation = None
+        self._approaches: dict[tuple[int, str], _Approach] = {}
+        self._next_id = 0
+        self._proposal: DecisionResult | None = None
 
-    def evaluate(self, entities: List[ObstacleEntity]) -> DecisionResult:
-        """
-        Takes detected entities, calculates perspective track mapping,
-        computes temporal continuous threat scores per lane, and executes safe non-erratic avoidance.
-        """
-        now = time.time()
-        obstacles_in_lanes: Dict[int, List[ObstacleEntity]] = {0: [], 1: [], 2: []}
+    def _observe_lane(self, entities, observed_lane):
+        if observed_lane is not None:
+            if observed_lane not in (0, 1, 2):
+                raise ValueError("observed_lane must be 0, 1, or 2")
+            self.current_lane = observed_lane
+            return
+        players = [e for e in entities if e.name in self.PLAYER_CLASSES
+                   and e.confidence >= 0.5 and e.norm_bottom_y >= 0.50]
+        if players:
+            player = max(players, key=lambda e: e.confidence)
+            # Use the player's ground plane even while the sprite is jumping.
+            self.current_lane = self.mapper.classify_lane(
+                player.norm_center_x, self.mapper.near_y)
 
-        for ent in entities:
-            # The ground contact point of the obstacle strictly defines which track it is on.
-            lane_idx = self.mapper.classify_lane(ent.norm_center_x, ent.norm_bottom_y)
-            obstacles_in_lanes[lane_idx].append(ent)
+    def _update_approaches(self, by_lane, sample_at):
+        nearest = {}
+        for lane, items in by_lane.items():
+            for obs in items:
+                key = (lane, obs.name)
+                if key not in nearest or obs.norm_bottom_y > nearest[key].norm_bottom_y:
+                    nearest[key] = obs
+        for key, obs in nearest.items():
+            old = self._approaches.get(key)
+            # A receding nearest object indicates the next obstacle in that lane.
+            if (old is None or sample_at - old.last_seen > self.config.obstacle_memory_seconds
+                    or obs.norm_bottom_y < old.bottom_y - 0.12):
+                self._next_id += 1
+                old = _Approach(self._next_id, obs.norm_bottom_y, sample_at)
+                self._approaches[key] = old
+            if not old.samples or sample_at > old.last_seen:
+                old.samples.append((sample_at, obs.norm_bottom_y))
+            old.bottom_y = obs.norm_bottom_y
+            old.last_seen = sample_at
+        self._approaches = {
+            k: v for k, v in self._approaches.items()
+            if sample_at - v.last_seen <= self.config.obstacle_memory_seconds
+        }
 
-        # 1. Calculate raw threat score for each lane (0.0=safe, 1.0=imminent collision)
-        raw_threats = [0.0, 0.0, 0.0]
-        for l in range(3):
-            for obs in obstacles_in_lanes[l]:
-                y = obs.norm_bottom_y
-                if y >= 0.30:
-                    depth_ratio = min(1.0, max(0.0, (y - 0.30) / 0.40))
-                    if obs.is_lethal:
-                        score = min(1.0, 0.45 + 0.55 * depth_ratio)
-                    elif obs.is_jump or obs.is_roll:
-                        score = min(0.70, 0.20 + 0.50 * depth_ratio)
-                    else:
-                        score = 0.05
-                    raw_threats[l] = max(raw_threats[l], score)
+    def evaluate(self, entities: list[ObstacleEntity], *, observed_lane: int | None = None,
+                 captured_at: float | None = None, now: float | None = None) -> DecisionResult:
+        now = time.monotonic() if now is None else now
+        sample_at = now if captured_at is None else min(now, captured_at)
+        self._proposal = None
+        if now - sample_at > self.config.max_frame_age_seconds:
+            return DecisionResult("NOOP", "画面已过期，等待新帧", self.current_lane,
+                                  list(self.smooth_threats), self.current_lane)
+        self._observe_lane(entities, observed_lane)
+        by_lane: dict[int, list[ObstacleEntity]] = {0: [], 1: [], 2: []}
+        for obs in entities:
+            if obs.is_lethal or obs.is_jump or obs.is_roll:
+                lane = self.mapper.classify_lane(obs.norm_center_x, obs.norm_bottom_y)
+                by_lane[lane].append(obs)
+        self._update_approaches(by_lane, sample_at)
 
-        # 2. Fast Decay Smoothing (clears stale obstacles quickly, zero ghost threats)
-        for l in range(3):
-            if raw_threats[l] > self.smooth_threats[l]:
-                self.smooth_threats[l] = raw_threats[l]
-            else:
-                self.smooth_threats[l] = max(0.0, self.smooth_threats[l] * 0.40)
+        raw = [0.0, 0.0, 0.0]
+        for lane, items in by_lane.items():
+            if any(o.is_lethal for o in items):
+                self._lethal_until[lane] = now + self.config.obstacle_memory_seconds
+            for obs in items:
+                if obs.norm_bottom_y < 0.30:
+                    continue
+                depth = min(1.0, (obs.norm_bottom_y - 0.30) / 0.40)
+                score = 0.45 + 0.55 * depth if obs.is_lethal else min(0.70, 0.20 + 0.50 * depth)
+                raw[lane] = max(raw[lane], score)
+        dt = 0.0 if self._last_evaluation is None else max(0.0, now - self._last_evaluation)
+        decay = math.exp(-dt / self.config.threat_decay_seconds)
+        # Never decay below an obstacle that is still visible, including equal scores.
+        self.smooth_threats = [max(r, old * decay) for r, old in zip(raw, self.smooth_threats)]
+        self._last_evaluation = now
+        threats = [round(t, 3) for t in self.smooth_threats]
+        lethal = [now <= until for until in self._lethal_until]
+        safe = [not lethal[lane] and self.smooth_threats[lane] < self.config.lane_danger_limit
+                for lane in range(3)]
+        corridor = not safe[0] and not safe[2] and not lethal[1]
 
-        lane_threats = [round(x, 2) for x in self.smooth_threats]
+        def result(action, reason, target=None, encounter=None, blocked=False):
+            d = DecisionResult(action, reason, self.current_lane if target is None else target,
+                               threats, self.current_lane,
+                               encounter.ident if encounter is not None else None,
+                               blocked=blocked)
+            if action != "NOOP":
+                self._proposal = d
+            return d
 
-        # 3. Contextual Lane Self-Healing (环境几何反向推导车道)
-        # If Left and Right both have oncoming trains, Jake physically CANNOT be on Left or Right; he is in Center!
-        if lane_threats[0] >= 0.50 and lane_threats[2] >= 0.50 and lane_threats[1] < 0.40:
-            self.current_lane = 1
-        elif lane_threats[0] >= 0.50 and lane_threats[1] >= 0.50 and lane_threats[2] < 0.40:
-            self.current_lane = 2
-        elif lane_threats[1] >= 0.50 and lane_threats[2] >= 0.50 and lane_threats[0] < 0.40:
-            self.current_lane = 0
+        if now < self.lane_locked_until:
+            return result("NOOP", "等待变道稳定，禁止连续横跳")
+        if corridor and self.current_lane != 1:
+            return result("NOOP", "两侧封闭，车道待确认；禁止横向动作", blocked=True)
 
-        # Check immediate threat in player's current lane (reaction zone: y between 0.38 and 0.90)
-        current_threats = [o for o in obstacles_in_lanes[self.current_lane] if 0.38 <= o.norm_bottom_y <= 0.90]
+        def due(obs):
+            encounter = self._approaches[(self.current_lane, obs.name)]
+            line = (self.config.lethal_trigger_y if obs.is_lethal else
+                    self.config.roll_trigger_y if obs.is_roll else self.config.jump_trigger_y)
+            compensation = min(self.config.max_prediction_y, encounter.velocity *
+                               (max(0.0, now - sample_at) + self.config.input_lead_seconds))
+            return obs.norm_bottom_y + compensation >= line
 
-        # 4. SAFETY CORRIDOR LOCK (两侧夹心安全走廊绝对锁定)
-        # When Left and Right both have trains, Center is the ONLY life path!
-        # Strictly forbid lateral steering into side trains!
-        if lane_threats[0] >= 0.50 and lane_threats[2] >= 0.50 and self.current_lane == 1:
-            has_center_lethal = any(o.is_lethal and o.norm_bottom_y >= 0.45 for o in current_threats)
-            if not has_center_lethal:
-                # Center is clear or only has jump/roll barriers
-                if current_threats:
-                    current_threats.sort(key=lambda o: o.norm_bottom_y, reverse=True)
-                    imm = current_threats[0]
-                    if imm.is_jump:
-                        self.airborne_until = now + 0.35
-                        return DecisionResult(action="UP", reason="安全走廊锁定：起跳翻越", target_lane=1, lane_threats=lane_threats)
-                    elif imm.is_roll:
-                        self.airborne_until = now + 0.30
-                        return DecisionResult(action="DOWN", reason="安全走廊锁定：翻滚钻越", target_lane=1, lane_threats=lane_threats)
-                return DecisionResult(
-                    action="NOOP",
-                    reason="两侧列车夹道，死守中路安全走廊",
-                    target_lane=1,
-                    lane_threats=lane_threats
-                )
+        current = by_lane[self.current_lane]
+        approaching_trains = [o for o in current if o.is_lethal and due(o)]
+        if approaching_trains:
+            # A lethal object may only cause a safe adjacent change, never UP/DOWN.
+            candidates = [lane for lane in (self.current_lane - 1, self.current_lane + 1)
+                          if 0 <= lane <= 2 and safe[lane] and not corridor]
+            if candidates:
+                target = min(candidates, key=lambda lane: (self.smooth_threats[lane], lane))
+                return result("LEFT" if target < self.current_lane else "RIGHT",
+                              "前方列车：切向已检查的相邻空道", target)
+            return result("NOOP", "前方列车且无安全变道；无刹车动作，需人工干预", blocked=True)
 
-        # 5. Airborne state check: only blocks if NO lethal threat is rushing into our lane!
-        has_imminent_lethal = any(o.is_lethal and o.norm_bottom_y >= 0.44 for o in current_threats)
-        if now < self.airborne_until and not has_imminent_lethal:
-            return DecisionResult(
-                action="NOOP",
-                reason="腾空翻越保护中",
-                target_lane=self.current_lane,
-                lane_threats=lane_threats
-            )
-        elif has_imminent_lethal:
-            self.airborne_until = 0.0
+        if now < self.airborne_until:
+            return result("NOOP", "等待跳跃/翻滚完成")
+        barriers = [o for o in current if not o.is_lethal and due(o)]
+        if barriers:
+            obs = max(barriers, key=lambda o: o.norm_bottom_y)
+            encounter = self._approaches[(self.current_lane, obs.name)]
+            if encounter.handled:
+                return result("NOOP", "当前障碍已处理，等待通过")
+            return result("DOWN" if obs.is_roll else "UP",
+                          ("中路走廊保持：" if corridor else "") + f"处理近距障碍 {obs.name}",
+                          encounter=encounter)
+        return result("NOOP", "中路走廊锁定，等待障碍进入动作窗口" if corridor else "保持车道，等待动作窗口")
 
-        action = "NOOP"
-        reason = "当前跑道安全"
-
-        if current_threats:
-            # Sort closest obstacle first
-            current_threats.sort(key=lambda o: o.norm_bottom_y, reverse=True)
-            imm = current_threats[0]
-
-            if imm.is_jump and not has_imminent_lethal:
-                action = "UP"
-                reason = f"翻越矮路障: {imm.name}"
-                self.airborne_until = now + 0.35
-            elif imm.is_roll and not has_imminent_lethal:
-                action = "DOWN"
-                reason = f"钻越横木: {imm.name}"
-                self.airborne_until = now + 0.30
-            elif imm.is_lethal:
-                # Lethal obstacle (Train / Wall) -> Must switch to an open lane!
-                if self.current_lane == 1:
-                    left_danger = lane_threats[0]
-                    right_danger = lane_threats[2]
-
-                    # Only steer into a lane that is genuinely open (< 0.40)
-                    if left_danger < 0.40 and right_danger < 0.40:
-                        if left_danger <= right_danger:
-                            action = "LEFT"
-                            self.current_lane = 0
-                            self.lane_locked_until = now + 0.35
-                            reason = f"左道绝对安全({left_danger:.2f})，避开中路列车"
-                        else:
-                            action = "RIGHT"
-                            self.current_lane = 2
-                            self.lane_locked_until = now + 0.35
-                            reason = f"右道绝对安全({right_danger:.2f})，避开中路列车"
-                    elif left_danger < 0.40:
-                        action = "LEFT"
-                        self.current_lane = 0
-                        self.lane_locked_until = now + 0.35
-                        reason = f"避开中路列车，切向通畅左道({left_danger:.2f})"
-                    elif right_danger < 0.40:
-                        action = "RIGHT"
-                        self.current_lane = 2
-                        self.lane_locked_until = now + 0.35
-                        reason = f"避开中路列车，切向通畅右道({right_danger:.2f})"
-                    else:
-                        # Both sides are blocked by trains!
-                        # NEVER steer into them! Hold center and emergency jump
-                        action = "UP"
-                        self.airborne_until = now + 0.40
-                        reason = "两翼列车包夹，严防侧撞，尝试紧急起跳"
-
-                elif self.current_lane == 0:
-                    center_danger = lane_threats[1]
-                    if center_danger < 0.50:
-                        action = "RIGHT"
-                        self.current_lane = 1
-                        self.lane_locked_until = now + 0.35
-                        reason = f"避开左道列车({imm.name})，切向中道(中道威胁:{center_danger:.2f})"
-                    else:
-                        action = "UP"
-                        self.airborne_until = now + 0.40
-                        reason = "中道亦有阻碍，紧急起跳"
-
-                elif self.current_lane == 2:
-                    center_danger = lane_threats[1]
-                    if center_danger < 0.50:
-                        action = "LEFT"
-                        self.current_lane = 1
-                        self.lane_locked_until = now + 0.35
-                        reason = f"避开右道列车({imm.name})，切向中道(中道威胁:{center_danger:.2f})"
-                    else:
-                        action = "UP"
-                        self.airborne_until = now + 0.40
-                        reason = "中道亦有阻碍，紧急起跳"
-
-        return DecisionResult(
-            action=action,
-            reason=reason,
-            target_lane=self.current_lane,
-            lane_threats=lane_threats
-        )
+    def acknowledge(self, decision: DecisionResult, sent: bool, *, now: float | None = None) -> bool:
+        """Commit an estimate only after dispatch. This does not prove game acceptance."""
+        decision.dispatched = bool(sent)
+        if decision is not self._proposal:
+            return False
+        self._proposal = None
+        if not sent:
+            return False
+        now = time.monotonic() if now is None else now
+        if decision.action in ("LEFT", "RIGHT"):
+            self.current_lane = decision.target_lane
+            self.lane_locked_until = now + self.config.lane_change_seconds
+        else:
+            self.airborne_until = now + (self.config.jump_seconds if decision.action == "UP"
+                                         else self.config.roll_seconds)
+            for encounter in self._approaches.values():
+                if encounter.ident == decision.obstacle_id:
+                    encounter.handled = True
+        return True

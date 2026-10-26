@@ -35,7 +35,7 @@ def main():
     print("  3. 运行期间您可以自由打字、写代码、看视频，AI 在沙盒内自主狂飙！\n")
 
     print(f"[*] 正在加载训练权重: {WEIGHTS_PATH}")
-    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=480)
+    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640)
     print("[+] YOLO11n 跑酷感知模型加载成功！")
 
     mapper = PerspectiveMapper()
@@ -60,6 +60,7 @@ def main():
 
         while True:
             # 1. Grab raw game frame directly from canvas
+            captured_at = time.monotonic()
             frame = session.grab()
             if frame is None or frame.size == 0:
                 continue
@@ -68,10 +69,13 @@ def main():
             entities, raw_result = detector.detect(frame)
 
             # 3. Decision (3D perspective threat scoring)
-            decision = decision_engine.evaluate(entities)
+            decision = decision_engine.evaluate(entities, captured_at=captured_at)
 
             # 4. Action (Virtual DOM keystroke dispatch)
-            session.send_action(decision.action)
+            sent = session.send_action(decision.action)
+            decision_engine.acknowledge(decision, sent)
+            if decision.action != "NOOP" and not sent:
+                decision.reason += f" [未派发: {session.last_action_error}]"
 
             # 5. Visual Telemetry Overlay
             annotated_frame = raw_result.plot()

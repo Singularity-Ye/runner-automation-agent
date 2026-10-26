@@ -54,7 +54,7 @@ def main():
     print(f"\n[+] 截图监控区域已锚定: Left={capture.region['left']}, Top={capture.region['top']}, Width={capture.width}, Height={capture.height}")
 
     print(f"[*] 正在加载训练权重: {WEIGHTS_PATH}")
-    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=480)
+    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640)
     print("[+] YOLO11n 跑酷感知模型加载成功！")
 
     mapper = PerspectiveMapper()
@@ -77,16 +77,18 @@ def main():
     try:
         while True:
             # 1. Capture screen
+            captured_at = time.monotonic()
             frame = capture.grab()
 
             # 2. Perception (YOLO detection)
             entities, raw_result = detector.detect(frame)
 
             # 3. Decision (3D Perspective threat scoring & lane choice)
-            decision = decision_engine.evaluate(entities)
+            decision = decision_engine.evaluate(entities, captured_at=captured_at)
 
             # 4. Action (Debounced physical keyboard stroke)
-            controller.execute(decision.action)
+            sent = controller.execute(decision.action)
+            decision_engine.acknowledge(decision, sent)
 
             # 5. Telemetry & HUD Visualization
             annotated_frame = raw_result.plot()

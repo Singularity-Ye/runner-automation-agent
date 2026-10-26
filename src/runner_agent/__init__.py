@@ -1,28 +1,27 @@
-"""
-Runner Automation Agent - High-performance modular game automation framework.
-"""
+"""Public components, loaded on demand so core logic and --help need no GUI."""
 
-from .capture.screen import MssScreenCapture
-from .capture.playwright_browser import PlaywrightBrowserSession
-from .perception.schema import ObstacleEntity
-from .perception.detector import RunnerDetector
-from .decision.perspective import PerspectiveMapper
-from .decision.subway import SubwayDecisionEngine, DecisionResult
-from .control.keyboard import KeyboardActionController
-from .ui.hud import RunnerHUD
-from .ui.stream_server import LiveStreamBroadcaster
-from .ui.ar_mask import SubwayARMask
+from importlib import import_module
 
-__all__ = [
-    "MssScreenCapture",
-    "PlaywrightBrowserSession",
-    "ObstacleEntity",
-    "RunnerDetector",
-    "PerspectiveMapper",
-    "SubwayDecisionEngine",
-    "DecisionResult",
-    "KeyboardActionController",
-    "RunnerHUD",
-    "LiveStreamBroadcaster",
-    "SubwayARMask",
-]
+_EXPORTS = {
+    "MssScreenCapture": ".capture.screen",
+    "PlaywrightBrowserSession": ".capture.playwright_browser",
+    "ObstacleEntity": ".perception.schema",
+    "RunnerDetector": ".perception.detector",
+    "PerspectiveMapper": ".decision.perspective",
+    "SubwayDecisionEngine": ".decision.subway",
+    "DecisionResult": ".decision.subway",
+    "DecisionConfig": ".decision.subway",
+    "KeyboardActionController": ".control.keyboard",
+    "RunnerHUD": ".ui.hud",
+    "LiveStreamBroadcaster": ".ui.stream_server",
+    "SubwayARMask": ".ui.ar_mask",
+}
+__all__ = list(_EXPORTS)
+
+
+def __getattr__(name):
+    if name not in _EXPORTS:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(import_module(_EXPORTS[name], __name__), name)
+    globals()[name] = value
+    return value

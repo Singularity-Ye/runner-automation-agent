@@ -40,7 +40,7 @@ def main():
 
     # 2. Init AI Perception & Decision Pipeline
     print(f"[*] 正在加载训练权重: {WEIGHTS_PATH}")
-    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=480)
+    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640)
     print("[+] YOLO11n 跑酷感知模型加载成功！")
 
     show_window = "--no-window" not in sys.argv
@@ -67,9 +67,9 @@ def main():
         print(" -> 请打开浏览器访问: http://127.0.0.1:18765 观看实时画面！")
         print(" -> 按 Q 键退出投屏会话。\n")
 
-        empty_streak = 0
         while True:
             # 1. Grab raw game frame via sub-10ms WebGL toDataURL
+            captured_at = time.monotonic()
             frame = session.grab()
             if frame is None or frame.size == 0:
                 continue
@@ -77,20 +77,14 @@ def main():
             # 2. Perception (YOLO detection)
             entities, raw_result = detector.detect(frame)
 
-            # Auto-restart if game over (no obstacles on screen for >2.5s)
-            if len(entities) == 0:
-                empty_streak += 1
-                if empty_streak > 100:
-                    session.trigger_game_start()
-                    empty_streak = 0
-            else:
-                empty_streak = 0
-
             # 3. Decision (3D perspective threat scoring)
-            decision = decision_engine.evaluate(entities)
+            decision = decision_engine.evaluate(entities, captured_at=captured_at)
 
             # 4. Action (Virtual DOM keystroke dispatch)
-            session.send_action(decision.action)
+            sent = session.send_action(decision.action)
+            decision_engine.acknowledge(decision, sent)
+            if decision.action != "NOOP" and not sent:
+                decision.reason += f" [未派发: {session.last_action_error}]"
 
             # 5. Visual Telemetry Overlay
             annotated_frame = raw_result.plot()

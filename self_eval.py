@@ -11,7 +11,6 @@ Runs an autonomous test flight in the Playwright sandbox without human intervent
 import sys
 import time
 import json
-from collections import deque
 from pathlib import Path
 import cv2
 import numpy as np
@@ -28,14 +27,15 @@ from runner_agent import (
 )
 
 WEIGHTS_PATH = Path(__file__).resolve().parent / "datasets" / "subway-surfers" / "runs" / "benchmark-real" / "weights" / "best.pt"
-OUTPUT_DIR = Path(r"C:\Users\Yhx06\.gemini\antigravity\brain\404e5f29-8608-44f9-bf61-5bd18776810b")
+OUTPUT_DIR = Path(__file__).resolve().parent / "artifacts" / "self-eval"
 
 def run_autonomous_flight(duration_seconds: int = 50):
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     print("=" * 70)
     print(f" 🛸 开始自主无人值守长程飞行巡检 (Autonomous Endurance Test: {duration_seconds}s)")
     print("=" * 70)
 
-    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=480)
+    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640)
     mapper = PerspectiveMapper()
     decision_engine = SubwayDecisionEngine(mapper=mapper)
 
@@ -52,12 +52,15 @@ def run_autonomous_flight(duration_seconds: int = 50):
         "target_duration": duration_seconds,
         "total_frames": 0,
         "action_counts": {"NOOP": 0, "UP": 0, "DOWN": 0, "LEFT": 0, "RIGHT": 0},
+        "decision_counts": {"NOOP": 0, "UP": 0, "DOWN": 0, "LEFT": 0, "RIGHT": 0},
+        "frames": [],
         "critical_incidents": [],
-        "survival_time": 0.0,
-        "is_game_over": False
+        "elapsed_seconds": 0.0,
+        "survival_time": None,
+        "is_game_over": None,
+        "game_over_detection": "not_implemented"
     }
 
-    rolling_buffer = deque(maxlen=40)
     critical_snapshots_saved = 0
     last_progress_log = 0.0
     last_entities_count = 0
@@ -70,28 +73,33 @@ def run_autonomous_flight(duration_seconds: int = 50):
         session.trigger_game_start()
         time.sleep(1.2)
 
-        start_t = time.time()
+        start_t = time.monotonic()
         print(f"[*] 巡检开始！目标时长: {duration_seconds}s ...\n")
 
         frame_idx = 0
         while True:
-            now = time.time()
+            now = time.monotonic()
             elapsed = now - start_t
             if elapsed >= duration_seconds:
                 print(f"\n[+] 达到预定巡检时长 ({duration_seconds}s)，安全收刀！")
                 break
 
+            captured_at = time.monotonic()
             frame = session.grab()
             if frame is None or frame.size == 0:
                 continue
 
             frame_idx += 1
             entities, raw_result = detector.detect(frame)
-            decision = decision_engine.evaluate(entities)
+            decision = decision_engine.evaluate(entities, captured_at=captured_at)
 
             # Record action
             act = decision.action
-            flight_log["action_counts"][act] = flight_log["action_counts"].get(act, 0) + 1
+            flight_log["decision_counts"][act] += 1
+            sent = session.send_action(act)
+            decision_engine.acknowledge(decision, sent)
+            if sent:
+                flight_log["action_counts"][act] += 1
 
             # Telemetry record
             max_threat = max(decision.lane_threats) if decision.lane_threats else 0.0
@@ -99,15 +107,14 @@ def run_autonomous_flight(duration_seconds: int = 50):
                 "frame": frame_idx,
                 "elapsed": round(elapsed, 2),
                 "action": act,
+                "dispatched": sent,
+                "dispatch_error": session.last_action_error,
                 "reason": decision.reason,
                 "target_lane": decision.target_lane,
                 "threats": [round(x, 2) for x in decision.lane_threats],
                 "obstacles": [e.name for e in entities]
             }
-            rolling_buffer.append(record)
-
-            # Execute virtual DOM action
-            session.send_action(act)
+            flight_log["frames"].append(record)
 
             # Periodic progress logging
             if now - last_progress_log >= 5.0:
@@ -137,9 +144,9 @@ def run_autonomous_flight(duration_seconds: int = 50):
                 })
                 print(f"  [!] 捕捉到关键避障事件 #{critical_snapshots_saved} (第 {elapsed:.1f}s): {act} - {decision.reason}")
 
-        flight_log["survival_time"] = round(time.time() - start_t, 2)
+        flight_log["elapsed_seconds"] = round(time.monotonic() - start_t, 2)
         flight_log["total_frames"] = frame_idx
-        flight_log["fps"] = round(frame_idx / max(1, flight_log["survival_time"]), 1)
+        flight_log["fps"] = round(frame_idx / max(1, flight_log["elapsed_seconds"]), 1)
 
         # Save final frame snapshot
         if raw_result is not None:
@@ -155,7 +162,7 @@ def run_autonomous_flight(duration_seconds: int = 50):
     report_path = OUTPUT_DIR / "self_eval_report.json"
     report_path.write_text(json.dumps(flight_log, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\n[+] 自检长程飞行报告已生成: {report_path}")
-    print(f"    - 总运行时长: {flight_log['survival_time']} 秒")
+    print(f"    - 总观测时长: {flight_log['elapsed_seconds']} 秒 (未实现死亡检测，不推断存活时长)")
     print(f"    - 总处理帧数: {flight_log['total_frames']} 帧 (平均 {flight_log.get('fps', 0)} FPS)")
     print(f"    - 动作分布统计: {flight_log['action_counts']}")
     print(f"    - 记录关键避障切片: {len(flight_log['critical_incidents'])} 处")
