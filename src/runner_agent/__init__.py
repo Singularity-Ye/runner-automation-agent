@@ -2,7 +2,8 @@
 Runner Automation Agent - High-performance modular game automation framework.
 """
 
-from .capture import MssScreenCapture
+from .capture.screen import MssScreenCapture
+from .capture.playwright_browser import PlaywrightBrowserSession
 from .perception.schema import ObstacleEntity
 from .perception.detector import RunnerDetector
 from .decision.perspective import PerspectiveMapper
@@ -12,6 +13,7 @@ from .ui.hud import RunnerHUD
 
 __all__ = [
     "MssScreenCapture",
+    "PlaywrightBrowserSession",
     "ObstacleEntity",
     "RunnerDetector",
     "PerspectiveMapper",
