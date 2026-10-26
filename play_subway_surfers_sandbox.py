@@ -36,6 +36,7 @@ def main():
 
     print(f"[*] 正在加载训练权重: {WEIGHTS_PATH}")
     detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640)
+    detector.warmup()
     print("[+] YOLO11n 跑酷感知模型加载成功！")
 
     mapper = PerspectiveMapper()
@@ -55,7 +56,6 @@ def main():
         session.start()
         print("\n[*] 正在激活游戏初始焦点...")
         session.trigger_game_start()
-        time.sleep(1.0)
         print("[*] ====== AI 自动化沙盒托管已启动 (按 Q 键退出监控 HUD) ======")
 
         while True:

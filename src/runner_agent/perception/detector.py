@@ -18,6 +18,11 @@ class RunnerDetector:
         self.conf_threshold = conf_threshold
         self.imgsz = imgsz
 
+    def warmup(self):
+        """Complete first-inference allocation before the game starts moving."""
+        self.model.predict(source=np.zeros((self.imgsz, self.imgsz, 3), dtype=np.uint8),
+                           imgsz=self.imgsz, conf=self.conf_threshold, verbose=False)
+
     def detect(self, frame: np.ndarray) -> Tuple[List[ObstacleEntity], object]:
         """
         Runs object detection on a BGR frame.

@@ -62,6 +62,7 @@ def run_ar_session(resnip: bool = False, auto_start_autopilot: bool = True, *,
             region = capture.region
             print(f"[INFO] ROI: {region} (使用 --resnip 可重新框选)")
             detector = RunnerDetector(weights_path=weights_path, conf_threshold=0.22, imgsz=640)
+            detector.warmup()
             mapper = PerspectiveMapper()
             engine = SubwayDecisionEngine(mapper=mapper, initial_lane=initial_lane)
             controller = KeyboardActionController(cooldown_seconds=0.20)

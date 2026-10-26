@@ -48,6 +48,36 @@ class ControlTests(unittest.TestCase):
         self.assertIn("frame gone", session.last_action_error)
         self.assertEqual(session.last_action_time, float("-inf"))
 
+    def test_start_menu_click_waits_for_running_state(self):
+        from runner_agent.capture.playwright_browser import PlaywrightBrowserSession
+        session = object.__new__(PlaywrightBrowserSession)
+        session.game_frame = Mock()
+        session.canvas = Mock()
+        session.canvas.bounding_box.return_value = {"width": 900, "height": 800}
+        session.read_game_status = Mock(return_value={"phase": "menu"})
+        self.assertTrue(session.trigger_game_start())
+        session.canvas.click.assert_called_once_with(position={"x": 450, "y": 520}, timeout=4000)
+        session.game_frame.wait_for_function.assert_called_once()
+
+    def test_already_running_game_is_not_clicked_again(self):
+        from runner_agent.capture.playwright_browser import PlaywrightBrowserSession
+        session = object.__new__(PlaywrightBrowserSession)
+        session.game_frame = Mock()
+        session.canvas = Mock()
+        session.read_game_status = Mock(return_value={"phase": "running"})
+        self.assertTrue(session.trigger_game_start())
+        session.canvas.click.assert_not_called()
+
+    def test_game_over_screen_is_not_clicked_as_a_revive(self):
+        from runner_agent.capture.playwright_browser import PlaywrightBrowserSession
+        session = object.__new__(PlaywrightBrowserSession)
+        session.game_frame = Mock()
+        session.canvas = Mock()
+        session.read_game_status = Mock(return_value={"phase": "game_over"})
+        with self.assertRaisesRegex(RuntimeError, "game_over"):
+            session.trigger_game_start()
+        session.canvas.click.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -41,6 +41,7 @@ def main():
     # 2. Init AI Perception & Decision Pipeline
     print(f"[*] 正在加载训练权重: {WEIGHTS_PATH}")
     detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640)
+    detector.warmup()
     print("[+] YOLO11n 跑酷感知模型加载成功！")
 
     show_window = "--no-window" not in sys.argv
@@ -62,7 +63,6 @@ def main():
         session.start()
         print("\n[*] 正在激活游戏初始焦点...")
         session.trigger_game_start()
-        time.sleep(1.0)
         print("\n[*] ====== 🔴 AI 直播投屏已开启！======")
         print(" -> 请打开浏览器访问: http://127.0.0.1:18765 观看实时画面！")
         print(" -> 按 Q 键退出投屏会话。\n")

@@ -89,11 +89,18 @@ class PlaywrightBrowserSession:
         if not self.canvas:
             raise RuntimeError("未能定位到 Subway Surfers 游戏 Canvas 画布，请检查网络或页面加载状态。")
 
-        print("[+] 独立游戏画布锁定成功！正在聚焦游戏...")
-        try:
-            self.canvas.click(timeout=4000)
-        except Exception:
-            pass
+        self.game_frame.wait_for_function(
+            "() => window.game && window.game.controller && window.game.onGameover",
+            timeout=15000)
+        self.game_frame.evaluate("""() => {
+            const g = window.game;
+            const observation = {deaths: 0, gameOver: false};
+            window.__runnerObservation = observation;
+            g.onGameover.add(() => { observation.deaths++; observation.gameOver = true; });
+            g.onRun.add(() => { observation.gameOver = false; });
+        }""")
+        print("[+] 独立游戏画布锁定成功；等待明确开跑，不点击提前启动。")
+        self.canvas.focus(timeout=4000)
 
         # Give 2.5 seconds for WebGL shaders to warm up
         time.sleep(2.5)
@@ -167,26 +174,48 @@ class PlaywrightBrowserSession:
 
         return False
 
-    def trigger_game_start(self):
-        """
-        Kills tutorial from game engine level and activates run immediately via controller.
-        """
-        try:
-            if self.game_frame:
-                self.game_frame.evaluate("""() => {
-                    if (window.game && window.game.tutorial) {
-                        window.game.tutorial.enabled = false;
-                        try { window.game.tutorial.hide(); } catch(e) {}
-                    }
-                    if (window.game && window.game.controller) {
-                        window.game.controller.pressAction({ preventDefault: () => {} });
-                    }
-                }""")
-            elif self.canvas:
-                self.canvas.click(timeout=2000)
-                self.canvas.press("Space", timeout=1000)
-        except Exception:
-            pass
+    def read_game_status(self) -> dict:
+        """Read measured engine state; raw lane is diagnostic, not a lane mapping."""
+        if not self.game_frame:
+            return {"phase": "unknown", "game_over": None, "death_count": None}
+        return self.game_frame.evaluate("""() => {
+            const g = window.game, o = window.__runnerObservation;
+            if (!g) return {phase:'loading', game_over:null, death_count:null};
+            return {
+                phase: o && o.gameOver ? 'game_over' :
+                    g.paused ? 'paused' : g.state === 1 ? 'running' : g.state === 0 ? 'menu' : 'unknown',
+                raw_state:g.state, game_over:o ? o.gameOver : null,
+                death_count:o ? o.deaths : null,
+                hero_x:g.hero && g.hero.position ? g.hero.position.x : null,
+                raw_lane:g.hero && g.hero.lane ? g.hero.lane.lane : null
+            };
+        }""")
+
+    def trigger_game_start(self) -> bool:
+        """Start from the menu and wait for running state. Never purchase a revive."""
+        if not self.game_frame or not self.canvas:
+            raise RuntimeError("Game canvas is not ready")
+        status = self.read_game_status()
+        if status["phase"] == "running":
+            return True
+        if status["phase"] != "menu":
+            raise RuntimeError(f"Cannot start game from phase: {status['phase']}")
+        self.game_frame.evaluate("""() => {
+            const tutorial = window.game && window.game.tutorial;
+            if (tutorial) {
+                tutorial.enabled = false;
+                if (typeof tutorial.hide === 'function') tutorial.hide();
+            }
+        }""")
+        bounds = self.canvas.bounding_box()
+        if not bounds:
+            raise RuntimeError("Game canvas is not visible")
+        self.canvas.click(position={"x": bounds["width"] * 0.5,
+                                    "y": bounds["height"] * 0.65}, timeout=4000)
+        self.game_frame.wait_for_function(
+            "() => window.game && window.game.state === 1 && !window.game.paused",
+            timeout=10000)
+        return True
 
     def close(self):
         if self.context:
