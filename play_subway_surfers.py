@@ -30,16 +30,27 @@ def main():
     print(" 🚀 地铁跑酷 AI 自动游玩灵傀 (模块化透视避障架构 v3.0)")
     print("=" * 65)
 
-    print("\n请选择游戏截屏捕获模式：")
-    print(" [1] 浏览器全屏模式 (极力推荐)：在 Poki 页面右下角点击全屏 [ ]，按 1 自动锁定中央垂直画幅")
-    print(" [2] 窗口居中捕获模式：直接在未全屏的普通网页窗口中运行")
-    print(" [3] 鼠标自定义区域：手动移动鼠标划定游戏四角")
+    saved_roi = MssScreenCapture.load_saved_roi()
+    print("\n请选择游戏画面捕获方式：")
+    if saved_roi is not None:
+        print(f" [0] 沿用上次保存的框选区域 (Left={saved_roi['left']}, Top={saved_roi['top']}, W={saved_roi['width']}, H={saved_roi['height']}) [推荐]")
+    print(" [1] 鼠标拖拽截图框选 (像微信截图一样按住左键拉框，空格/回车确认) [极力推荐-完美适配当前网页]")
+    print(" [2] Poki 原生全屏模式 (需在网页内点击画面右下角的四角全屏 [ ] 按钮)")
+    print(" [3] 普通网页居中预设画幅")
 
-    choice = input("请输入选项 (默认 1): ").strip() or "1"
-    mode_map = {"1": "fullscreen", "2": "windowed", "3": "interactive"}
-    capture_mode = mode_map.get(choice, "fullscreen")
+    default_choice = "0" if saved_roi else "1"
+    choice = input(f"请输入选项 (默认 {default_choice}): ").strip() or default_choice
 
-    capture = MssScreenCapture.create_subway_surfers_preset(mode=capture_mode)
+    if choice == "0" and saved_roi is not None:
+        capture = MssScreenCapture(region=saved_roi)
+        print(f"[+] 已直接载入历史框选区域: {saved_roi}")
+    elif choice == "1":
+        capture = MssScreenCapture.visual_snip_selection()
+    elif choice == "2":
+        capture = MssScreenCapture.create_subway_surfers_preset(mode="fullscreen")
+    else:
+        capture = MssScreenCapture.create_subway_surfers_preset(mode="windowed")
+
     print(f"\n[+] 截图监控区域已锚定: Left={capture.region['left']}, Top={capture.region['top']}, Width={capture.width}, Height={capture.height}")
 
     print(f"[*] 正在加载训练权重: {WEIGHTS_PATH}")

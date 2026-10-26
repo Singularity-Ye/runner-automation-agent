@@ -1,13 +1,18 @@
+import json
+from pathlib import Path
 from typing import Dict, Optional, Tuple
 import cv2
 import mss
 import numpy as np
 import pyautogui
 
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent.parent.parent / "runner_roi_config.json"
+
 class MssScreenCapture:
     """
     High-performance desktop screen capture using python-mss.
-    Supports preset aspect-ratio crops (for runner vertical games) or manual coordinates.
+    Supports preset aspect-ratio crops, visual mouse snip selection,
+    and persistent ROI configuration.
     """
     def __init__(self, region: Optional[Dict[str, int]] = None, monitor_index: int = 1):
         self.sct = mss.mss()
@@ -19,7 +24,6 @@ class MssScreenCapture:
         if region is not None:
             self.region = region
         else:
-            # Default to full screen if no region provided
             self.region = {
                 "top": 0,
                 "left": 0,
@@ -36,18 +40,70 @@ class MssScreenCapture:
         return self.region["height"]
 
     @classmethod
+    def load_saved_roi(cls, config_path: Path | str = DEFAULT_CONFIG_PATH) -> Optional[Dict[str, int]]:
+        cfg_file = Path(config_path)
+        if cfg_file.is_file():
+            try:
+                data = json.loads(cfg_file.read_text(encoding="utf-8"))
+                if all(k in data for k in ("left", "top", "width", "height")):
+                    return data
+            except Exception:
+                pass
+        return None
+
+    @classmethod
+    def save_roi(cls, region: Dict[str, int], config_path: Path | str = DEFAULT_CONFIG_PATH):
+        cfg_file = Path(config_path)
+        try:
+            cfg_file.write_text(json.dumps(region, indent=2, ensure_ascii=False), encoding="utf-8")
+        except Exception as e:
+            print(f"[!] 保存 ROI 配置失败: {e}")
+
+    @classmethod
+    def visual_snip_selection(cls, monitor_index: int = 1, config_path: Path | str = DEFAULT_CONFIG_PATH) -> "MssScreenCapture":
+        """
+        Interactive visual ROI snip tool (like WeChat / Snipaste):
+        Captures full monitor, pops up fullscreen image, allows mouse click-drag to box the game,
+        and confirms with SPACE/ENTER.
+        """
+        print("\n[*] 正在唤起【鼠标拖拽截图框选】视界...")
+        print("[!] 提示：按住鼠标左键拖拽拉框覆盖游戏画面，拉好后按【空格】或【回车】确认！(按 C 或 ESC 放弃)")
+        
+        temp_sct = mss.mss()
+        primary = temp_sct.monitors[monitor_index]
+        shot = temp_sct.grab(primary)
+        full_frame = cv2.cvtColor(np.array(shot), cv2.COLOR_BGRA2BGR)
+        temp_sct.close()
+
+        win_title = "请按住鼠标左键拖选【游戏画面区域】，按空格/回车确认"
+        cv2.namedWindow(win_title, cv2.WINDOW_NORMAL)
+        try:
+            cv2.setWindowProperty(win_title, cv2.WND_PROP_TOPMOST, 1)
+        except Exception:
+            pass
+        cv2.resizeWindow(win_title, primary["width"], primary["height"])
+        cv2.moveWindow(win_title, 0, 0)
+
+        rect = cv2.selectROI(win_title, full_frame, showCrosshair=True, fromCenter=False)
+        cv2.destroyWindow(win_title)
+
+        x, y, w, h = rect
+        if w > 30 and h > 30:
+            region = {"left": int(x), "top": int(y), "width": int(w), "height": int(h)}
+            cls.save_roi(region, config_path)
+            print(f"[+] 框选成功并已保存！Left={x}, Top={y}, Width={w}, Height={h}")
+            return cls(region=region, monitor_index=monitor_index)
+        else:
+            print("[!] 框选取消或范围过小，自动回退到居中默认画幅。")
+            return cls.create_subway_surfers_preset(mode="windowed", monitor_index=monitor_index)
+
+    @classmethod
     def create_subway_surfers_preset(cls, mode: str = "fullscreen", monitor_index: int = 1) -> "MssScreenCapture":
-        """
-        Factory method for standard Subway Surfers setups.
-        mode:
-          - 'fullscreen': Browser maximized / Poki Fullscreen (central ~46% width)
-          - 'windowed': Standard 1080p/2K window centered
-          - 'interactive': Prompts user to click top-left and bottom-right
-        """
         temp_sct = mss.mss()
         primary = temp_sct.monitors[monitor_index]
         sw = primary["width"]
         sh = primary["height"]
+        temp_sct.close()
 
         if mode == "fullscreen":
             w = int(sw * 0.46)
@@ -59,16 +115,6 @@ class MssScreenCapture:
             h = int(sh * 0.82)
             left = (sw - w) // 2
             top = int(sh * 0.10)
-        elif mode == "interactive":
-            print("\n[!] 自定义定位模式：")
-            input(" -> 请将鼠标移动到游戏画面的【左上角】，按回车...")
-            p1 = pyautogui.position()
-            input(" -> 请将鼠标移动到游戏画面的【右下角】，按回车...")
-            p2 = pyautogui.position()
-            left = min(p1.x, p2.x)
-            top = min(p1.y, p2.y)
-            w = abs(p2.x - p1.x)
-            h = abs(p2.y - p1.y)
         else:
             w, h, left, top = sw, sh, 0, 0
 
@@ -76,9 +122,6 @@ class MssScreenCapture:
         return cls(region=region, monitor_index=monitor_index)
 
     def grab(self) -> np.ndarray:
-        """
-        Captures the defined region and returns a BGR numpy array.
-        """
         raw = self.sct.grab(self.region)
         return cv2.cvtColor(np.array(raw), cv2.COLOR_BGRA2BGR)
 
