@@ -37,36 +37,40 @@ class SubwayDecisionEngine:
         for l in range(3):
             for obs in obstacles_in_lanes[l]:
                 y = obs.norm_bottom_y
-                if y >= 0.35:
+                if y >= 0.30:
+                    depth_ratio = min(1.0, max(0.0, (y - 0.30) / 0.40))
                     if obs.is_lethal:
-                        severity = 1.0 if y > 0.48 else 0.70
+                        score = min(1.0, 0.45 + 0.55 * depth_ratio)
                     elif obs.is_jump or obs.is_roll:
-                        severity = 0.45 if y > 0.48 else 0.25
+                        score = min(0.70, 0.20 + 0.50 * depth_ratio)
                     else:
-                        severity = 0.05
-                    score = min(1.0, severity * ((y - 0.30) / 0.55))
+                        score = 0.05
                     raw_threats[l] = max(raw_threats[l], score)
 
-        # 2. Temporal Decay Smoothing (prevents train flicker / temporary misses from causing panic steering)
+        # 2. Fast Decay Smoothing (clears stale obstacles quickly, zero ghost threats)
         for l in range(3):
             if raw_threats[l] > self.smooth_threats[l]:
                 self.smooth_threats[l] = raw_threats[l]
             else:
-                self.smooth_threats[l] = max(0.0, self.smooth_threats[l] * 0.85)
+                self.smooth_threats[l] = max(0.0, self.smooth_threats[l] * 0.40)
 
         lane_threats = [round(x, 2) for x in self.smooth_threats]
 
-        # 3. Airborne state check: if player jumped recently, never abort mid-air with lateral steering!
-        if now < self.airborne_until:
+        # Check immediate threat in player's current lane (reaction zone: y between 0.38 and 0.88)
+        current_threats = [o for o in obstacles_in_lanes[self.current_lane] if 0.38 <= o.norm_bottom_y <= 0.88]
+
+        # 3. Airborne state check: only blocks if NO lethal threat is rushing into our lane!
+        has_imminent_lethal = any(o.is_lethal and o.norm_bottom_y >= 0.44 for o in current_threats)
+        if now < self.airborne_until and not has_imminent_lethal:
             return DecisionResult(
                 action="NOOP",
                 reason="腾空翻越保护中",
                 target_lane=self.current_lane,
                 lane_threats=lane_threats
             )
-
-        # Check immediate threat in player's current lane (reaction zone: y between 0.42 and 0.86)
-        current_threats = [o for o in obstacles_in_lanes[self.current_lane] if 0.42 <= o.norm_bottom_y <= 0.86]
+        elif has_imminent_lethal:
+            # Emergency override: lethal train detected, cancel airborne lock immediately!
+            self.airborne_until = 0.0
 
         action = "NOOP"
         reason = "当前跑道安全"
@@ -76,78 +80,68 @@ class SubwayDecisionEngine:
             current_threats.sort(key=lambda o: o.norm_bottom_y, reverse=True)
             imm = current_threats[0]
 
-            if imm.is_jump:
+            if imm.is_jump and not has_imminent_lethal:
                 action = "UP"
                 reason = f"翻越矮路障: {imm.name}"
-                self.airborne_until = now + 0.55
-            elif imm.is_roll:
+                self.airborne_until = now + 0.35
+            elif imm.is_roll and not has_imminent_lethal:
                 action = "DOWN"
                 reason = f"钻越横木: {imm.name}"
-                self.airborne_until = now + 0.40
+                self.airborne_until = now + 0.30
             elif imm.is_lethal:
-                # If recently switched lanes and not critically about to hit (y < 0.75), suppress ping-pong
-                if now < self.lane_locked_until and imm.norm_bottom_y < 0.72:
-                    return DecisionResult(
-                        action="NOOP",
-                        reason="变道平稳期，抑制过度震荡",
-                        target_lane=self.current_lane,
-                        lane_threats=lane_threats
-                    )
-
                 # Lethal obstacle (Train / Wall) -> Must safely switch lane!
                 if self.current_lane == 1:
                     left_danger = lane_threats[0]
                     right_danger = lane_threats[2]
 
-                    if left_danger < 0.50 and right_danger < 0.50:
+                    if left_danger < 0.45 and right_danger < 0.45:
                         if left_danger <= right_danger:
                             action = "LEFT"
                             self.current_lane = 0
-                            self.lane_locked_until = now + 0.45
+                            self.lane_locked_until = now + 0.35
                             reason = f"左道最安全({left_danger:.2f})，避开中路列车"
                         else:
                             action = "RIGHT"
                             self.current_lane = 2
-                            self.lane_locked_until = now + 0.45
+                            self.lane_locked_until = now + 0.35
                             reason = f"右道最安全({right_danger:.2f})，避开中路列车"
-                    elif left_danger < 0.50:
+                    elif left_danger < 0.45:
                         action = "LEFT"
                         self.current_lane = 0
-                        self.lane_locked_until = now + 0.45
+                        self.lane_locked_until = now + 0.35
                         reason = f"避开中路列车，切向安全左道({left_danger:.2f})"
-                    elif right_danger < 0.50:
+                    elif right_danger < 0.45:
                         action = "RIGHT"
                         self.current_lane = 2
-                        self.lane_locked_until = now + 0.45
+                        self.lane_locked_until = now + 0.35
                         reason = f"避开中路列车，切向安全右道({right_danger:.2f})"
                     else:
-                        action = "UP"
-                        self.airborne_until = now + 0.50
-                        reason = "左右两侧均有列车封路，尝试腾空避险"
+                        # Both sides have perceived threats: NEVER jump in front of a train!
+                        # Pick the side with the LOWER threat score!
+                        if left_danger <= right_danger:
+                            action = "LEFT"
+                            self.current_lane = 0
+                            self.lane_locked_until = now + 0.35
+                            reason = f"双侧受压，紧急切向较轻左道({left_danger:.2f} vs {right_danger:.2f})"
+                        else:
+                            action = "RIGHT"
+                            self.current_lane = 2
+                            self.lane_locked_until = now + 0.35
+                            reason = f"双侧受压，紧急切向较轻右道({right_danger:.2f} vs {left_danger:.2f})"
 
                 elif self.current_lane == 0:
                     center_danger = lane_threats[1]
-                    if center_danger < 0.50:
-                        action = "RIGHT"
-                        self.current_lane = 1
-                        self.lane_locked_until = now + 0.45
-                        reason = f"避开左道列车({imm.name})，切向中道"
-                    else:
-                        action = "UP"
-                        self.airborne_until = now + 0.50
-                        reason = "中道亦有阻碍，尝试就地起跳"
+                    action = "RIGHT"
+                    self.current_lane = 1
+                    self.lane_locked_until = now + 0.35
+                    reason = f"避开左道列车({imm.name})，切向中道(中道威胁:{center_danger:.2f})"
 
                 elif self.current_lane == 2:
                     center_danger = lane_threats[1]
-                    if center_danger < 0.50:
-                        action = "LEFT"
-                        self.current_lane = 1
-                        self.lane_locked_until = now + 0.45
-                        reason = f"避开右道列车({imm.name})，切向中道"
-                    else:
-                        action = "UP"
-                        self.airborne_until = now + 0.50
-                        reason = "中道亦有阻碍，尝试就地起跳"
+                    action = "LEFT"
+                    self.current_lane = 1
+                    self.lane_locked_until = now + 0.35
+                    reason = f"避开右道列车({imm.name})，切向中道(中道威胁:{center_danger:.2f})"
 
         return DecisionResult(
             action=action,

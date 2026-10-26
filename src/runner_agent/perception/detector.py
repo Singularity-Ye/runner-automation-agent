@@ -10,7 +10,7 @@ JUMP_CLASSES = {'jump-barrier', 'jump-electric', 'jump-hedge', 'jump-trash'}
 ROLL_CLASSES = {'roll-barrier', 'jump-roll-barrier', 'undercover-barrier'}
 
 class RunnerDetector:
-    def __init__(self, weights_path: Path | str, conf_threshold: float = 0.22, imgsz: int = 480):
+    def __init__(self, weights_path: Path | str, conf_threshold: float = 0.22, imgsz: int = 640):
         self.weights_path = Path(weights_path)
         if not self.weights_path.is_file():
             raise FileNotFoundError(f"Model weights not found at: {self.weights_path}")
