@@ -11,6 +11,7 @@ from .decision.subway import SubwayDecisionEngine, DecisionResult
 from .control.keyboard import KeyboardActionController
 from .ui.hud import RunnerHUD
 from .ui.stream_server import LiveStreamBroadcaster
+from .ui.ar_mask import SubwayARMask
 
 __all__ = [
     "MssScreenCapture",
@@ -23,4 +24,5 @@ __all__ = [
     "KeyboardActionController",
     "RunnerHUD",
     "LiveStreamBroadcaster",
+    "SubwayARMask",
 ]
