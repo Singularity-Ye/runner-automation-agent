@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "runner-automation-agent"
+version = "0.1.0"
+description = "Reusable vision automation framework for endless runner games"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "PyYAML>=6.0",
+  "ultralytics>=8.3",
+]
+
+[project.scripts]
+runner-agent = "runner_agent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
