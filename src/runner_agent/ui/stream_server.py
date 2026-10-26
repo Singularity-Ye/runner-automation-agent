@@ -1,6 +1,6 @@
 import time
 import threading
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from typing import Optional
 import cv2
 import numpy as np
@@ -72,6 +72,7 @@ STREAM_HTML = """<!DOCTYPE html>
       display: flex;
       justify-content: center;
       align-items: center;
+      min-height: 480px;
     }
     .stream-img {
       width: 100%;
@@ -79,6 +80,19 @@ STREAM_HTML = """<!DOCTYPE html>
       max-height: 75vh;
       object-fit: contain;
       display: block;
+    }
+    .hud-overlay {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: monospace;
+      color: #38bdf8;
     }
     .footer {
       width: 100%;
@@ -99,40 +113,76 @@ STREAM_HTML = """<!DOCTYPE html>
       <h1 style="font-size: 16px; font-weight: 600;">Subway Surfers · 反重力 AI 自动驾驶第一视界</h1>
     </div>
     <div style="font-size: 13px; color: #94a3b8;">
-      沙盒自治 · 30-45 FPS · 零物理键鼠干扰
+      TUN代理免疫 · 30-45 FPS · 零物理键鼠干扰
     </div>
   </div>
 
   <div class="screen-container">
-    <img src="/stream.mjpg" class="stream-img" alt="AI Live Video Stream" />
+    <img id="stream-img" class="stream-img" src="" alt="等待 AI 画面连接中..." />
+    <div class="hud-overlay" id="fps-badge">Stream: 连接中...</div>
   </div>
 
   <div class="footer">
     <div>🚀 感知内核: YOLO11n | 决策引擎: 3D 梯形透视连续威胁评估</div>
     <div>松果仙术工坊 · 自治智能体实验室</div>
   </div>
+
+  <script>
+    const img = document.getElementById('stream-img');
+    const fpsBadge = document.getElementById('fps-badge');
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
+    let currentFps = 0;
+
+    async function streamPump() {
+      while (true) {
+        try {
+          const startTime = performance.now();
+          const resp = await fetch('/frame.jpg?t=' + Date.now(), { cache: 'no-store' });
+          if (resp.ok) {
+            const blob = await resp.blob();
+            const oldUrl = img.src;
+            img.src = URL.createObjectURL(blob);
+            if (oldUrl.startsWith('blob:')) {
+              URL.revokeObjectURL(oldUrl);
+            }
+
+            frameCount++;
+            const now = performance.now();
+            if (now - lastFpsTime >= 1000) {
+              currentFps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+              frameCount = 0;
+              lastFpsTime = now;
+              fpsBadge.innerText = 'Live: ' + currentFps + ' FPS | 延迟: ' + Math.round(now - startTime) + 'ms';
+            }
+          }
+        } catch (e) {
+          fpsBadge.innerText = '等待信号重连中...';
+        }
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      }
+    }
+    streamPump();
+  </script>
 </body>
 </html>
 """
 
 class LiveStreamBroadcaster:
     """
-    High-performance, multi-client MJPEG live streaming server.
-    Allows real-time streaming of AI driving frames to any web browser at 30-45 FPS.
+    High-concurrency, TUN/Proxy-immune HTTP streaming server.
+    Uses ThreadingHTTPServer and short-poll frame blobs to avoid proxy stream buffering.
     """
     def __init__(self, host: str = "127.0.0.1", port: int = 18765):
         self.host = host
         self.port = port
         self.current_jpeg: Optional[bytes] = None
         self.lock = threading.Lock()
-        self.httpd: Optional[HTTPServer] = None
+        self.httpd: Optional[ThreadingHTTPServer] = None
         self.server_thread: Optional[threading.Thread] = None
         self.is_running = False
 
     def update_frame(self, frame_bgr: np.ndarray, quality: int = 75):
-        """
-        Encodes BGR numpy frame into JPEG and stores it in the atomic broadcast buffer.
-        """
         success, buffer = cv2.imencode(".jpg", frame_bgr, [cv2.IMWRITE_JPEG_QUALITY, quality])
         if success:
             with self.lock:
@@ -146,13 +196,35 @@ class LiveStreamBroadcaster:
                 pass  # Suppress console log spam
 
             def do_GET(self):
-                if self.path == "/" or self.path == "/index.html":
+                # 1. Main Live Dashboard HTML
+                if self.path == "/" or self.path.startswith("/index"):
                     self.send_response(200)
                     self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
                     self.end_headers()
                     self.wfile.write(STREAM_HTML.encode("utf-8"))
 
-                elif self.path == "/stream.mjpg":
+                # 2. TUN-immune Single Frame (Short HTTP 200 with Content-Length)
+                elif self.path.startswith("/frame.jpg"):
+                    with broadcaster.lock:
+                        jpeg = broadcaster.current_jpeg
+
+                    if jpeg:
+                        self.send_response(200)
+                        self.send_header("Content-Type", "image/jpeg")
+                        self.send_header("Content-Length", str(len(jpeg)))
+                        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+                        self.end_headers()
+                        try:
+                            self.wfile.write(jpeg)
+                        except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError, OSError):
+                            pass
+                    else:
+                        self.send_response(503)
+                        self.end_headers()
+
+                # 3. Traditional MJPEG stream (Fallback)
+                elif self.path.startswith("/stream.mjpg"):
                     self.send_response(200)
                     self.send_header("Age", "0")
                     self.send_header("Cache-Control", "no-cache, private, no-store, must-revalidate")
@@ -171,17 +243,18 @@ class LiveStreamBroadcaster:
                                 self.wfile.write(f"Content-Length: {len(jpeg)}\r\n\r\n".encode("utf-8"))
                                 self.wfile.write(jpeg)
                                 self.wfile.write(b"\r\n")
-                            time.sleep(0.02)  # ~50 FPS ceiling
-                    except (ConnectionResetError, BrokenPipeError):
+                            time.sleep(0.02)
+                    except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError, OSError):
                         pass
                 else:
                     self.send_error(404)
 
-        self.httpd = HTTPServer((self.host, self.port), StreamHandler)
+        self.httpd = ThreadingHTTPServer((self.host, self.port), StreamHandler)
+        self.httpd.daemon_threads = True
         self.is_running = True
         self.server_thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
         self.server_thread.start()
-        print(f"[+] 🔴 投屏直播服务已就绪: http://{self.host}:{self.port}")
+        print(f"[+] 🔴 投屏直播服务已就绪: http://{self.host}:{self.port} (TUN代理免疫多线程引擎)")
 
     def stop(self):
         self.is_running = False

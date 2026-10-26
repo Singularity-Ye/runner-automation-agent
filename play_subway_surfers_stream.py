@@ -43,9 +43,11 @@ def main():
     detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=480)
     print("[+] YOLO11n 跑酷感知模型加载成功！")
 
+    show_window = "--no-window" not in sys.argv
+
     mapper = PerspectiveMapper()
     decision_engine = SubwayDecisionEngine(mapper=mapper)
-    hud = RunnerHUD(preview_width=460)
+    hud = RunnerHUD(preview_width=460) if show_window else None
 
     # 3. Launch dedicated sandbox
     session = PlaywrightBrowserSession(
@@ -65,6 +67,7 @@ def main():
         print(" -> 请打开浏览器访问: http://127.0.0.1:18765 观看实时画面！")
         print(" -> 按 Q 键退出投屏会话。\n")
 
+        empty_streak = 0
         while True:
             # 1. Grab raw game frame via sub-10ms WebGL toDataURL
             frame = session.grab()
@@ -74,6 +77,15 @@ def main():
             # 2. Perception (YOLO detection)
             entities, raw_result = detector.detect(frame)
 
+            # Auto-restart if game over (no obstacles on screen)
+            if len(entities) == 0:
+                empty_streak += 1
+                if empty_streak > 35:
+                    session.trigger_game_start()
+                    empty_streak = 0
+            else:
+                empty_streak = 0
+
             # 3. Decision (3D perspective threat scoring)
             decision = decision_engine.evaluate(entities)
 
@@ -82,16 +94,26 @@ def main():
 
             # 5. Visual Telemetry Overlay
             annotated_frame = raw_result.plot()
-            hud_frame = hud.render(annotated_frame, decision, mapper=mapper)
+            if hud:
+                hud_frame = hud.render(annotated_frame, decision, mapper=mapper)
+            else:
+                hud_frame = annotated_frame
 
             # 6. Broadcast to Web Live Stream (30-45 FPS)
             streamer.update_frame(hud_frame, quality=75)
 
-            # 7. Local OpenCV Window
-            if not hud.show(hud_frame):
-                break
+            # 7. Local OpenCV Window (if enabled)
+            if hud:
+                try:
+                    if not hud.show(hud_frame):
+                        break
+                except Exception:
+                    pass
+            else:
+                time.sleep(0.005)
     finally:
-        hud.close()
+        if hud:
+            hud.close()
         session.close()
         streamer.stop()
         print("\n[+] 投屏直播会话已安全退出，服务已关闭。")

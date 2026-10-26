@@ -3,14 +3,14 @@ import base64
 from typing import Optional, Tuple
 import cv2
 import numpy as np
-from playwright.sync_api import sync_playwright, Browser, Page, Frame, Locator
+from playwright.sync_api import sync_playwright, Browser, BrowserContext, Page, Frame, Locator
 
 class PlaywrightBrowserSession:
     """
     Dedicated sandboxed browser environment using Playwright.
     - Runs in an isolated Chromium window.
     - Captures the exact <canvas> game buffer directly without desktop screen scraping.
-    - Uses ultra-low latency canvas.toDataURL for 60+ FPS capture throughput.
+    - Injects WebGL preserveDrawingBuffer hook so toDataURL extracts real game frames at 60+ FPS.
     - Sends keystrokes directly to the browser DOM via CDP (never hijacks physical keyboard/mouse).
     """
     def __init__(
@@ -30,6 +30,7 @@ class PlaywrightBrowserSession:
 
         self.playwright = None
         self.browser: Optional[Browser] = None
+        self.context: Optional[BrowserContext] = None
         self.page: Optional[Page] = None
         self.game_frame: Optional[Frame] = None
         self.canvas: Optional[Locator] = None
@@ -45,18 +46,37 @@ class PlaywrightBrowserSession:
                 "--no-default-browser-check"
             ]
         )
-        self.page = self.browser.new_page(viewport={"width": self.window_width - 20, "height": self.window_height - 60})
+        self.context = self.browser.new_context(
+            viewport={"width": self.window_width - 20, "height": self.window_height - 60}
+        )
+
+        # CRITICAL HOOK: Enable preserveDrawingBuffer so WebGL canvas is not wiped to black!
+        self.context.add_init_script("""
+            const origGetContext = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function(type, attributes) {
+                if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
+                    attributes = Object.assign({}, attributes, { preserveDrawingBuffer: true });
+                }
+                return origGetContext.call(this, type, attributes);
+            };
+        """)
+
+        self.page = self.context.new_page()
         print(f"[*] 正在载入游戏页面: {self.url} ...")
         self.page.goto(self.url, wait_until="domcontentloaded", timeout=45000)
 
-        print("[*] 正在寻址游戏专用画布与 DOM 节点...")
-        # Poll for gameframe and canvas
-        for _ in range(15):
+        print("[*] 正在全域检索游戏专用画布与 DOM 节点...")
+        for second in range(30):
             time.sleep(1.0)
-            gf = self.page.frame(name="gameframe")
-            if gf and gf.locator("canvas").count() > 0:
-                self.game_frame = gf
-                self.canvas = gf.locator("canvas").first
+            for f in self.page.frames:
+                try:
+                    if f.locator("canvas").count() > 0:
+                        self.game_frame = f
+                        self.canvas = f.locator("canvas").first
+                        break
+                except Exception:
+                    pass
+            if self.canvas:
                 break
 
         if not self.canvas:
@@ -64,18 +84,19 @@ class PlaywrightBrowserSession:
 
         print("[+] 独立游戏画布锁定成功！正在聚焦游戏...")
         try:
-            self.canvas.click(timeout=3000)
+            self.canvas.click(timeout=4000)
         except Exception:
             pass
 
-        # Give 2 seconds for initial WebGL shaders to warm up
-        time.sleep(2.0)
+        # Give 2.5 seconds for WebGL shaders to warm up
+        time.sleep(2.5)
         print("[+] 专属沙盒运行就绪，物理鼠标键盘已完全解脱！\n")
 
     def grab(self) -> np.ndarray:
         """
-        Extracts raw rendered game buffer directly from canvas via toDataURL.
-        Sub-10ms ultra-low latency WebGL capture (~140 FPS raw throughput).
+        Extracts raw rendered game buffer directly from canvas.
+        1. Fast path: WebGL toDataURL with preserveDrawingBuffer (~6.9ms).
+        2. Fallback: High-speed JPEG screenshot (~50ms) if buffer is blank.
         """
         if self.game_frame:
             try:
@@ -83,16 +104,25 @@ class PlaywrightBrowserSession:
                     const c = document.querySelector('canvas');
                     return c ? c.toDataURL('image/jpeg', 0.72) : null;
                 }""")
-                if data_url:
+                if data_url and "," in data_url:
                     header, encoded = data_url.split(",", 1)
                     raw = base64.b64decode(encoded)
-                    return cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+                    img = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+                    # Verify image is not all-black
+                    if img is not None and img.mean() > 5.0:
+                        return img
             except Exception:
                 pass
 
-        # Fallback to screenshot if evaluate fails
-        png_bytes = self.canvas.screenshot()
-        return cv2.imdecode(np.frombuffer(png_bytes, np.uint8), cv2.IMREAD_COLOR)
+        # Fallback path: JPEG screenshot
+        if self.canvas:
+            try:
+                jpg_bytes = self.canvas.screenshot(type="jpeg", quality=65)
+                return cv2.imdecode(np.frombuffer(jpg_bytes, np.uint8), cv2.IMREAD_COLOR)
+            except Exception:
+                pass
+
+        return None
 
     def send_action(self, action: str) -> bool:
         """
@@ -126,7 +156,7 @@ class PlaywrightBrowserSession:
         """
         try:
             self.canvas.click()
-            time.sleep(0.2)
+            time.sleep(0.3)
             self.page.keyboard.press("Space")
         except Exception:
             pass
