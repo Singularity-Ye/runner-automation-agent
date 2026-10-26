@@ -131,8 +131,8 @@ class PlaywrightBrowserSession:
 
     def send_action(self, action: str) -> bool:
         """
-        Dispatches virtual keyboard and swipe events directly to the game iframe canvas.
-        Completely bypasses OS keyboard and handles cross-origin iframe barriers.
+        Dispatches virtual control events directly to the game engine controller inside iframe.
+        Instantaneous response, immune to focus loss or cross-origin barriers.
         """
         if action == "NOOP":
             return False
@@ -141,83 +141,46 @@ class PlaywrightBrowserSession:
         if now - self.last_action_time < self.cooldown_seconds:
             return False
 
-        key_details = {
-            "UP": ("ArrowUp", "ArrowUp", 38),
-            "DOWN": ("ArrowDown", "ArrowDown", 40),
-            "LEFT": ("ArrowLeft", "ArrowLeft", 37),
-            "RIGHT": ("ArrowRight", "ArrowRight", 39)
-        }
-
-        entry = key_details.get(action)
-        if not entry:
-            return False
-
-        target_key, code_name, key_code = entry
-
-        # 1. Direct canvas locator press in game iframe
-        if self.canvas:
-            try:
-                self.canvas.press(target_key, timeout=300)
-            except Exception:
-                pass
-
-        # 2. Synthetic KeyboardEvent + Swipe gesture inside game iframe
         if self.game_frame:
             try:
                 js_code = f"""() => {{
-                    const c = document.querySelector('canvas');
-                    if (c) c.focus();
-                    const opts = {{ key: '{target_key}', code: '{code_name}', keyCode: {key_code}, which: {key_code}, bubbles: true, cancelable: true }};
-                    const kd = new KeyboardEvent('keydown', opts);
-                    const ku = new KeyboardEvent('keyup', opts);
-                    window.dispatchEvent(kd);
-                    document.dispatchEvent(kd);
-                    if (c) c.dispatchEvent(kd);
-                    window.dispatchEvent(ku);
-                    document.dispatchEvent(ku);
-                    if (c) c.dispatchEvent(ku);
-
-                    // Touch/Drag swipe simulation for mobile Unity WebGL
-                    if (c) {{
-                        const rect = c.getBoundingClientRect();
-                        const cx = rect.width / 2;
-                        const cy = rect.height / 2;
-                        let tx = cx, ty = cy;
-                        if ('{action}' === 'UP') ty -= 160;
-                        if ('{action}' === 'DOWN') ty += 160;
-                        if ('{action}' === 'LEFT') tx -= 160;
-                        if ('{action}' === 'RIGHT') tx += 160;
-                        c.dispatchEvent(new MouseEvent('mousedown', {{ clientX: cx, clientY: cy, bubbles: true }}));
-                        c.dispatchEvent(new MouseEvent('mousemove', {{ clientX: tx, clientY: ty, bubbles: true }}));
-                        c.dispatchEvent(new MouseEvent('mouseup', {{ clientX: tx, clientY: ty, bubbles: true }}));
+                    const m = {{ preventDefault: () => {{}}, stopPropagation: () => {{}} }};
+                    if (window.game && window.game.controller) {{
+                        if ('{action}' === 'UP') window.game.controller.pressUp(m);
+                        else if ('{action}' === 'DOWN') window.game.controller.pressDown(m);
+                        else if ('{action}' === 'LEFT') window.game.controller.pressLeft(m);
+                        else if ('{action}' === 'RIGHT') window.game.controller.pressRight(m);
+                        return true;
                     }}
+                    return false;
                 }}"""
                 self.game_frame.evaluate(js_code)
+                self.last_action_time = now
+                return True
             except Exception:
                 pass
 
         self.last_action_time = now
-        return True
+        return False
 
     def trigger_game_start(self):
         """
-        Focuses canvas and triggers game start via Space / Click.
+        Kills tutorial from game engine level and activates run immediately via controller.
         """
         try:
-            if self.canvas:
-                self.canvas.click(timeout=2000)
-                time.sleep(0.15)
-                self.canvas.press("Space", timeout=1000)
             if self.game_frame:
                 self.game_frame.evaluate("""() => {
-                    const c = document.querySelector('canvas');
-                    if (c) c.focus();
-                    const opts = { key: ' ', code: 'Space', keyCode: 32, which: 32, bubbles: true, cancelable: true };
-                    window.dispatchEvent(new KeyboardEvent('keydown', opts));
-                    document.dispatchEvent(new KeyboardEvent('keydown', opts));
-                    window.dispatchEvent(new KeyboardEvent('keyup', opts));
-                    document.dispatchEvent(new KeyboardEvent('keyup', opts));
+                    if (window.game && window.game.tutorial) {
+                        window.game.tutorial.enabled = false;
+                        try { window.game.tutorial.hide(); } catch(e) {}
+                    }
+                    if (window.game && window.game.controller) {
+                        window.game.controller.pressAction({ preventDefault: () => {} });
+                    }
                 }""")
+            elif self.canvas:
+                self.canvas.click(timeout=2000)
+                self.canvas.press("Space", timeout=1000)
         except Exception:
             pass
 

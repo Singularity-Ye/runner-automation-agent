@@ -47,7 +47,7 @@ def main():
 
     mapper = PerspectiveMapper()
     decision_engine = SubwayDecisionEngine(mapper=mapper)
-    hud = RunnerHUD(preview_width=460) if show_window else None
+    hud = RunnerHUD(preview_width=460)
 
     # 3. Launch dedicated sandbox
     session = PlaywrightBrowserSession(
@@ -77,10 +77,10 @@ def main():
             # 2. Perception (YOLO detection)
             entities, raw_result = detector.detect(frame)
 
-            # Auto-restart if game over (no obstacles on screen)
+            # Auto-restart if game over (no obstacles on screen for >2.5s)
             if len(entities) == 0:
                 empty_streak += 1
-                if empty_streak > 35:
+                if empty_streak > 100:
                     session.trigger_game_start()
                     empty_streak = 0
             else:
@@ -103,7 +103,7 @@ def main():
             streamer.update_frame(hud_frame, quality=75)
 
             # 7. Local OpenCV Window (if enabled)
-            if hud:
+            if show_window and hud:
                 try:
                     if not hud.show(hud_frame):
                         break
