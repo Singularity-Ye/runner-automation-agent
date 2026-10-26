@@ -85,7 +85,7 @@ def main():
             entities, raw_result = detector.detect(frame)
 
             # 3. Decision (3D Perspective threat scoring & lane choice)
-            decision = decision_engine.evaluate(entities, captured_at=captured_at)
+            decision = decision_engine.evaluate(entities, captured_at=captured_at, frame=frame)
 
             # 4. Action (Debounced physical keyboard stroke)
             sent = controller.execute(decision.action)

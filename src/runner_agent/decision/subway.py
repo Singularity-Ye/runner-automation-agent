@@ -78,6 +78,7 @@ class SubwayDecisionEngine:
         self.airborne_until = 0.0
         self.lane_locked_until = 0.0
         self._lethal_until = [-math.inf] * 3
+        self._primary_lethal_until = [-math.inf] * 3
         self._last_evaluation = None
         self._approaches: dict[tuple[int, str], _Approach] = {}
         self._next_id = 0
@@ -122,25 +123,37 @@ class SubwayDecisionEngine:
         }
 
     def evaluate(self, entities: list[ObstacleEntity], *, observed_lane: int | None = None,
-                 captured_at: float | None = None, now: float | None = None) -> DecisionResult:
+                 captured_at: float | None = None, now: float | None = None,
+                 frame=None) -> DecisionResult:
         now = time.monotonic() if now is None else now
         sample_at = now if captured_at is None else min(now, captured_at)
         self._proposal = None
         if now - sample_at > self.config.max_frame_age_seconds:
             return DecisionResult("NOOP", "画面已过期，等待新帧", self.current_lane,
                                   list(self.smooth_threats), self.current_lane)
+        if frame is not None:
+            self.mapper.update(frame, now=sample_at)
+        if not self.mapper.is_ready(now):
+            return DecisionResult("NOOP", "轨道几何不足，等待清晰画面", self.current_lane,
+                                  list(self.smooth_threats), self.current_lane, blocked=True)
         self._observe_lane(entities, observed_lane)
         by_lane: dict[int, list[ObstacleEntity]] = {0: [], 1: [], 2: []}
+        risk_by_lane: dict[int, list[ObstacleEntity]] = {0: [], 1: [], 2: []}
         for obs in entities:
             if obs.is_lethal or obs.is_jump or obs.is_roll:
                 lane = self.mapper.classify_lane(obs.norm_center_x, obs.norm_bottom_y)
                 by_lane[lane].append(obs)
+                for occupied in self.mapper.occupied_lanes(
+                        obs.norm_center_x, obs.norm_bottom_y, obs.norm_w):
+                    risk_by_lane[occupied].append(obs)
         self._update_approaches(by_lane, sample_at)
 
         raw = [0.0, 0.0, 0.0]
-        for lane, items in by_lane.items():
+        for lane, items in risk_by_lane.items():
             if any(o.is_lethal for o in items):
                 self._lethal_until[lane] = now + self.config.obstacle_memory_seconds
+            if any(o.is_lethal for o in by_lane[lane]):
+                self._primary_lethal_until[lane] = now + self.config.obstacle_memory_seconds
             for obs in items:
                 if obs.norm_bottom_y < 0.30:
                     continue
@@ -156,7 +169,9 @@ class SubwayDecisionEngine:
         lethal = [now <= until for until in self._lethal_until]
         safe = [not lethal[lane] and self.smooth_threats[lane] < self.config.lane_danger_limit
                 for lane in range(3)]
-        corridor = not safe[0] and not safe[2] and not lethal[1]
+        # A side train's long box can overlap center in the image without being
+        # a center obstacle. Occupancy vetoes destinations; primary lanes drive actions.
+        corridor = not safe[0] and not safe[2] and now > self._primary_lethal_until[1]
 
         def result(action, reason, target=None, encounter=None, blocked=False):
             d = DecisionResult(action, reason, self.current_lane if target is None else target,

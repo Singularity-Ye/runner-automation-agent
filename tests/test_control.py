@@ -54,7 +54,8 @@ class ControlTests(unittest.TestCase):
         session.game_frame = Mock()
         session.canvas = Mock()
         session.canvas.bounding_box.return_value = {"width": 900, "height": 800}
-        session.read_game_status = Mock(return_value={"phase": "menu"})
+        session.read_game_status = Mock(return_value={"phase": "menu", "tutorial_enabled": False,
+                                                     "tutorial_completed": True})
         self.assertTrue(session.trigger_game_start())
         session.canvas.click.assert_called_once_with(position={"x": 450, "y": 520}, timeout=4000)
         session.game_frame.wait_for_function.assert_called_once()
@@ -64,7 +65,8 @@ class ControlTests(unittest.TestCase):
         session = object.__new__(PlaywrightBrowserSession)
         session.game_frame = Mock()
         session.canvas = Mock()
-        session.read_game_status = Mock(return_value={"phase": "running"})
+        session.read_game_status = Mock(return_value={"phase": "running", "tutorial_enabled": False,
+                                                     "tutorial_completed": True})
         self.assertTrue(session.trigger_game_start())
         session.canvas.click.assert_not_called()
 
@@ -73,7 +75,8 @@ class ControlTests(unittest.TestCase):
         session = object.__new__(PlaywrightBrowserSession)
         session.game_frame = Mock()
         session.canvas = Mock()
-        session.read_game_status = Mock(return_value={"phase": "game_over"})
+        session.read_game_status = Mock(return_value={"phase": "game_over", "tutorial_enabled": False,
+                                                     "tutorial_completed": True})
         with self.assertRaisesRegex(RuntimeError, "game_over"):
             session.trigger_game_start()
         session.canvas.click.assert_not_called()

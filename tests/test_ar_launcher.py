@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import unittest
+import numpy as np
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -18,6 +19,7 @@ import runner_agent
 class ARSessionTests(unittest.TestCase):
     def components(self):
         capture = Mock(region={"left": 0, "top": 0, "width": 640, "height": 360})
+        capture.grab.return_value = np.zeros((360, 640, 3), np.uint8)
         capture_class = Mock(return_value=capture)
         capture_class.load_saved_roi.return_value = capture.region
         detector = Mock(model=SimpleNamespace(names={0: "train"}))

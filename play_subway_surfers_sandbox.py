@@ -67,9 +67,15 @@ def main():
 
             # 2. Perception (YOLO detection)
             entities, raw_result = detector.detect(frame)
+            status = session.read_game_status()
+            if status["phase"] != "running":
+                print(f"[!] 跑局中断: {status['phase']}")
+                break
+            session._require_normal_mode(status)
 
             # 3. Decision (3D perspective threat scoring)
-            decision = decision_engine.evaluate(entities, captured_at=captured_at)
+            decision = decision_engine.evaluate(entities, captured_at=captured_at, frame=frame,
+                                                observed_lane=status.get("observed_lane"))
 
             # 4. Action (Virtual DOM keystroke dispatch)
             sent = session.send_action(decision.action)

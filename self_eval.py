@@ -28,6 +28,15 @@ from runner_agent import (
 WEIGHTS_PATH = Path(__file__).resolve().parent / "datasets" / "subway-surfers" / "runs" / "benchmark-real" / "weights" / "best.pt"
 OUTPUT_DIR = Path(__file__).resolve().parent / "artifacts" / "self-eval"
 
+def invalid_run_reason(status, previous_z=None):
+    """A tutorial rewind is not survival, even if onGameover never fires."""
+    if status.get("tutorial_enabled") is not False or status.get("tutorial_completed") is not True:
+        return "tutorial_or_unverified_mode"
+    z = status.get("hero_z")
+    if status.get("phase") == "running" and z is not None and previous_z is not None and z > previous_z + 1.0:
+        return "distance_rewind"
+    return None
+
 def run_autonomous_flight(duration_seconds: int = 50):
     output_dir = OUTPUT_DIR / time.strftime("%Y%m%d-%H%M%S")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -61,19 +70,23 @@ def run_autonomous_flight(duration_seconds: int = 50):
         "survival_time": None,
         "is_game_over": None,
         "game_over_detection": "engine_signal",
+        "normal_mode_verified": False,
         "end_reason": "unknown"
     }
 
     critical_snapshots_saved = 0
+    last_sample_time = -1.0
     last_progress_log = 0.0
     last_entities_count = 0
     empty_entities_streak = 0
     raw_result = None
+    previous_z = None
 
     try:
         session.start()
         print("[*] 正在明确开跑并等待 Running 状态...")
         session.trigger_game_start()
+        flight_log["initial_runtime"] = session.read_game_status()
 
         start_t = time.monotonic()
         print(f"[*] 巡检开始！目标时长: {duration_seconds}s ...\n")
@@ -105,7 +118,15 @@ def run_autonomous_flight(duration_seconds: int = 50):
                 flight_log["end_reason"] = status["phase"]
                 print(f"[!] 推理期间跑局已中断: {status}")
                 break
-            decision = decision_engine.evaluate(entities, captured_at=captured_at)
+            invalid = invalid_run_reason(status, previous_z)
+            if invalid:
+                flight_log["end_reason"] = invalid
+                flight_log["invalid_runtime"] = status
+                print(f"[!] 本次跑局不可计入正常模式验收: {invalid}")
+                break
+            previous_z = status.get("hero_z")
+            decision = decision_engine.evaluate(entities, captured_at=captured_at, frame=frame,
+                                                observed_lane=status.get("observed_lane"))
 
             # Record action
             act = decision.action
@@ -128,13 +149,22 @@ def run_autonomous_flight(duration_seconds: int = 50):
                 "source_lane": decision.source_lane,
                 "runtime": status,
                 "frame_age_ms": round((time.monotonic() - captured_at) * 1000, 1),
+                "geometry": mapper.diagnostics(),
                 "threats": [round(x, 2) for x in decision.lane_threats],
                 "obstacles": [e.name for e in entities],
                 "detections": [{"name": e.name, "confidence": round(e.confidence, 3),
                                 "x": round(e.norm_center_x, 3), "y": round(e.norm_bottom_y, 3),
-                                "box": e.box} for e in entities]
+                                "box": e.box,
+                                "lane": mapper.classify_lane(e.norm_center_x, e.norm_bottom_y),
+                                "occupied_lanes": mapper.occupied_lanes(
+                                    e.norm_center_x, e.norm_bottom_y, e.norm_w)} for e in entities]
             }
             flight_log["frames"].append(record)
+            if elapsed - last_sample_time >= 1.0:
+                sample_path = output_dir / f"frame_{frame_idx:05d}.jpg"
+                cv2.imwrite(str(sample_path), frame)
+                record["snapshot"] = sample_path.name
+                last_sample_time = elapsed
 
             # Periodic progress logging
             if now - last_progress_log >= 5.0:
@@ -165,12 +195,30 @@ def run_autonomous_flight(duration_seconds: int = 50):
                 print(f"  [!] 捕捉到关键避障事件 #{critical_snapshots_saved} (第 {elapsed:.1f}s): {act} - {decision.reason}")
 
         flight_log["elapsed_seconds"] = round(time.monotonic() - start_t, 2)
+        if flight_log["end_reason"] == "collision":
+            from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+            try:
+                session.game_frame.wait_for_function(
+                    "() => window.__runnerObservation && window.__runnerObservation.gameOver",
+                    timeout=3500)
+            except PlaywrightTimeoutError:
+                flight_log["outcome_wait_timed_out"] = True
         flight_log["final_runtime"] = session.read_game_status()
+        invalid = invalid_run_reason(flight_log["final_runtime"], previous_z)
+        if invalid:
+            flight_log["end_reason"] = invalid
+        flight_log["normal_mode_verified"] = (
+            bool(flight_log["frames"]) and
+            flight_log["end_reason"] not in {"tutorial_or_unverified_mode", "distance_rewind"} and
+            invalid_run_reason(flight_log["initial_runtime"]) is None and invalid is None)
+        if flight_log["final_runtime"]["game_over"]:
+            flight_log["end_reason"] = "game_over"
         flight_log["is_game_over"] = flight_log["final_runtime"]["game_over"]
         flight_log["death_count"] = flight_log["final_runtime"]["death_count"]
-        if flight_log["is_game_over"] is not None:
+        if flight_log["is_game_over"] is not None and flight_log["normal_mode_verified"]:
             flight_log["survival_time"] = flight_log["elapsed_seconds"]
-        flight_log["duration_completed"] = flight_log["end_reason"] == "duration"
+        flight_log["duration_completed"] = (flight_log["end_reason"] == "duration" and
+                                            flight_log["normal_mode_verified"])
         if not flight_log["duration_completed"] and not flight_log["is_game_over"]:
             flight_log["is_game_over"] = None
             flight_log["survival_time"] = None

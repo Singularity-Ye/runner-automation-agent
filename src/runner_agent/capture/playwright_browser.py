@@ -1,5 +1,7 @@
 import time
 import base64
+import json
+import math
 from pathlib import Path
 from typing import Optional, Tuple
 import cv2
@@ -11,8 +13,8 @@ DEFAULT_USER_DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "
 class PlaywrightBrowserSession:
     """
     Dedicated sandboxed browser environment using Playwright with persistent context.
-    - Saves game data, progress, and completed tutorial status to browser_user_data.
-    - Eliminates tutorial prompts and giant white arrows forever.
+    - Persists the game's own tutorial-completed setting in browser_user_data.
+    - Verifies normal mode after reloading; hiding the overlay is insufficient.
     - Injects WebGL preserveDrawingBuffer hook so toDataURL extracts real game frames.
     - Sends keystrokes directly to the browser DOM via CDP (never hijacks physical keyboard/mouse).
     """
@@ -72,6 +74,25 @@ class PlaywrightBrowserSession:
         print(f"[*] 正在载入游戏页面: {self.url} ...")
         self.page.goto(self.url, wait_until="domcontentloaded", timeout=45000)
 
+        self._locate_game_canvas()
+        self._prepare_normal_mode()
+        self.game_frame.evaluate("""() => {
+            const g = window.game;
+            const observation = {deaths: 0, gameOver: false};
+            window.__runnerObservation = observation;
+            g.onGameover.add(() => { observation.deaths++; observation.gameOver = true; });
+            g.onRun.add(() => { observation.gameOver = false; });
+        }""")
+        print("[+] 独立游戏画布锁定成功；等待明确开跑，不点击提前启动。")
+        self.canvas.focus(timeout=4000)
+
+        # Give 2.5 seconds for WebGL shaders to warm up
+        time.sleep(2.5)
+        print("[+] 专属沙盒运行就绪，物理鼠标键盘已完全解脱！\n")
+
+    def _locate_game_canvas(self):
+        self.game_frame = self.canvas = None
+
         print("[*] 正在全域检索游戏专用画布与 DOM 节点...")
         for second in range(30):
             time.sleep(1.0)
@@ -90,21 +111,34 @@ class PlaywrightBrowserSession:
             raise RuntimeError("未能定位到 Subway Surfers 游戏 Canvas 画布，请检查网络或页面加载状态。")
 
         self.game_frame.wait_for_function(
-            "() => window.game && window.game.controller && window.game.onGameover",
+            "() => window.game && window.game.controller && window.game.onGameover && window.game.tutorial",
             timeout=15000)
-        self.game_frame.evaluate("""() => {
-            const g = window.game;
-            const observation = {deaths: 0, gameOver: false};
-            window.__runnerObservation = observation;
-            g.onGameover.add(() => { observation.deaths++; observation.gameOver = true; });
-            g.onRun.add(() => { observation.gameOver = false; });
-        }""")
-        print("[+] 独立游戏画布锁定成功；等待明确开跑，不点击提前启动。")
-        self.canvas.focus(timeout=4000)
 
-        # Give 2.5 seconds for WebGL shaders to warm up
-        time.sleep(2.5)
-        print("[+] 专属沙盒运行就绪，物理鼠标键盘已完全解脱！\n")
+    def _prepare_normal_mode(self):
+        """Use the verified game setting, then reload the engine that consumes it."""
+        raw = self.game_frame.evaluate("() => localStorage.getItem('GameSettings')")
+        settings = json.loads(raw) if raw else {}
+        if type(settings.get("tutorial")) is not bool:
+            raise RuntimeError("Unknown GameSettings tutorial schema; refusing an unverified run")
+        if not settings["tutorial"]:
+            if self.game_frame.evaluate("() => window.game.state") != 0:
+                raise RuntimeError("Tutorial preparation requires the game menu")
+            backup = self.user_data_dir / "runner-before-tutorial.json"
+            if not backup.exists():
+                backup.write_text(raw, encoding="utf-8")
+            self.game_frame.evaluate("""() => {
+                const settings = JSON.parse(localStorage.getItem('GameSettings'));
+                settings.tutorial = true;
+                localStorage.setItem('GameSettings', JSON.stringify(settings));
+            }""")
+            self.page.reload(wait_until="domcontentloaded", timeout=45000)
+            self._locate_game_canvas()
+        self._require_normal_mode(self.read_game_status())
+
+    @staticmethod
+    def _require_normal_mode(status):
+        if status.get("tutorial_enabled") is not False or status.get("tutorial_completed") is not True:
+            raise RuntimeError("Tutorial is active or unverified; normal-mode evaluation is invalid")
 
     def grab(self) -> np.ndarray:
         """
@@ -178,35 +212,45 @@ class PlaywrightBrowserSession:
         """Read measured engine state; raw lane is diagnostic, not a lane mapping."""
         if not self.game_frame:
             return {"phase": "unknown", "game_over": None, "death_count": None}
-        return self.game_frame.evaluate("""() => {
+        status = self.game_frame.evaluate("""() => {
             const g = window.game, o = window.__runnerObservation;
             if (!g) return {phase:'loading', game_over:null, death_count:null};
             return {
                 phase: o && o.gameOver ? 'game_over' :
+                    g.state === 3 ? 'collision' :
                     g.paused ? 'paused' : g.state === 1 ? 'running' : g.state === 0 ? 'menu' : 'unknown',
                 raw_state:g.state, game_over:o ? o.gameOver : null,
                 death_count:o ? o.deaths : null,
                 hero_x:g.hero && g.hero.position ? g.hero.position.x : null,
+                hero_z:g.hero && g.hero.position ? g.hero.position.z : null,
+                tutorial_enabled:g.tutorial ? g.tutorial.enabled : null,
+                tutorial_completed:JSON.parse(localStorage.getItem('GameSettings') || '{}').tutorial ?? null,
                 raw_lane:g.hero && g.hero.lane ? g.hero.lane.lane : null
             };
         }""")
+        status["observed_lane"] = self.lane_from_position(status.get("hero_x"))
+        return status
+
+    @staticmethod
+    def lane_from_position(x):
+        """This game uses world X=-20/0/20. Mid-transition positions stay unknown."""
+        if not isinstance(x, (int, float)) or not math.isfinite(x):
+            return None
+        index = round(x / 20)
+        if index not in (-1, 0, 1) or abs(x - index * 20) > 2:
+            return None
+        return index + 1
 
     def trigger_game_start(self) -> bool:
         """Start from the menu and wait for running state. Never purchase a revive."""
         if not self.game_frame or not self.canvas:
             raise RuntimeError("Game canvas is not ready")
         status = self.read_game_status()
+        self._require_normal_mode(status)
         if status["phase"] == "running":
             return True
         if status["phase"] != "menu":
             raise RuntimeError(f"Cannot start game from phase: {status['phase']}")
-        self.game_frame.evaluate("""() => {
-            const tutorial = window.game && window.game.tutorial;
-            if (tutorial) {
-                tutorial.enabled = false;
-                if (typeof tutorial.hide === 'function') tutorial.hide();
-            }
-        }""")
         bounds = self.canvas.bounding_box()
         if not bounds:
             raise RuntimeError("Game canvas is not visible")
@@ -215,6 +259,7 @@ class PlaywrightBrowserSession:
         self.game_frame.wait_for_function(
             "() => window.game && window.game.state === 1 && !window.game.paused",
             timeout=10000)
+        self._require_normal_mode(self.read_game_status())
         return True
 
     def close(self):

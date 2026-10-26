@@ -89,7 +89,7 @@ def run_ar_session(resnip: bool = False, auto_start_autopilot: bool = True, *,
                 frame = capture.grab()
                 entities, _ = detector.detect(frame)
                 latency_ms = (time.monotonic() - captured_at) * 1000.0
-                decision = engine.evaluate(entities, captured_at=captured_at)
+                decision = engine.evaluate(entities, captured_at=captured_at, frame=frame)
                 sent = controller.execute(decision.action) if ar_mask.autopilot_enabled else False
                 engine.acknowledge(decision, sent)
                 frame_count += 1
