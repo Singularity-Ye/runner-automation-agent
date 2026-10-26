@@ -3,10 +3,22 @@ from typing import Tuple
 class PerspectiveMapper:
     """
     Handles 3D perspective projection for endless runner tracks (converging horizon lines).
+    Subway Surfers ground track dividing lines:
+    - Horizon at y ~ 0.22 (narrow vanishing point in the middle)
+    - Near ground at y ~ 0.90 (wide base tracks: left rail ~0.22, center rail ~0.50, right rail ~0.78)
+    Dividing boundaries:
+    - Left divider: 0.46 (far) -> 0.35 (near)
+    - Right divider: 0.54 (far) -> 0.65 (near)
     """
-    def __init__(self, horizon_y: float = 0.18, near_y: float = 0.90,
-                 far_left: float = 0.44, near_left: float = 0.28,
-                 far_right: float = 0.56, near_right: float = 0.72):
+    def __init__(
+        self,
+        horizon_y: float = 0.20,
+        near_y: float = 0.90,
+        far_left: float = 0.46,
+        near_left: float = 0.35,
+        far_right: float = 0.54,
+        near_right: float = 0.65
+    ):
         self.horizon_y = horizon_y
         self.near_y = near_y
         self.far_left = far_left

@@ -63,8 +63,7 @@ def main():
     hud = RunnerHUD(
         screen_w=capture.screen_w,
         screen_h=capture.screen_h,
-        auto_dock="right",
-        topmost=True
+        preview_width=460
     )
     print("[+] 实时目标检测与 AI 遥测视界已开启【强制置顶悬浮】并自动停靠在屏幕右侧空白区！")
 

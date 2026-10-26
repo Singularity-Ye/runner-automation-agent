@@ -1,4 +1,5 @@
 import json
+import time
 from pathlib import Path
 from typing import Dict, Optional, Tuple
 import cv2
@@ -63,11 +64,27 @@ class MssScreenCapture:
     def visual_snip_selection(cls, monitor_index: int = 1, config_path: Path | str = DEFAULT_CONFIG_PATH) -> "MssScreenCapture":
         """
         Interactive visual ROI snip tool (like WeChat / Snipaste):
-        Captures full monitor, pops up fullscreen image, allows mouse click-drag to box the game,
-        and confirms with SPACE/ENTER.
+        Gives a 3-second countdown to switch to the game, captures the monitor,
+        pops up the fullscreen image for the user to drag-select, and confirms with SPACE/ENTER.
         """
-        print("\n[*] 正在唤起【鼠标拖拽截图框选】视界...")
-        print("[!] 提示：按住鼠标左键拖拽拉框覆盖游戏画面，拉好后按【空格】或【回车】确认！(按 C 或 ESC 放弃)")
+        print("\n" + "=" * 65)
+        print(" [!] 准备框选：请在 3 秒内点击切换到浏览器【地铁跑酷】游戏画面！")
+        print("=" * 65)
+
+        # Try to minimize terminal on Windows if applicable
+        try:
+            import ctypes
+            hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+            if hwnd:
+                ctypes.windll.user32.ShowWindow(hwnd, 6)  # SW_MINIMIZE
+        except Exception:
+            pass
+
+        for i in range(3, 0, -1):
+            print(f"    >>> {i} 秒后定格截屏...")
+            time.sleep(1.0)
+
+        print("[+] 正在截屏定格... 请在弹出的画面中【按住鼠标左键】拉框圈住游戏跑道，按【空格】或【回车】确认！\n")
         
         temp_sct = mss.mss()
         primary = temp_sct.monitors[monitor_index]
@@ -75,7 +92,7 @@ class MssScreenCapture:
         full_frame = cv2.cvtColor(np.array(shot), cv2.COLOR_BGRA2BGR)
         temp_sct.close()
 
-        win_title = "请按住鼠标左键拖选【游戏画面区域】，按空格/回车确认"
+        win_title = "Drag mouse to select game track area, then press SPACE/ENTER to confirm"
         cv2.namedWindow(win_title, cv2.WINDOW_NORMAL)
         try:
             cv2.setWindowProperty(win_title, cv2.WND_PROP_TOPMOST, 1)
@@ -106,12 +123,13 @@ class MssScreenCapture:
         temp_sct.close()
 
         if mode == "fullscreen":
-            w = int(sw * 0.46)
-            h = int(sh * 0.92)
+            # For 16:9 / 16:10 fullscreen Poki: central tracks are ~50% width
+            w = int(sw * 0.48)
+            h = int(sh * 0.90)
             left = (sw - w) // 2
-            top = int(sh * 0.04)
+            top = int(sh * 0.05)
         elif mode == "windowed":
-            w = int(sw * 0.42)
+            w = int(sw * 0.45)
             h = int(sh * 0.82)
             left = (sw - w) // 2
             top = int(sh * 0.10)
