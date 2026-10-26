@@ -49,7 +49,13 @@ def main():
     mapper = PerspectiveMapper()
     decision_engine = SubwayDecisionEngine(mapper=mapper)
     controller = KeyboardActionController(cooldown_seconds=0.20)
-    hud = RunnerHUD()
+    hud = RunnerHUD(
+        screen_w=capture.screen_w,
+        screen_h=capture.screen_h,
+        auto_dock="right",
+        topmost=True
+    )
+    print("[+] 实时目标检测与 AI 遥测视界已开启【强制置顶悬浮】并自动停靠在屏幕右侧空白区！")
 
     print("\n[!] 倒计时 3 秒启动！请切换回浏览器地铁跑酷窗口，并点击一下画面激活按键...")
     for i in range(3, 0, -1):

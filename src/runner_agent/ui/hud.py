@@ -11,14 +11,54 @@ class RunnerHUD:
     OpenCV-based visual telemetry overlay (HUD).
     Draws 3D perspective track guidelines, lane danger thresholds,
     real-time multi-lane threat scores, and AI decision rationale.
+
+    Supports:
+    - Always-On-Top (置顶悬浮，绝不被全屏浏览器遮挡)
+    - Auto-docking to left/right screen margins (充分利用竖屏游戏两侧空白区域)
     """
     LANE_NAMES = ["左车道", "中车道", "右车道"]
 
-    def __init__(self, window_name: str = "Subway Surfers AI HUD (按 Q 键退出)"):
+    def __init__(
+        self,
+        window_name: str = "Subway Surfers AI HUD (按 Q 键退出)",
+        topmost: bool = True,
+        auto_dock: str = "right",  # "right", "left", or "none"
+        screen_w: int = 1920,
+        screen_h: int = 1080
+    ):
         self.window_name = window_name
         self.fps_count = 0
         self.fps_start = time.time()
         self.current_fps = 0.0
+        self.topmost = topmost
+        self.auto_dock = auto_dock
+        self.screen_w = screen_w
+        self.screen_h = screen_h
+        self._window_initialized = False
+
+    def _setup_window(self):
+        cv2.namedWindow(self.window_name, cv2.WINDOW_NORMAL)
+        if self.topmost:
+            try:
+                cv2.setWindowProperty(self.window_name, cv2.WND_PROP_TOPMOST, 1)
+            except Exception:
+                pass
+
+        if self.auto_dock in ("right", "left"):
+            # Compute a nice vertical HUD preview size on the side
+            target_w = max(380, int(self.screen_w * 0.26))
+            target_h = max(600, int(self.screen_h * 0.85))
+            target_y = int(self.screen_h * 0.06)
+
+            if self.auto_dock == "right":
+                target_x = max(0, self.screen_w - target_w - 20)
+            else:
+                target_x = 20
+
+            cv2.resizeWindow(self.window_name, target_w, target_h)
+            cv2.moveWindow(self.window_name, target_x, target_y)
+
+        self._window_initialized = True
 
     def update_fps(self) -> float:
         self.fps_count += 1
@@ -82,6 +122,9 @@ class RunnerHUD:
         """
         Displays frame in OpenCV window. Returns True to continue, False if 'q' is pressed.
         """
+        if not self._window_initialized:
+            self._setup_window()
+
         cv2.imshow(self.window_name, frame)
         key = cv2.waitKey(1) & 0xFF
         if key == ord('q') or key == 27:
