@@ -1,16 +1,19 @@
 import time
 import base64
+from pathlib import Path
 from typing import Optional, Tuple
 import cv2
 import numpy as np
-from playwright.sync_api import sync_playwright, Browser, BrowserContext, Page, Frame, Locator
+from playwright.sync_api import sync_playwright, BrowserContext, Page, Frame, Locator
+
+DEFAULT_USER_DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "browser_user_data"
 
 class PlaywrightBrowserSession:
     """
-    Dedicated sandboxed browser environment using Playwright.
-    - Runs in an isolated Chromium window.
-    - Captures the exact <canvas> game buffer directly without desktop screen scraping.
-    - Injects WebGL preserveDrawingBuffer hook so toDataURL extracts real game frames at 60+ FPS.
+    Dedicated sandboxed browser environment using Playwright with persistent context.
+    - Saves game data, progress, and completed tutorial status to browser_user_data.
+    - Eliminates tutorial prompts and giant white arrows forever.
+    - Injects WebGL preserveDrawingBuffer hook so toDataURL extracts real game frames.
     - Sends keystrokes directly to the browser DOM via CDP (never hijacks physical keyboard/mouse).
     """
     def __init__(
@@ -19,34 +22,37 @@ class PlaywrightBrowserSession:
         headless: bool = False,
         window_width: int = 960,
         window_height: int = 860,
-        cooldown_seconds: float = 0.20
+        cooldown_seconds: float = 0.20,
+        user_data_dir: Optional[Path | str] = None
     ):
         self.url = url
         self.headless = headless
         self.window_width = window_width
         self.window_height = window_height
         self.cooldown_seconds = cooldown_seconds
+        self.user_data_dir = Path(user_data_dir) if user_data_dir else DEFAULT_USER_DATA_DIR
+        self.user_data_dir.mkdir(exist_ok=True)
         self.last_action_time = 0.0
 
         self.playwright = None
-        self.browser: Optional[Browser] = None
         self.context: Optional[BrowserContext] = None
         self.page: Optional[Page] = None
         self.game_frame: Optional[Frame] = None
         self.canvas: Optional[Locator] = None
 
     def start(self):
-        print(f"[*] 正在启动独立沙盒 Chromium 浏览器实例 (尺寸: {self.window_width}x{self.window_height})...")
+        print(f"[*] 正在启动持久化沙盒 Chromium 浏览器实例 (用户目录: {self.user_data_dir.name})...")
         self.playwright = sync_playwright().start()
-        self.browser = self.playwright.chromium.launch(
+        
+        self.context = self.playwright.chromium.launch_persistent_context(
+            user_data_dir=str(self.user_data_dir),
             headless=self.headless,
             args=[
                 f"--window-size={self.window_width},{self.window_height}",
                 "--disable-blink-features=AutomationControlled",
-                "--no-default-browser-check"
-            ]
-        )
-        self.context = self.browser.new_context(
+                "--no-default-browser-check",
+                "--mute-audio"
+            ],
             viewport={"width": self.window_width - 20, "height": self.window_height - 60}
         )
 
@@ -61,7 +67,7 @@ class PlaywrightBrowserSession:
             };
         """)
 
-        self.page = self.context.new_page()
+        self.page = self.context.pages[0] if self.context.pages else self.context.new_page()
         print(f"[*] 正在载入游戏页面: {self.url} ...")
         self.page.goto(self.url, wait_until="domcontentloaded", timeout=45000)
 
@@ -108,7 +114,6 @@ class PlaywrightBrowserSession:
                     header, encoded = data_url.split(",", 1)
                     raw = base64.b64decode(encoded)
                     img = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
-                    # Verify image is not all-black
                     if img is not None and img.mean() > 5.0:
                         return img
             except Exception:
@@ -162,9 +167,9 @@ class PlaywrightBrowserSession:
             pass
 
     def close(self):
-        if self.browser:
+        if self.context:
             try:
-                self.browser.close()
+                self.context.close()
             except Exception:
                 pass
         if self.playwright:

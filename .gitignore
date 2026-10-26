@@ -6,3 +6,4 @@ venv/
 runs/
 datasets/
 *.pt
+browser_user_data/
