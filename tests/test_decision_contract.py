@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from runner_agent.decision.subway import SubwayDecisionEngine
+from runner_agent.decision.models import DecisionConfig
 from runner_agent.perception.schema import ObstacleEntity
 
 
@@ -51,7 +52,11 @@ class DecisionContractTests(unittest.TestCase):
         golden = json.loads((Path(__file__).parent / 'fixtures/decision-contract.json').read_text())
         for acceptance, expected in golden['fingerprints'].items():
             with self.subTest(acceptance=acceptance):
-                self.assertEqual(fingerprint(SubwayDecisionEngine, acceptance), expected)
+                # Preserve the historical refactor contract with its historical
+                # confirmation window; new default timing has its own live fixture.
+                historical = lambda: SubwayDecisionEngine(config=DecisionConfig(
+                    single_lane_lethal_confirmation_seconds=.15))
+                self.assertEqual(fingerprint(historical, acceptance), expected)
 
     def test_reset_discards_memory_and_risk_for_new_run(self):
         engine = SubwayDecisionEngine()

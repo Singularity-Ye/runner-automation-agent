@@ -21,6 +21,8 @@ class DecisionConfig:
     max_prediction_y: float = 0.12
     max_frame_age_seconds: float = 0.30
     camera_motion_limit: float = 0.08  # normalized projected coordinates per second
+    uncertain_lethal_confirmation_seconds: float = .15
+    single_lane_lethal_confirmation_seconds: float = .06
     roof_min_height: float = 30.0  # this game's standing roof height is about 34.6
     lethal_contact_y: float = .60
     escape_margin_seconds: float = .35

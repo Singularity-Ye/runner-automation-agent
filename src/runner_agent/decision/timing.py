@@ -14,9 +14,15 @@ class ActionTiming:
         # Uncertain merged boxes can suddenly cover the empty corridor
         # between side trains. They veto destinations immediately, but need
         # temporal confirmation before forcing the player out of its lane.
+        # A tracked single-lane box still needs three samples, but must not pay
+        # the longer confirmation delay intended for merged multi-lane boxes.
+        single_lane = (obs.track_id is not None and len(self.mapper.occupied_lanes(
+            obs.norm_center_x, obs.norm_bottom_y, obs.norm_w)) == 1)
+        confirmation = (self.config.single_lane_lethal_confirmation_seconds if single_lane
+                        else self.config.uncertain_lethal_confirmation_seconds)
         if obs.is_lethal and obs.confidence < .65 and (
                 len(encounter.samples) < 3 or
-                encounter.samples[-1][0]-encounter.samples[0][0] < .15):
+                encounter.samples[-1][0]-encounter.samples[0][0] < confirmation):
             return False
         if obs.is_lethal:
             eta = self.eta_for(self.lane,obs)

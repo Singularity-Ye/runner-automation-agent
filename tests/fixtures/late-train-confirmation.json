@@ -1,0 +1,2248 @@
+{
+  "source": "artifacts/live-view/20261027-195054/frames.jsonl",
+  "frames": [
+    {
+      "frame": 35,
+      "captured_at": 11861.7941101,
+      "latency_ms": 23.456200000509853,
+      "capture_ms": 7.811900000888272,
+      "inference_ms": 9.40230000014708,
+      "render_ms": 0.765799999498995,
+      "inference_frames": 36,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.91259765625,
+          "box": [
+            2,
+            98,
+            273,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -199.64114379882812,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "中路走廊锁定，等待障碍进入动作窗口",
+      "lane_threats": [
+        1.0,
+        0.003,
+        0.29
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4491849078335618,
+              "y": 0.5363581814693106
+            },
+            {
+              "x": 0.4819444618037577,
+              "y": 0.3248085764785241
+            }
+          ],
+          [
+            {
+              "x": 0.5508150921664382,
+              "y": 0.5363581814693106
+            },
+            {
+              "x": 0.5180555381962423,
+              "y": 0.3248085764785241
+            }
+          ]
+        ],
+        "clearance_y": 0.5738558070800119
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4764,
+        "far_right": 0.4764,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.0
+    },
+    {
+      "frame": 36,
+      "captured_at": 11861.8279029,
+      "latency_ms": 26.54640000037034,
+      "capture_ms": 8.123899999191053,
+      "inference_ms": 9.457500000280561,
+      "render_ms": 0.9387999998580199,
+      "inference_frames": 37,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.8037109375,
+          "box": [
+            3,
+            99,
+            274,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -203.39674377441406,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "中路走廊锁定，等待障碍进入动作窗口",
+      "lane_threats": [
+        1.0,
+        0.002,
+        0.231
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4492043321872162,
+              "y": 0.5362327458682479
+            },
+            {
+              "x": 0.48194691475579055,
+              "y": 0.32479273618246635
+            }
+          ],
+          [
+            {
+              "x": 0.5507956678127838,
+              "y": 0.5362327458682479
+            },
+            {
+              "x": 0.5180530852442095,
+              "y": 0.32479273618246635
+            }
+          ]
+        ],
+        "clearance_y": 0.5734746067391582
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4671,
+        "far_right": 0.4671,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.03379280000081053
+    },
+    {
+      "frame": 37,
+      "captured_at": 11861.8723038,
+      "latency_ms": 34.561299999040784,
+      "capture_ms": 8.873500000845524,
+      "inference_ms": 11.576300001252093,
+      "render_ms": 7.799200000590645,
+      "inference_frames": 38,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.896484375,
+          "box": [
+            2,
+            97,
+            275,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -207.19801330566406,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "中路走廊锁定，等待障碍进入动作窗口",
+      "lane_threats": [
+        1.0,
+        0.002,
+        0.168
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4492189126621014,
+              "y": 0.5361385903218889
+            },
+            {
+              "x": 0.4819487568063615,
+              "y": 0.3247808408718336
+            }
+          ],
+          [
+            {
+              "x": 0.5507810873378985,
+              "y": 0.5361385903218889
+            },
+            {
+              "x": 0.5180512431936385,
+              "y": 0.3247808408718336
+            }
+          ]
+        ],
+        "clearance_y": 0.5731887975893363
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4688,
+        "far_right": 0.4688,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.07819370000106574
+    },
+    {
+      "frame": 38,
+      "captured_at": 11861.9180202,
+      "latency_ms": 24.546199998439988,
+      "capture_ms": 7.1392999998352025,
+      "inference_ms": 9.606600000552135,
+      "render_ms": 0.872200000230805,
+      "inference_frames": 39,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.87939453125,
+          "box": [
+            3,
+            102,
+            273,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -212.84451293945312,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.001,
+        0.127
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4492081098606806,
+              "y": 0.536208350990042
+            },
+            {
+              "x": 0.48194739194954656,
+              "y": 0.32478965463408277
+            }
+          ],
+          [
+            {
+              "x": 0.5507918901393194,
+              "y": 0.536208350990042
+            },
+            {
+              "x": 0.5180526080504535,
+              "y": 0.32478965463408277
+            }
+          ]
+        ],
+        "clearance_y": 0.5734005288895464
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4724,
+        "far_right": 0.4724,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.12391010000101232
+    },
+    {
+      "frame": 39,
+      "captured_at": 11861.9523154,
+      "latency_ms": 26.14039999934903,
+      "capture_ms": 8.169900000211783,
+      "inference_ms": 11.31089999944379,
+      "render_ms": 0.7370999992417637,
+      "inference_frames": 40,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.814453125,
+          "box": [
+            1,
+            97,
+            275,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -216.64723205566406,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.001,
+        0.099
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4492179028388199,
+              "y": 0.5361451114032356
+            },
+            {
+              "x": 0.48194862920654336,
+              "y": 0.32478166486629834
+            }
+          ],
+          [
+            {
+              "x": 0.5507820971611801,
+              "y": 0.5361451114032356
+            },
+            {
+              "x": 0.5180513707934566,
+              "y": 0.32478166486629834
+            }
+          ]
+        ],
+        "clearance_y": 0.5732085832002741
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4738,
+        "far_right": 0.4738,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.15820530000019062
+    },
+    {
+      "frame": 40,
+      "captured_at": 11861.9957761,
+      "latency_ms": 28.599100000064936,
+      "capture_ms": 10.09399999929883,
+      "inference_ms": 9.427999999388703,
+      "render_ms": 0.8938999999372754,
+      "inference_frames": 41,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.87255859375,
+          "box": [
+            0,
+            96,
+            276,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -222.2890625,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.001,
+        0.074
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4492065725032408,
+              "y": 0.5362182787002734
+            },
+            {
+              "x": 0.48194719774582967,
+              "y": 0.32479090873295213
+            }
+          ],
+          [
+            {
+              "x": 0.5507934274967592,
+              "y": 0.5362182787002734
+            },
+            {
+              "x": 0.5180528022541704,
+              "y": 0.32479090873295213
+            }
+          ]
+        ],
+        "clearance_y": 0.5734306732254203
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4735,
+        "far_right": 0.4735,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.20166600000084145
+    },
+    {
+      "frame": 41,
+      "captured_at": 11862.0294695,
+      "latency_ms": 26.859000001422828,
+      "capture_ms": 7.949799999551033,
+      "inference_ms": 10.283400000844267,
+      "render_ms": 0.8072999989963137,
+      "inference_frames": 42,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.9248046875,
+          "box": [
+            0,
+            96,
+            276,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -224.1591796875,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.001,
+        0.06
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4491792359339796,
+              "y": 0.5363948085893637
+            },
+            {
+              "x": 0.4819437457712746,
+              "y": 0.32481320036287586
+            }
+          ],
+          [
+            {
+              "x": 0.5508207640660203,
+              "y": 0.5363948085893637
+            },
+            {
+              "x": 0.5180562542287255,
+              "y": 0.32481320036287586
+            }
+          ]
+        ],
+        "clearance_y": 0.5739672124259554
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4734,
+        "far_right": 0.4734,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.23535939999965194
+    },
+    {
+      "frame": 42,
+      "captured_at": 11862.0634906,
+      "latency_ms": 28.722200000629527,
+      "capture_ms": 9.048200001416262,
+      "inference_ms": 10.66499999978987,
+      "render_ms": 0.9682999989308883,
+      "inference_frames": 43,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.88818359375,
+          "box": [
+            0,
+            96,
+            276,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -228.00332641601562,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.0,
+        0.047
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4491994115839003,
+              "y": 0.536264521382919
+            },
+            {
+              "x": 0.4819462932563323,
+              "y": 0.32479674960600113
+            }
+          ],
+          [
+            {
+              "x": 0.5508005884160997,
+              "y": 0.536264521382919
+            },
+            {
+              "x": 0.5180537067436677,
+              "y": 0.32479674960600113
+            }
+          ]
+        ],
+        "clearance_y": 0.5735711252849683
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4754,
+        "far_right": 0.4754,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.26938049999989744
+    },
+    {
+      "frame": 43,
+      "captured_at": 11862.1074353,
+      "latency_ms": 29.091000000335043,
+      "capture_ms": 7.029099999272148,
+      "inference_ms": 10.465100000146776,
+      "render_ms": 6.686000000627246,
+      "inference_frames": 44,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.927734375,
+          "box": [
+            0,
+            95,
+            277,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -233.62550354003906,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.0,
+        0.036
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.44917694922877605,
+              "y": 0.5364095753222378
+            },
+            {
+              "x": 0.48194345712196485,
+              "y": 0.3248150643579567
+            }
+          ],
+          [
+            {
+              "x": 0.550823050771224,
+              "y": 0.5364095753222378
+            },
+            {
+              "x": 0.5180565428780352,
+              "y": 0.3248150643579567
+            }
+          ]
+        ],
+        "clearance_y": 0.5740121392076554
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4734,
+        "far_right": 0.4734,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.31332520000069053
+    },
+    {
+      "frame": 44,
+      "captured_at": 11862.1545363,
+      "latency_ms": 23.198400000183028,
+      "capture_ms": 7.413700001052348,
+      "inference_ms": 9.60549999945215,
+      "render_ms": 0.6733000009262469,
+      "inference_frames": 45,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.939453125,
+          "box": [
+            0,
+            96,
+            276,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -239.29388427734375,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.0,
+        0.026
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.44916399907782256,
+              "y": 0.5364932028136644
+            },
+            {
+              "x": 0.4819418227487509,
+              "y": 0.32482561856172065
+            }
+          ],
+          [
+            {
+              "x": 0.5508360009221774,
+              "y": 0.5364932028136644
+            },
+            {
+              "x": 0.5180581772512491,
+              "y": 0.32482561856172065
+            }
+          ]
+        ],
+        "clearance_y": 0.5742667021825344
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4725,
+        "far_right": 0.4725,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.36042620000080206
+    },
+    {
+      "frame": 45,
+      "captured_at": 11862.1889613,
+      "latency_ms": 22.953199999392382,
+      "capture_ms": 7.440499999574968,
+      "inference_ms": 9.278100000301492,
+      "render_ms": 0.7022999998298474,
+      "inference_frames": 46,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.939453125,
+          "box": [
+            0,
+            96,
+            275,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -243.0825653076172,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.0,
+        0.021
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.449178180557148,
+              "y": 0.536401623839414
+            },
+            {
+              "x": 0.481943612549663,
+              "y": 0.32481406066089236
+            }
+          ],
+          [
+            {
+              "x": 0.550821819442852,
+              "y": 0.536401623839414
+            },
+            {
+              "x": 0.518056387450337,
+              "y": 0.32481406066089236
+            }
+          ]
+        ],
+        "clearance_y": 0.573987946492294
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4745,
+        "far_right": 0.4745,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.39485120000063034
+    },
+    {
+      "frame": 46,
+      "captured_at": 11862.2229295,
+      "latency_ms": 22.102400000221678,
+      "capture_ms": 6.664900000032503,
+      "inference_ms": 9.41649999913352,
+      "render_ms": 0.8495000001857989,
+      "inference_frames": 47,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.93505859375,
+          "box": [
+            0,
+            95,
+            276,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -246.93319702148438,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.0,
+        0.017
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4492011690516612,
+              "y": 0.5362531722781375
+            },
+            {
+              "x": 0.4819465152253368,
+              "y": 0.3247953162087315
+            }
+          ],
+          [
+            {
+              "x": 0.5507988309483388,
+              "y": 0.5362531722781375
+            },
+            {
+              "x": 0.5180534847746632,
+              "y": 0.3247953162087315
+            }
+          ]
+        ],
+        "clearance_y": 0.57353664852068
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4752,
+        "far_right": 0.4752,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.4288194000000658
+    },
+    {
+      "frame": 47,
+      "captured_at": 11862.2630052,
+      "latency_ms": 24.784499999441323,
+      "capture_ms": 8.51890000012645,
+      "inference_ms": 9.922900000674417,
+      "render_ms": 0.6604000009247102,
+      "inference_frames": 48,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.93212890625,
+          "box": [
+            0,
+            96,
+            276,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -250.6922149658203,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.0,
+        0.013
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.44920696783261393,
+              "y": 0.5362157258031005
+            },
+            {
+              "x": 0.48194724768432734,
+              "y": 0.3247905862478087
+            }
+          ],
+          [
+            {
+              "x": 0.5507930321673861,
+              "y": 0.5362157258031005
+            },
+            {
+              "x": 0.5180527523156726,
+              "y": 0.3247905862478087
+            }
+          ]
+        ],
+        "clearance_y": 0.5734229213494701
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4756,
+        "far_right": 0.4756,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.4688951000007364
+    },
+    {
+      "frame": 48,
+      "captured_at": 11862.2971839,
+      "latency_ms": 29.78129999974044,
+      "capture_ms": 8.493799999996554,
+      "inference_ms": 14.370900000358233,
+      "render_ms": 0.6965000011405209,
+      "inference_frames": 49,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.94384765625,
+          "box": [
+            0,
+            96,
+            276,
+            360
+          ],
+          "track_id": 3
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -254.49989318847656,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.0,
+        0.01
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4492187370435461,
+              "y": 0.5361397244043627
+            },
+            {
+              "x": 0.48194873461521837,
+              "y": 0.32478098417438206
+            }
+          ],
+          [
+            {
+              "x": 0.5507812629564539,
+              "y": 0.5361397244043627
+            },
+            {
+              "x": 0.5180512653847816,
+              "y": 0.32478098417438206
+            }
+          ]
+        ],
+        "clearance_y": 0.5731922384110624
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4752,
+        "far_right": 0.4752,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.5030738000004931
+    },
+    {
+      "frame": 49,
+      "captured_at": 11862.3417055,
+      "latency_ms": 31.32519999962824,
+      "capture_ms": 9.378700000524987,
+      "inference_ms": 9.58100000025297,
+      "render_ms": 6.3253999996959465,
+      "inference_frames": 50,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.93603515625,
+          "box": [
+            0,
+            96,
+            275,
+            360
+          ],
+          "track_id": 3
+        },
+        {
+          "name": "train",
+          "confidence": 0.5927734375,
+          "box": [
+            273,
+            109,
+            343,
+            186
+          ],
+          "track_id": 18
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -260.1479187011719,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.748,
+        0.007
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4492079780908323,
+              "y": 0.5362092019130854
+            },
+            {
+              "x": 0.48194737530367737,
+              "y": 0.32478976212721444
+            }
+          ],
+          [
+            {
+              "x": 0.5507920219091677,
+              "y": 0.5362092019130854
+            },
+            {
+              "x": 0.5180526246963226,
+              "y": 0.32478976212721444
+            }
+          ]
+        ],
+        "clearance_y": 0.573403112494781
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4725,
+        "far_right": 0.4725,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.547595400001228
+    },
+    {
+      "frame": 50,
+      "captured_at": 11862.3877276,
+      "latency_ms": 25.439799999730894,
+      "capture_ms": 9.040799999638693,
+      "inference_ms": 9.33210000039253,
+      "render_ms": 0.7439000000886153,
+      "inference_frames": 51,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.92724609375,
+          "box": [
+            0,
+            100,
+            273,
+            360
+          ],
+          "track_id": 3
+        },
+        {
+          "name": "train",
+          "confidence": 0.4111328125,
+          "box": [
+            272,
+            112,
+            346,
+            193
+          ],
+          "track_id": 18
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -265.8498229980469,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.776,
+        0.005
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4491913696178444,
+              "y": 0.536316453553425
+            },
+            {
+              "x": 0.4819452776785248,
+              "y": 0.3248033078480399
+            }
+          ],
+          [
+            {
+              "x": 0.5508086303821557,
+              "y": 0.536316453553425
+            },
+            {
+              "x": 0.5180547223214752,
+              "y": 0.3248033078480399
+            }
+          ]
+        ],
+        "clearance_y": 0.5737289395044889
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4787,
+        "far_right": 0.4787,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.5936175000006187
+    },
+    {
+      "frame": 51,
+      "captured_at": 11862.4216174,
+      "latency_ms": 27.788200000941288,
+      "capture_ms": 9.69999999870197,
+      "inference_ms": 10.03379999929166,
+      "render_ms": 0.8987999990495155,
+      "inference_frames": 52,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.896484375,
+          "box": [
+            0,
+            100,
+            265,
+            360
+          ],
+          "track_id": 3
+        },
+        {
+          "name": "train",
+          "confidence": 0.4609375,
+          "box": [
+            271,
+            115,
+            349,
+            201
+          ],
+          "track_id": 18
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -269.6156005859375,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.807,
+        0.004
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.44920955928388917,
+              "y": 0.536198991127954
+            },
+            {
+              "x": 0.4819475750520812,
+              "y": 0.3247884722227191
+            }
+          ],
+          [
+            {
+              "x": 0.5507904407161108,
+              "y": 0.536198991127954
+            },
+            {
+              "x": 0.5180524249479188,
+              "y": 0.3247884722227191
+            }
+          ]
+        ],
+        "clearance_y": 0.5733721116444949
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4765,
+        "far_right": 0.4765,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.6275072999997064
+    },
+    {
+      "frame": 52,
+      "captured_at": 11862.4665325,
+      "latency_ms": 22.886799999469076,
+      "capture_ms": 7.539300000644289,
+      "inference_ms": 8.82610000007844,
+      "render_ms": 0.8575000010750955,
+      "inference_frames": 53,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.92724609375,
+          "box": [
+            0,
+            108,
+            250,
+            360
+          ],
+          "track_id": 3
+        },
+        {
+          "name": "train",
+          "confidence": 0.55810546875,
+          "box": [
+            269,
+            118,
+            351,
+            208
+          ],
+          "track_id": 18
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -273.4368591308594,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "保持车道，等待动作窗口",
+      "lane_threats": [
+        1.0,
+        0.834,
+        0.003
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.44922308324581284,
+              "y": 0.53611165816837
+            },
+            {
+              "x": 0.481949283829976,
+              "y": 0.3247774375398606
+            }
+          ],
+          [
+            {
+              "x": 0.5507769167541872,
+              "y": 0.53611165816837
+            },
+            {
+              "x": 0.5180507161700241,
+              "y": 0.3247774375398606
+            }
+          ]
+        ],
+        "clearance_y": 0.5731070971365941
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4746,
+        "far_right": 0.4746,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.672422400000869
+    },
+    {
+      "frame": 53,
+      "captured_at": 11862.5008177,
+      "latency_ms": 36.27480000068317,
+      "capture_ms": 8.571099999244325,
+      "inference_ms": 9.691600000223843,
+      "render_ms": 8.661399999255082,
+      "inference_frames": 54,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.91064453125,
+          "box": [
+            0,
+            104,
+            259,
+            360
+          ],
+          "track_id": 3
+        },
+        {
+          "name": "train",
+          "confidence": 0.57958984375,
+          "box": [
+            270,
+            121,
+            351,
+            209
+          ],
+          "track_id": 18
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -277.17034912109375,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 0,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "RIGHT",
+      "sent": true,
+      "reason": "列车避让：相邻道满足变道与返道时间余量",
+      "lane_threats": [
+        1.0,
+        0.837,
+        0.003
+      ],
+      "lane_ttc": [
+        0.0,
+        0.011,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4491641750751855,
+              "y": 0.5364920662849846
+            },
+            {
+              "x": 0.48194184495689135,
+              "y": 0.32482547514940974
+            }
+          ],
+          [
+            {
+              "x": 0.5508358249248144,
+              "y": 0.5364920662849846
+            },
+            {
+              "x": 0.5180581550431086,
+              "y": 0.32482547514940974
+            }
+          ]
+        ],
+        "clearance_y": 0.5742632410722269
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4747,
+        "far_right": 0.4747,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.7067076000002999
+    },
+    {
+      "frame": 54,
+      "captured_at": 11862.5393072,
+      "latency_ms": 32.647500000166474,
+      "capture_ms": 10.28519999999844,
+      "inference_ms": 9.659600000304636,
+      "render_ms": 7.120299998859991,
+      "inference_frames": 55,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.86474609375,
+          "box": [
+            0,
+            103,
+            243,
+            360
+          ],
+          "track_id": 3
+        },
+        {
+          "name": "train",
+          "confidence": 0.642578125,
+          "box": [
+            270,
+            124,
+            351,
+            212
+          ],
+          "track_id": 18
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 0,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -280.9696350097656,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "roof_support": null,
+        "observed_lane": 1,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "等待变道稳定，禁止连续横跳",
+      "lane_threats": [
+        1.0,
+        0.848,
+        0.002
+      ],
+      "lane_ttc": [
+        0.0,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4491810827379672,
+              "y": 0.536382882582849
+            },
+            {
+              "x": 0.4819439789043646,
+              "y": 0.32481169487189304
+            }
+          ],
+          [
+            {
+              "x": 0.5508189172620328,
+              "y": 0.536382882582849
+            },
+            {
+              "x": 0.5180560210956354,
+              "y": 0.32481169487189304
+            }
+          ]
+        ],
+        "clearance_y": 0.5739309334655037
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4747,
+        "far_right": 0.4747,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "elapsed": 0.7451971000009507
+    },
+    {
+      "frame": 55,
+      "captured_at": 11862.5754431,
+      "latency_ms": 24.77079999880516,
+      "capture_ms": 8.506500000294182,
+      "inference_ms": 10.088600000017323,
+      "render_ms": 0.7607000006828457,
+      "inference_frames": 56,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.85546875,
+          "box": [
+            0,
+            101,
+            231,
+            360
+          ],
+          "track_id": 3
+        },
+        {
+          "name": "train",
+          "confidence": 0.2254638671875,
+          "box": [
+            267,
+            126,
+            351,
+            216
+          ],
+          "track_id": 18
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 2.321165084838867,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -284.83453369140625,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "roof_support": null,
+        "observed_lane": null,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "等待变道稳定，禁止连续横跳",
+      "lane_threats": [
+        1.0,
+        0.865,
+        0.002
+      ],
+      "lane_ttc": [
+        0.0,
+        0.0,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.44788408748676434,
+              "y": 0.5362097691975671
+            },
+            {
+              "x": 0.4814768555161545,
+              "y": 0.32478983378941223
+            }
+          ],
+          [
+            {
+              "x": 0.5494683069989905,
+              "y": 0.5362097691975671
+            },
+            {
+              "x": 0.517582127103326,
+              "y": 0.32478983378941223
+            }
+          ]
+        ],
+        "clearance_y": 0.5734048349185803
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4759,
+        "far_right": 0.4759,
+        "near_left": 0.3742,
+        "near_right": 0.6194
+      },
+      "elapsed": 0.7813330000008136
+    },
+    {
+      "frame": 56,
+      "captured_at": 11862.6095579,
+      "latency_ms": 28.941300000951742,
+      "capture_ms": 8.74149999981455,
+      "inference_ms": 11.603099999774713,
+      "render_ms": 1.0359000007156283,
+      "inference_frames": 57,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.814453125,
+          "box": [
+            0,
+            99,
+            252,
+            360
+          ],
+          "track_id": 3
+        },
+        {
+          "name": "train",
+          "confidence": 0.405517578125,
+          "box": [
+            257,
+            118,
+            356,
+            224
+          ],
+          "track_id": 18
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 4.602426528930664,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -288.6337890625,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "roof_support": null,
+        "observed_lane": null,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "等待变道稳定，禁止连续横跳",
+      "lane_threats": [
+        1.0,
+        0.894,
+        0.001
+      ],
+      "lane_ttc": [
+        null,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.4427177730166585,
+              "y": 0.5360782117581023
+            },
+            {
+              "x": 0.4796353684518011,
+              "y": 0.32477321052001523
+            }
+          ],
+          [
+            {
+              "x": 0.5442612478246955,
+              "y": 0.5360782117581023
+            },
+            {
+              "x": 0.5157354916399388,
+              "y": 0.32477321052001523
+            }
+          ]
+        ],
+        "clearance_y": 0.5730056674929858
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4757,
+        "far_right": 0.4757,
+        "near_left": 0.3617,
+        "near_right": 0.6069
+      },
+      "elapsed": 0.8154477999996743
+    },
+    {
+      "frame": 57,
+      "captured_at": 11862.6524634,
+      "latency_ms": 27.203900001040893,
+      "capture_ms": 8.752900001127273,
+      "inference_ms": 12.056800000209478,
+      "render_ms": 1.1288999994576443,
+      "inference_frames": 58,
+      "targets": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.7626953125,
+          "box": [
+            0,
+            99,
+            257,
+            360
+          ],
+          "track_id": 3
+        },
+        {
+          "name": "train",
+          "confidence": 0.74462890625,
+          "box": [
+            237,
+            106,
+            358,
+            237
+          ],
+          "track_id": 18
+        }
+      ],
+      "status": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 8.028463363647461,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -294.3410339355469,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "roof_support": null,
+        "observed_lane": null,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "等待变道稳定，禁止连续横跳",
+      "lane_threats": [
+        1.0,
+        0.943,
+        0.001
+      ],
+      "lane_ttc": [
+        null,
+        null,
+        null
+      ],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.43182623338831144,
+              "y": 0.5363493808216255
+            },
+            {
+              "x": 0.47577618622084583,
+              "y": 0.32480746536716953
+            }
+          ],
+          [
+            {
+              "x": 0.5334536920692745,
+              "y": 0.5363493808216255
+            },
+            {
+              "x": 0.5118869184906139,
+              "y": 0.32480746536716953
+            }
+          ]
+        ],
+        "clearance_y": 0.5738290453659798
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4787,
+        "far_right": 0.4787,
+        "near_left": 0.3355,
+        "near_right": 0.5807
+      },
+      "elapsed": 0.8583533000000898
+    },
+    {
+      "frame": 58,
+      "captured_at": 11862.6862961,
+      "latency_ms": 22.349799999574316,
+      "capture_ms": 12.079699999958393,
+      "inference_ms": 0.004400000761961564,
+      "render_ms": 10.344300000724616,
+      "inference_frames": 58,
+      "targets": [],
+      "status": {
+        "phase": "collision",
+        "raw_state": 3,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 10.287671089172363,
+        "hero_y": 5.5,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -298.10540771484375,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "roof_support": null,
+        "observed_lane": null,
+        "observed_grounded": true
+      },
+      "action": "NOOP",
+      "sent": false,
+      "reason": "collision：控制已停止，可在右侧重新开跑",
+      "lane_threats": [
+        1.0,
+        0.943190950817532,
+        0.0009251974966665018
+      ],
+      "lane_ttc": [],
+      "source_lane": 1,
+      "blocked": false,
+      "projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.42373009460917177,
+              "y": 0.5362046637078727
+            },
+            {
+              "x": 0.4728917218577038,
+              "y": 0.3247891888328035
+            }
+          ],
+          [
+            {
+              "x": 0.5253127328982593,
+              "y": 0.5362046637078727
+            },
+            {
+              "x": 0.5089967936951209,
+              "y": 0.3247891888328035
+            }
+          ]
+        ],
+        "clearance_y": 0.5733893336892786
+      },
+      "mapper": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4787,
+        "far_right": 0.4787,
+        "near_left": 0.3355,
+        "near_right": 0.5807
+      },
+      "elapsed": 0.8921860000009474
+    }
+  ]
+}

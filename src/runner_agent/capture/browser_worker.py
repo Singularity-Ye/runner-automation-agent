@@ -76,6 +76,9 @@ class BrowserSessionWorker:
     def trigger_game_start(self):
         return self._call('trigger_game_start', timeout=12)
 
+    def restart_trial(self):
+        return self._call('restart_trial', timeout=60)
+
     def grab(self):
         try:
             frame = self._call('grab', timeout=self.capture_timeout)

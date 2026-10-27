@@ -89,6 +89,7 @@ flowchart LR
 - `tests/test_decision.py`、`test_temporal_decision.py`：安全变道、动作确认、时序与状态回归。
 - `tests/test_action_timing.py`：真实早滑现场的离线回放，包含相机投影。
 - `tests/test_decision_contract.py`：以重构前 `719cbed` 为基准，三种派发反馈各 1,200 帧，比较完整输出和动作后状态摘要。基准文件在 `tests/fixtures/decision-contract.json`。
+- 后续确认时间校准通过显式历史参数保留上述契约，新的默认行为以现场回放验证；见 [连续实跑复盘](live-review-20261027.md)。
 - 采集、浏览器重绑定、工作进程与 HUD 测试仍独立保留。
 
 ```powershell

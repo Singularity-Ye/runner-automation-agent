@@ -37,16 +37,16 @@ class ObstacleGeometry:
                 and (x1 <= .01*width or x2 >= .99*width))
 
     def off_road_near_box(self, obs):
-        """Near scenery must not become a full-width in-lane obstacle.
+        """Near scenery must not become an in-lane obstacle.
 
-        Require camera-ground calibration, a box wider than one lane, its
+        Require camera-ground calibration, a box with its
         midpoint outside the road with margin, and little road overlap.
         """
         if obs.norm_bottom_y < .85 or obs.norm_w <= 0:
             return False
         left,right = self.mapper.get_lane_boundaries(obs.norm_bottom_y)
         pitch = right-left
-        if pitch <= 0 or obs.norm_w <= pitch:
+        if pitch <= 0:
             return False
         outer_left,outer_right = left-pitch,right+pitch
         margin = .15*pitch

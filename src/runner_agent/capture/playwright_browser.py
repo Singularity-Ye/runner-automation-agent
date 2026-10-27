@@ -233,6 +233,14 @@ class PlaywrightBrowserSession:
     def reload_page(self):
         self.page.reload(wait_until="domcontentloaded",timeout=45000)
 
+    def restart_trial(self):
+        """Explicit test command: reload this page, rebind, then start a new run."""
+        self.reload_page()
+        self._locate_game_canvas()
+        self._bind_runtime()
+        self._require_normal_mode(self.read_game_status())
+        return self.trigger_game_start()
+
     def capture_diagnostics(self):
         return self.page.evaluate("""() => ({
             viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,

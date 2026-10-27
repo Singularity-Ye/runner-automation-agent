@@ -106,6 +106,15 @@ def main(argv=None):
             if stop_request.is_file():
                 stop_request.unlink()
                 break
+            restart_request = Path("artifacts/live-view/restart.request")
+            if restart_request.is_file():
+                restart_request.unlink()
+                session.restart_trial()
+                previous_phase = None
+                manual_action = None
+                recent_frames.clear()
+                log.write(json.dumps({'event':'explicit_trial_restart'},ensure_ascii=False)+'\n')
+                log.flush()
             # 1. Grab raw game frame directly from canvas
             captured_at = time.monotonic()
             frame = session.grab()

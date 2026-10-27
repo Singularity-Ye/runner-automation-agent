@@ -1,0 +1,100 @@
+{
+  "frame": 5860,
+  "captured_at": 13928.5466892,
+  "latency_ms": 50.61120000027586,
+  "capture_ms": 9.459000000788365,
+  "inference_ms": 20.16170000024431,
+  "render_ms": 8.429899999100599,
+  "inference_frames": 999,
+  "targets": [
+    {
+      "name": "train",
+      "confidence": 0.8857421875,
+      "box": [
+        5,
+        107,
+        281,
+        360
+      ],
+      "track_id": 282
+    },
+    {
+      "name": "jump-trash",
+      "confidence": 0.70068359375,
+      "box": [
+        534,
+        210,
+        640,
+        360
+      ],
+      "track_id": 244
+    }
+  ],
+  "status": {
+    "phase": "running",
+    "raw_state": 1,
+    "game_over": false,
+    "death_count": 0,
+    "hero_x": 20,
+    "hero_y": 5.5,
+    "jumping": false,
+    "rolling": false,
+    "hero_z": -2526.5791015625,
+    "tutorial_enabled": false,
+    "tutorial_completed": true,
+    "raw_lane": 1,
+    "roof_support": null,
+    "observed_lane": 2,
+    "observed_grounded": true
+  },
+  "action": "UP",
+  "sent": true,
+  "reason": "处理近距障碍 jump-trash",
+  "lane_threats": [
+    1.0,
+    0.378,
+    0.7
+  ],
+  "lane_ttc": [
+    0.0,
+    null,
+    null
+  ],
+  "source_lane": 2,
+  "blocked": false,
+  "projection": {
+    "boundaries": [
+      [
+        {
+          "x": 0.3733213940172951,
+          "y": 0.5357205508286906
+        },
+        {
+          "x": 0.45490657717329586,
+          "y": 0.32479448067441813
+        }
+      ],
+      [
+        {
+          "x": 0.474664278803459,
+          "y": 0.5357205508286906
+        },
+        {
+          "x": 0.49098131543465917,
+          "y": 0.32479448067441813
+        }
+      ]
+    ],
+    "clearance_y": 0.5718361878043345
+  },
+  "mapper": {
+    "visual": true,
+    "source": "camera+rails",
+    "quality": 1.0,
+    "horizon_y": 0.2082,
+    "far_left": 0.48,
+    "far_right": 0.48,
+    "near_left": 0.1937,
+    "near_right": 0.4387
+  }
+}
