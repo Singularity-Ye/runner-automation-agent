@@ -12,6 +12,7 @@ import time
 import argparse
 import json
 import cv2
+import numpy as np
 from pathlib import Path
 from collections import deque
 
@@ -20,7 +21,6 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from runner_agent import (
-    PlaywrightBrowserSession,
     RunnerDetector,
     PerspectiveMapper,
     SubwayDecisionEngine,
@@ -28,6 +28,7 @@ from runner_agent import (
     DecisionResult,
 )
 from runner_agent.ui.window_layout import desktop_work_area, split_work_area
+from runner_agent.capture.browser_worker import BrowserSessionWorker as PlaywrightBrowserSession
 
 WEIGHTS_PATH = Path(__file__).resolve().parent / "datasets" / "subway-surfers" / "runs" / "benchmark-real" / "weights" / "best.pt"
 
@@ -99,6 +100,7 @@ def main(argv=None):
 
         manual_action = None
         recent_frames = deque(maxlen=60)
+        last_good_frame = warm_frame
         while True:
             stop_request = Path("artifacts/live-view/stop.request")
             if stop_request.is_file():
@@ -111,13 +113,35 @@ def main(argv=None):
             capture_ms = (time.monotonic()-captured_at)*1000
             inference_started = time.monotonic()
             if frame is None or frame.size == 0:
+                frozen = last_good_frame if last_good_frame is not None else np.zeros((360,640,3),np.uint8)
+                manual_action = None
+                if hud.toggle_requested:
+                    autopilot = not autopilot
+                    hud.toggle_requested = False
+                unavailable = DecisionResult('NOOP',
+                    f"采集不可用：控制暂停，显示最后画面。{session.last_capture_error}",
+                    decision_engine.current_lane,list(decision_engine.smooth_threats),blocked=True)
+                preview = hud.render(frozen,unavailable,runtime={'phase':'capture_unavailable'},
+                                     autopilot=False,telemetry={'inferred':False,'inference_frames':inference_frames})
+                log.write(json.dumps({'event':'capture_unavailable','error':session.last_capture_error},ensure_ascii=False)+'\n')
+                log.flush()
+                if not hud.show(preview):
+                    break
+                time.sleep(.01)
                 continue
+            started = session.last_capture_started_at
+            if isinstance(started,(int,float)):
+                captured_at = started
+            last_good_frame = frame
 
             if before['phase']=='running' and previous_phase!='running':
                 decision_engine.reset(before.get('observed_lane') if before.get('observed_lane') is not None else 1)
                 detector.reset_tracking()
-            entities, raw_result = detector.detect(frame)
-            inference_frames += 1
+            if before['phase']=='running':
+                entities, raw_result = detector.detect(frame)
+                inference_frames += 1
+            else:
+                entities, raw_result = [],None
             inference_ms = (time.monotonic()-inference_started)*1000
             status = before
 
@@ -152,7 +176,7 @@ def main(argv=None):
             render_started = time.monotonic()
             # 5. Visual Telemetry Overlay
             annotated_frame = raw_result.plot() if raw_result is not None else frame
-            hud_frame = hud.render(annotated_frame, decision, mapper=mapper,runtime=status,
+            hud_frame = hud.render(annotated_frame, decision, mapper=mapper if status["phase"]=="running" else None,runtime=status,
                                    latency_ms=(time.monotonic()-captured_at)*1000,autopilot=autopilot,
                                    telemetry={"inferred": raw_result is not None,
                                               "inference_frames": inference_frames,"target_count": len(entities)})

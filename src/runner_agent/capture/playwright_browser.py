@@ -38,6 +38,7 @@ class PlaywrightBrowserSession:
         self.last_action_error = None
         self.last_road_projection = None
         self.last_game_status = None
+        self.last_capture_error = None
 
         self.playwright = None
         self.context: Optional[BrowserContext] = None
@@ -160,6 +161,7 @@ class PlaywrightBrowserSession:
         """
         self.last_road_projection = None
         self.last_game_status = None
+        self.last_capture_error = None
         if self.game_frame:
             try:
                 capture = self.game_frame.evaluate("""() => {
@@ -176,21 +178,42 @@ class PlaywrightBrowserSession:
                     if img is not None and img.mean() > 5.0:
                         self.last_road_projection = capture['road']
                         self.last_game_status = self._decode_status(capture['status'])
+                        if self.last_game_status['phase'] != 'running':
+                            # Element screenshots include DOM overlays above the canvas bitmap.
+                            img = self._composite_capture()
                         return img
-            except Exception:
-                pass
+            except Exception as exc:
+                self.last_capture_error = f'Canvas capture: {exc}'
 
         # Fallback path: JPEG screenshot
         if self.canvas:
             try:
-                jpg_bytes = self.canvas.screenshot(type="jpeg", quality=65)
+                img = self._composite_capture()
                 self.last_game_status = self.read_game_status()
                 self.last_road_projection = self.game_frame.evaluate("() => window.__runnerRoadProjection()")
-                return cv2.imdecode(np.frombuffer(jpg_bytes, np.uint8), cv2.IMREAD_COLOR)
-            except Exception:
-                pass
+                return img
+            except Exception as exc:
+                self.last_capture_error = f'Composite capture: {exc}'
 
         return None
+
+    def _composite_capture(self):
+        # Never use element.screenshot here: oversized elements can temporarily
+        # resize the viewport and trigger responsive layout oscillation.
+        bounds = self.canvas.bounding_box(timeout=500)
+        data = self.page.screenshot(type='jpeg',quality=65,timeout=750,
+                                    full_page=False,scale='css')
+        image = cv2.imdecode(np.frombuffer(data,np.uint8),cv2.IMREAD_COLOR)
+        if image is None:
+            raise RuntimeError('Viewport screenshot decode failed')
+        if bounds:
+            h,w = image.shape[:2]
+            x1,y1 = max(0,int(bounds['x'])),max(0,int(bounds['y']))
+            x2 = min(w,int(bounds['x']+bounds['width']))
+            y2 = min(h,int(bounds['y']+bounds['height']))
+            if x2>x1 and y2>y1:
+                return image[y1:y2,x1:x2].copy()
+        return image
 
     def send_action(self, action: str) -> bool:
         """
@@ -211,14 +234,16 @@ class PlaywrightBrowserSession:
 
         if self.game_frame:
             try:
-                sent = self.game_frame.evaluate("""action => {
+                sent = self.game_frame.evaluate("""request => {
+                    if (Date.now() > request.expires) return false;
+                    const action = request.action;
                     if (!window.game || window.game.state !== 1 || window.game.paused) return false;
                     const controller = window.game.controller;
                     const method = {UP:'pressUp', DOWN:'pressDown', LEFT:'pressLeft', RIGHT:'pressRight'}[action];
                     if (!controller || typeof controller[method] !== 'function') return false;
                     controller[method]({preventDefault() {}, stopPropagation() {}});
                     return true;
-                }""", action)
+                }""", {"action":action,"expires":time.time()*1000+250})
                 if sent is True:
                     self.last_action_time = now
                     return True

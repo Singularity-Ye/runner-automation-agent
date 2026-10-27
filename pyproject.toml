@@ -20,7 +20,7 @@ desktop = [
   "PyAutoGUI>=0.9.54",
   "pywin32>=306; sys_platform == 'win32'",
 ]
-browser = ["playwright>=1.40"]
+browser = ["playwright>=1.40", "psutil>=7.0"]
 tracking = ["lap>=0.5.12"]
 onnx-gpu = ["onnxruntime-gpu==1.24.4", "onnx>=1.20"]
 
