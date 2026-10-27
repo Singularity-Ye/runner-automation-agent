@@ -1,0 +1,9 @@
+{
+  "baseline": "719cbed",
+  "frames_per_scenario": 1200,
+  "fingerprints": {
+    "all": "740618c194379ba8d1da9ab186a11cd0e45a2adef31f7b35bb3b3befa75a3af7",
+    "none": "f356701874a8f83a32b3280ca587bcd048019c874778d3246972e181bbc58da0",
+    "mixed": "f0efc040f50267851360b6e8b162351167e21e254ebbb5d4127225d67d79d1c0"
+  }
+}
