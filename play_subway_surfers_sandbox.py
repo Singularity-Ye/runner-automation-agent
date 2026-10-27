@@ -154,7 +154,8 @@ def main(argv=None):
                                                 observed_grounded=status.get("observed_grounded"),
                                                 road_projection=session.last_road_projection,
                                                 observed_height=status.get("hero_y"),
-                                                observed_jumping=status.get("jumping"))
+                                                observed_jumping=status.get("jumping"),
+                                                roof_observation=status.get("roof_support"))
             else:
                 lane = status.get('observed_lane')
                 lane = decision_engine.current_lane if lane is None else lane

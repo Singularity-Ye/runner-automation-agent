@@ -12,6 +12,7 @@ from .tracking import Approach as _Approach, EncounterMemory
 from .obstacle_geometry import ObstacleGeometry
 from .timing import ActionTiming
 from .risk import LaneRiskEstimator
+from .roof import RoofPlanner
 
 
 class SubwayDecisionEngine:
@@ -32,6 +33,8 @@ class SubwayDecisionEngine:
         self.airborne_until = 0.0
         self.lane_locked_until = 0.0
         self.memory = EncounterMemory(self.config, self.locate_obstacle)
+        self.roof = RoofPlanner()
+        self._roof_assessment = None
         self._proposal: DecisionResult | None = None
         self._last_projection = None
         self.motion_stable = True
@@ -86,10 +89,12 @@ class SubwayDecisionEngine:
     def evaluate(self, entities: list[ObstacleEntity], *, observed_lane: int | None = None,
                  captured_at: float | None = None, now: float | None = None,
                  frame=None, observed_grounded: bool | None = None, road_projection=None,
-                 observed_height: float | None = None, observed_jumping: bool | None = None) -> DecisionResult:
+                 observed_height: float | None = None, observed_jumping: bool | None = None,
+                 roof_observation: dict | None = None) -> DecisionResult:
         now = time.monotonic() if now is None else now
         sample_at = now if captured_at is None else min(now, captured_at)
         self._proposal = None
+        self._roof_assessment = None
         if now - sample_at > self.config.max_frame_age_seconds:
             return DecisionResult("NOOP", "画面已过期，等待新帧", self.current_lane,
                                   list(self.smooth_threats), self.current_lane)
@@ -186,6 +191,7 @@ class SubwayDecisionEngine:
         risk = self.risk.assess(by_lane, risk_by_lane, self.memory.encounters, cleared_lanes,
                                 now=now, geometry_ready=geometry_ready,
                                 eta_for=eta_for, safe_window=safe_window)
+        self._roof_assessment = self.roof.assess(roof_observation, frame_age=now-sample_at)
         return self._select_action(by_lane, predicted, risk, eta_for, safe_window,
                                    now=now, sample_at=sample_at, observed_lane=observed_lane,
                                    observed_height=observed_height,
@@ -208,6 +214,11 @@ class SubwayDecisionEngine:
 
         if now < self.lane_locked_until:
             return result("NOOP", "等待变道稳定，禁止连续横跳")
+        if self._roof_assessment is not None:
+            roof = self._roof_assessment
+            # A measured roof support supersedes ground-plane train boxes.
+            # Never enable this override from height or YOLO boxes alone.
+            return result(roof.action, roof.reason)
         if corridor and self.current_lane != 1 and observed_lane is None:
             return result("NOOP", "两侧封闭，车道待确认；禁止横向动作", blocked=True)
 
@@ -256,6 +267,7 @@ class SubwayDecisionEngine:
         self._proposal = None
         if not sent:
             return False
+        self.roof.acknowledge(self._roof_assessment, sent)
         now = time.monotonic() if now is None else now
         if decision.action in ("LEFT", "RIGHT"):
             self.current_lane = decision.target_lane

@@ -7,6 +7,7 @@ from typing import Optional, Tuple
 import cv2
 import numpy as np
 from playwright.sync_api import sync_playwright, BrowserContext, Page, Frame, Locator
+from .roof_support import ROOF_SUPPORT_JS
 
 DEFAULT_USER_DATA_DIR = Path(__file__).resolve().parent.parent.parent.parent / "browser_user_data"
 
@@ -312,9 +313,10 @@ class PlaywrightBrowserSession:
                 hero_z:g.hero && g.hero.position ? g.hero.position.z : null,
                 tutorial_enabled:g.tutorial ? g.tutorial.enabled : null,
                 tutorial_completed:JSON.parse(localStorage.getItem('GameSettings') || '{}').tutorial ?? null,
-                raw_lane:g.hero && g.hero.lane ? g.hero.lane.lane : null
+                raw_lane:g.hero && g.hero.lane ? g.hero.lane.lane : null,
+                roof_support: (__ROOF_SUPPORT__)()
             };
-        }"""
+        }""".replace('__ROOF_SUPPORT__', ROOF_SUPPORT_JS)
 
     def read_game_status(self) -> dict:
         """Read measured engine state; raw lane is diagnostic, not a lane mapping."""

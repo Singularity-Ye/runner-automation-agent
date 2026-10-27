@@ -75,12 +75,13 @@ class RunnerHUD:
             cv2.line(image,(x,py),(min(w-1,x+10),py),(50,150,245),1)
         now = time.monotonic()
         fps = self.update_fps()
+        roof_mode = bool((runtime or {}).get('roof_support'))
         if decision.dispatched and decision.action != 'NOOP':
             self._last_sent = decision.action,now
             if decision.action in self._sent_counts:
                 self._sent_counts[decision.action] += 1
         key = (h,w,autopilot,decision.action,decision.source_lane,
-               (runtime or {}).get('phase'),bool(decision.dispatched))
+               (runtime or {}).get('phase'),bool(decision.dispatched),roof_mode)
         # Refresh labels at 5 Hz; every camera frame still gets fresh pixels/boxes.
         if self._cached_panel is not None and key == self._panel_key and now-self._panel_at < .2:
             panel = self._cached_panel.copy()
@@ -93,6 +94,8 @@ class RunnerHUD:
         draw = ImageDraw.Draw(pil)
         draw.text((14,13),'AI 观察视角',font=self._font(22),fill='#e9f0fb')
         mode = '自动托管' if autopilot else '手动模式 · AI建议'
+        if roof_mode:
+            mode += ' · 车顶状态辅助'
         if (runtime or {}).get('phase') in {'menu','collision','game_over','paused'}:
             mode = '非局内 · 画布预览（不含网页弹窗）'
         elif (runtime or {}).get('phase')=='capture_unavailable':
@@ -105,7 +108,7 @@ class RunnerHUD:
             x = 12+lane*(cell+8)
             color = '#fb9c69' if threat >= .4 else '#58ddbe'
             draw.rounded_rectangle((x,y,x+cell,y+61),radius=7,fill='#172538')
-            label = self.LANE_NAMES[lane]
+            label = ('地面 ' if roof_mode else '') + self.LANE_NAMES[lane]
             if decision.lane_ttc and decision.lane_ttc[lane] is not None:
                 label += f' · {decision.lane_ttc[lane]:.1f}s'
             draw.text((x+10,y+5),label,font=self._font(14),fill='#92a4be')
