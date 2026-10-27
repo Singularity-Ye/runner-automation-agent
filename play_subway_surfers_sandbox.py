@@ -73,12 +73,12 @@ def main(argv=None):
         headless=False,
         window_width=920,
         window_height=860,
-        cooldown_seconds=0.20
+        cooldown_seconds=0.20,
+        initial_window_bounds=game_bounds.browser_bounds(scale)
     )
 
     try:
         session.start()
-        session.place_window(game_bounds.browser_bounds(scale))
         warm_frame = session.grab()
         if warm_frame is not None:
             detector.detect(warm_frame)
@@ -122,11 +122,12 @@ def main(argv=None):
                     f"采集不可用：控制暂停，显示最后画面。{session.last_capture_error}",
                     decision_engine.current_lane,list(decision_engine.smooth_threats),blocked=True)
                 preview = hud.render(frozen,unavailable,runtime={'phase':'capture_unavailable'},
-                                     autopilot=False,telemetry={'inferred':False,'inference_frames':inference_frames})
+                                     autopilot=autopilot,telemetry={'inferred':False,'inference_frames':inference_frames})
                 log.write(json.dumps({'event':'capture_unavailable','error':session.last_capture_error},ensure_ascii=False)+'\n')
                 log.flush()
                 if not hud.show(preview):
                     break
+                previous_phase = 'capture_unavailable'
                 time.sleep(.01)
                 continue
             started = session.last_capture_started_at

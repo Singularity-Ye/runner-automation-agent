@@ -28,4 +28,5 @@ class CaptureRecoveryTests(unittest.TestCase):
         self.assertEqual(hud.show.call_count,3)
         self.assertTrue(any(c.kwargs.get('runtime',{}).get('phase')=='capture_unavailable' for c in hud.render.call_args_list))
         session.send_action.assert_not_called()
+        self.assertEqual(engine.reset.call_count,2)
         session.close.assert_called_once()

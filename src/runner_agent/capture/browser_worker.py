@@ -18,7 +18,7 @@ def _serve(connection, factory, options):
                 result = getattr(session, method)(*args)
                 state = {name: getattr(session, name, None) for name in (
                     'last_game_status', 'last_road_projection', 'last_action_error',
-                    'last_capture_error')}
+                    'last_capture_error','binding_generation')}
                 if method == 'grab':
                     state['last_capture_started_at'] = started
                 connection.send({'ok': True, 'result': result, 'state': state})

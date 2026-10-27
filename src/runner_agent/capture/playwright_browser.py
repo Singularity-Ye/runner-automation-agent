@@ -25,13 +25,15 @@ class PlaywrightBrowserSession:
         window_width: int = 960,
         window_height: int = 860,
         cooldown_seconds: float = 0.20,
-        user_data_dir: Optional[Path | str] = None
+        user_data_dir: Optional[Path | str] = None,
+        initial_window_bounds: Optional[dict] = None
     ):
         self.url = url
         self.headless = headless
         self.window_width = window_width
         self.window_height = window_height
         self.cooldown_seconds = cooldown_seconds
+        self.initial_window_bounds = initial_window_bounds
         self.user_data_dir = Path(user_data_dir) if user_data_dir else DEFAULT_USER_DATA_DIR
         self.user_data_dir.mkdir(exist_ok=True)
         self.last_action_time = float('-inf')
@@ -39,6 +41,7 @@ class PlaywrightBrowserSession:
         self.last_road_projection = None
         self.last_game_status = None
         self.last_capture_error = None
+        self.binding_generation = 0
 
         self.playwright = None
         self.context: Optional[BrowserContext] = None
@@ -64,6 +67,11 @@ class PlaywrightBrowserSession:
 
         # CRITICAL HOOK: Enable preserveDrawingBuffer so WebGL canvas is not wiped to black!
         self.context.add_init_script("""
+            window.__runnerViewportEvents = [];
+            addEventListener('resize',()=> {
+                window.__runnerViewportEvents.push([innerWidth,innerHeight,devicePixelRatio]);
+                if (window.__runnerViewportEvents.length>30) window.__runnerViewportEvents.shift();
+            });
             const origGetContext = HTMLCanvasElement.prototype.getContext;
             HTMLCanvasElement.prototype.getContext = function(type, attributes) {
                 if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
@@ -74,13 +82,56 @@ class PlaywrightBrowserSession:
         """)
 
         self.page = self.context.pages[0] if self.context.pages else self.context.new_page()
+        if self.initial_window_bounds is not None:
+            self.place_window(self.initial_window_bounds)
         print(f"[*] 正在载入游戏页面: {self.url} ...")
         self.page.goto(self.url, wait_until="domcontentloaded", timeout=45000)
 
         self._locate_game_canvas()
         self._prepare_normal_mode()
-        self.game_frame.evaluate("""() => {
+        self._bind_runtime()
+        print("[+] 独立游戏画布锁定成功；等待明确开跑，不点击提前启动。")
+        self.canvas.focus(timeout=4000)
+
+        # Give 2.5 seconds for WebGL shaders to warm up
+        time.sleep(2.5)
+        print("[+] 专属沙盒运行就绪，物理鼠标键盘已完全解脱！\n")
+
+    READY_JS = "() => Boolean(window.game && window.game.controller && window.game.onGameover && window.game.tutorial && document.querySelector('canvas'))"
+
+    def _select_game_frame(self):
+        if self.page.is_closed():
+            pages = [p for p in self.context.pages if not p.is_closed()
+                     and p.url.split('?')[0].rstrip('/') == self.url.split('?')[0].rstrip('/')]
+            if not pages:
+                self.game_frame = self.canvas = None
+                return False
+            self.page = pages[0]
+        for frame in self.page.frames:
+            try:
+                if not frame.is_detached() and frame.evaluate(self.READY_JS):
+                    self.game_frame = frame
+                    self.canvas = frame.locator('canvas').first
+                    return True
+            except Exception:
+                continue
+        self.game_frame = self.canvas = None
+        return False
+
+    def _locate_game_canvas(self):
+        self.game_frame = self.canvas = None
+        print("[*] 正在检索包含游戏引擎的画布...")
+        for _ in range(30):
+            if self._select_game_frame():
+                return
+            time.sleep(1)
+        raise RuntimeError('未能定位可用游戏引擎和Canvas')
+
+    def _bind_runtime(self):
+        changed = self.game_frame.evaluate("""() => {
             const g = window.game;
+            if (window.__runnerBoundGame === g) return false;
+            window.__runnerBoundGame = g;
             const observation = {deaths: 0, gameOver: false};
             window.__runnerObservation = observation;
             g.onGameover.add(() => { observation.deaths++; observation.gameOver = true; });
@@ -95,37 +146,19 @@ class PlaywrightBrowserSession:
                 return {boundaries:[-10,10].map(x => [project(x,40), project(x,200)]),
                         clearance_y:project(0,-8,20).y};
             };
+            return true;
         }""")
-        print("[+] 独立游戏画布锁定成功；等待明确开跑，不点击提前启动。")
-        self.canvas.focus(timeout=4000)
+        if changed:
+            self.binding_generation += 1
+        return changed
 
-        # Give 2.5 seconds for WebGL shaders to warm up
-        time.sleep(2.5)
-        print("[+] 专属沙盒运行就绪，物理鼠标键盘已完全解脱！\n")
-
-    def _locate_game_canvas(self):
-        self.game_frame = self.canvas = None
-
-        print("[*] 正在全域检索游戏专用画布与 DOM 节点...")
-        for second in range(30):
-            time.sleep(1.0)
-            for f in self.page.frames:
-                try:
-                    if f.locator("canvas").count() > 0:
-                        self.game_frame = f
-                        self.canvas = f.locator("canvas").first
-                        break
-                except Exception:
-                    pass
-            if self.canvas:
-                break
-
-        if not self.canvas:
-            raise RuntimeError("未能定位到 Subway Surfers 游戏 Canvas 画布，请检查网络或页面加载状态。")
-
-        self.game_frame.wait_for_function(
-            "() => window.game && window.game.controller && window.game.onGameover && window.game.tutorial",
-            timeout=15000)
+    def _ensure_binding(self):
+        detached = (self.game_frame is None or
+                    getattr(self.game_frame,'is_detached',lambda:False)() is True)
+        if detached:
+            if not self._select_game_frame():
+                raise RuntimeError('页面正在刷新，等待新的游戏iframe')
+            self._bind_runtime()
 
     def _prepare_normal_mode(self):
         """Use the verified game setting, then reload the engine that consumes it."""
@@ -162,14 +195,24 @@ class PlaywrightBrowserSession:
         self.last_road_projection = None
         self.last_game_status = None
         self.last_capture_error = None
+        try:
+            self._ensure_binding()
+        except Exception as exc:
+            self.last_capture_error = str(exc)
+            return None
         if self.game_frame:
             try:
                 capture = self.game_frame.evaluate("""() => {
                     const c = document.querySelector('canvas');
+                    if (window.__runnerBoundGame !== window.game) return {rebind:true};
                     return c ? {image:c.toDataURL('image/jpeg', 0.72),
                                 road:window.__runnerRoadProjection(),
                                 status:(__READ_STATUS__)()} : null;
                 }""".replace("__READ_STATUS__",self.STATUS_JS))
+                if capture and capture.get('rebind'):
+                    self._bind_runtime()
+                    self.last_capture_error = '游戏上下文已更新，已重新绑定'
+                    return None
                 data_url = capture['image'] if capture else None
                 if data_url and "," in data_url:
                     header, encoded = data_url.split(",", 1)
@@ -196,6 +239,15 @@ class PlaywrightBrowserSession:
                 self.last_capture_error = f'Composite capture: {exc}'
 
         return None
+
+    def reload_page(self):
+        self.page.reload(wait_until="domcontentloaded",timeout=45000)
+
+    def capture_diagnostics(self):
+        return self.page.evaluate("""() => ({
+            viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,
+            events:window.__runnerViewportEvents || []
+        })""")
 
     def _composite_capture(self):
         # Never use element.screenshot here: oversized elements can temporarily
