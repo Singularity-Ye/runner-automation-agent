@@ -32,3 +32,7 @@
 - 推理/显示重叠未证明降低延迟，实验补丁保存在 artifacts/performance/overlap-display-experiment.patch，正式脚本恢复稳定串行基线。
 
 暂停验收：last.pt ZIP完整性通过；进程检查无本项目训练/实跑/专用浏览器残留。续训应从last.pt恢复第7轮，继续原50轮计划，不是重新从第1轮开始。旧默认模型未切换。
+
+## 已恢复训练 · 2026-10-27
+
+用户休息后明确要求继续，已复核无重复训练进程，并校验last.pt epoch=5（已完成第6轮）、优化器存在、CUDA可用，使用resume=True/device=0/workers=0恢复原50轮任务。暂停指令已由本次恢复指令撤销。旧PT/ONNX不替换，游戏浏览器仍关闭。
