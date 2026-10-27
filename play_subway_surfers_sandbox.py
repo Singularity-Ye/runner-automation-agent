@@ -148,6 +148,8 @@ def main(argv=None):
                 decision_engine.reset(before.get('observed_lane') if before.get('observed_lane') is not None else 1)
                 detector.reset_tracking()
             if before['phase']=='running':
+                if decision_engine.movement.phase != 'ground' and before.get('observed_grounded') is True:
+                    detector.reset_tracking()
                 entities, raw_result = detector.detect(frame)
                 inference_frames += 1
             else:
@@ -164,13 +166,15 @@ def main(argv=None):
                                                 road_projection=session.last_road_projection,
                                                 observed_height=status.get("hero_y"),
                                                 observed_jumping=status.get("jumping"),
-                                                roof_observation=status.get("roof_support"))
+                                                roof_observation=status.get("roof_support"),
+                                                powerups=status.get('powerups'))
             else:
                 lane = status.get('observed_lane')
                 lane = decision_engine.current_lane if lane is None else lane
                 decision = DecisionResult('NOOP',('菜单：点击右侧开局，或在左侧按 R' if status['phase']=='menu' else f"{status['phase']}：控制已停止，可在右侧重新开跑"),
                                           lane,list(decision_engine.smooth_threats),source_lane=lane)
 
+            status = dict(status, movement_phase=decision_engine.movement.phase)
             # Explicit user inputs take priority over the autonomous policy.
             manual = manual_action in {'LEFT','RIGHT','UP','DOWN'}
             if manual and status['phase']=='running':

@@ -48,16 +48,16 @@ def fingerprint(engine_type, acceptance, frame_latency=.03):
 
 
 class DecisionContractTests(unittest.TestCase):
-    def test_non_memory_refactor_contract_is_preserved(self):
+    def test_unaffected_refactor_contract_is_preserved(self):
         golden = json.loads((Path(__file__).parent / 'fixtures/decision-contract.json').read_text())
-        for acceptance, expected in golden['non_memory_fingerprints'].items():
+        for acceptance, expected in golden['non_memory_no_lateral_lock_fingerprints'].items():
             with self.subTest(acceptance=acceptance):
-                # Compare non-memory behavior to the historical implementation.
-                # Memory semantics intentionally changed and have scene/invariant
-                # tests in test_corridor_exit. Keep old hashes as evidence.
+                # Compare unaffected paths to the original implementation without
+                # memory/lateral locks. Their changed semantics have dedicated
+                # corridor and movement tests. Keep all old hashes as evidence.
                 historical = lambda: SubwayDecisionEngine(config=DecisionConfig(
                     single_lane_lethal_confirmation_seconds=.15,
-                    obstacle_memory_seconds=0))
+                    obstacle_memory_seconds=0, lane_change_seconds=0))
                 self.assertEqual(fingerprint(historical, acceptance, frame_latency=0), expected)
 
     def test_reset_discards_memory_and_risk_for_new_run(self):

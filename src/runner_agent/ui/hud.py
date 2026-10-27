@@ -65,23 +65,25 @@ class RunnerHUD:
                *, runtime=None, latency_ms=None, autopilot=True, telemetry=None):
         image = base_frame.copy()
         h, w = image.shape[:2]
-        if mapper is not None:
+        movement = (runtime or {}).get('movement_phase', 'ground')
+        airborne = movement in {'flight','descent'}
+        if mapper is not None and not airborne:
             y0 = max(0, mapper.horizon_y+.02)
             for side in (0,1):
                 a, b = mapper.get_lane_boundaries(y0)[side], mapper.get_lane_boundaries(1)[side]
                 cv2.line(image,(round(a*w),round(y0*h)),(round(b*w),h-1),(220,210,40),2)
         py = round(danger_threshold_y*h)
-        for x in range(0,w,20):
+        for x in range(0,w,20) if not airborne else []:
             cv2.line(image,(x,py),(min(w-1,x+10),py),(50,150,245),1)
         now = time.monotonic()
         fps = self.update_fps()
-        roof_mode = bool((runtime or {}).get('roof_support'))
+        roof_mode = bool((runtime or {}).get('roof_support')) and not airborne
         if decision.dispatched and decision.action != 'NOOP':
             self._last_sent = decision.action,now
             if decision.action in self._sent_counts:
                 self._sent_counts[decision.action] += 1
         key = (h,w,autopilot,decision.action,decision.source_lane,
-               (runtime or {}).get('phase'),bool(decision.dispatched),roof_mode)
+               (runtime or {}).get('phase'),bool(decision.dispatched),roof_mode,movement)
         # Refresh labels at 5 Hz; every camera frame still gets fresh pixels/boxes.
         if self._cached_panel is not None and key == self._panel_key and now-self._panel_at < .2:
             panel = self._cached_panel.copy()
@@ -96,6 +98,8 @@ class RunnerHUD:
         mode = '自动托管' if autopilot else '手动模式 · AI建议'
         if roof_mode:
             mode += ' · 车顶状态辅助'
+        elif airborne:
+            mode += ' · 高空飞行' if movement == 'flight' else ' · 下降待落地'
         if (runtime or {}).get('phase') in {'menu','collision','game_over','paused'}:
             mode = '非局内 · 画布预览（不含网页弹窗）'
         elif (runtime or {}).get('phase')=='capture_unavailable':
@@ -106,13 +110,13 @@ class RunnerHUD:
         cell = (w-40)/3
         for lane,threat in enumerate(decision.lane_threats):
             x = 12+lane*(cell+8)
-            color = '#fb9c69' if threat >= .4 else '#58ddbe'
+            color = '#92a4be' if airborne else '#fb9c69' if threat >= .4 else '#58ddbe'
             draw.rounded_rectangle((x,y,x+cell,y+61),radius=7,fill='#172538')
-            label = ('地面 ' if roof_mode else '') + self.LANE_NAMES[lane]
+            label = ('地面 ' if roof_mode or airborne else '') + self.LANE_NAMES[lane]
             if decision.lane_ttc and decision.lane_ttc[lane] is not None:
                 label += f' · {decision.lane_ttc[lane]:.1f}s'
             draw.text((x+10,y+5),label,font=self._font(14),fill='#92a4be')
-            draw.text((x+10,y+24),f'{threat:.2f}',font=self._font(23),fill=color)
+            draw.text((x+10,y+24),'未评估' if airborne else f'{threat:.2f}',font=self._font(23),fill=color)
         action = self.ACTION_NAMES.get(decision.action,decision.action)
         source = self.LANE_NAMES[decision.source_lane] if decision.source_lane in (0,1,2) else '车道未知'
         draw.text((14,y+72),f'{source}  ·  建议 {action}',font=self._font(21),fill='#edf4ff')

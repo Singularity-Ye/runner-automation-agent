@@ -71,7 +71,7 @@ class DualViewTests(unittest.TestCase):
         session.read_game_status.return_value={'phase':phase,'observed_lane':1,
             'observed_grounded':True,'hero_y':5.5,'jumping':False}
         session.last_game_status=session.read_game_status.return_value
-        engine=Mock(current_lane=1,smooth_threats=[0,.9,0],lane_releases={})
+        engine=Mock(current_lane=1,smooth_threats=[0,.9,0],lane_releases={},movement=Mock(phase='ground'))
         engine.evaluate.return_value=DecisionResult('LEFT','避车',0,[0,.9,0],source_lane=1)
         hud=Mock(toggle_requested=False,manual_action=manual,restart_requested=False)
         hud.render.return_value=image

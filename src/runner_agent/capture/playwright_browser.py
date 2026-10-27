@@ -322,6 +322,8 @@ class PlaywrightBrowserSession:
                 tutorial_enabled:g.tutorial ? g.tutorial.enabled : null,
                 tutorial_completed:JSON.parse(localStorage.getItem('GameSettings') || '{}').tutorial ?? null,
                 raw_lane:g.hero && g.hero.lane ? g.hero.lane.lane : null,
+                powerups:{jetpack:g.hero?.jetpack?.isOn?.() ?? null,
+                          pogo:g.hero?.pogo?.isOn?.() ?? null},
                 roof_support: (__ROOF_SUPPORT__)()
             };
         }""".replace('__ROOF_SUPPORT__', ROOF_SUPPORT_JS)

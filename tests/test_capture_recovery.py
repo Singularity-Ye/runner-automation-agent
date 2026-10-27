@@ -17,7 +17,7 @@ class CaptureRecoveryTests(unittest.TestCase):
         session.grab.side_effect=[raw,raw,None,raw]
         detector=Mock()
         detector.detect.return_value=([],Mock(plot=Mock(return_value=raw)))
-        engine=Mock(current_lane=1,smooth_threats=[0,0,0],lane_releases={})
+        engine=Mock(current_lane=1,smooth_threats=[0,0,0],lane_releases={},movement=Mock(phase='ground'))
         engine.evaluate.return_value=DecisionResult('NOOP','test',1,[0,0,0])
         hud=Mock(toggle_requested=False,manual_action=None,restart_requested=False)
         hud.render.return_value=raw

@@ -13,6 +13,7 @@ from .obstacle_geometry import ObstacleGeometry
 from .timing import ActionTiming
 from .risk import LaneRiskEstimator
 from .roof import RoofPlanner
+from .movement import MovementEstimator
 
 
 class SubwayDecisionEngine:
@@ -29,9 +30,15 @@ class SubwayDecisionEngine:
         if initial_lane not in (0, 1, 2):
             raise ValueError("initial_lane must be 0, 1, or 2")
         self.current_lane = initial_lane
+        self.movement = MovementEstimator()
+        self._reset_scene()
+
+    def _reset_scene(self):
+        """Discard estimates tied to a camera/ground context, keep measured lane."""
         self.risk = LaneRiskEstimator(self.config)
         self.airborne_until = 0.0
         self.lane_locked_until = 0.0
+        self.pending_lane = None
         self.memory = EncounterMemory(self.config, self.locate_obstacle)
         self.roof = RoofPlanner()
         self._roof_assessment = None
@@ -91,7 +98,7 @@ class SubwayDecisionEngine:
                  captured_at: float | None = None, now: float | None = None,
                  frame=None, observed_grounded: bool | None = None, road_projection=None,
                  observed_height: float | None = None, observed_jumping: bool | None = None,
-                 roof_observation: dict | None = None) -> DecisionResult:
+                 roof_observation: dict | None = None, powerups: dict | None = None) -> DecisionResult:
         now = time.monotonic() if now is None else now
         sample_at = now if captured_at is None else min(now, captured_at)
         self._proposal = None
@@ -101,6 +108,15 @@ class SubwayDecisionEngine:
             return DecisionResult("NOOP", "画面已过期，等待新帧", self.current_lane,
                                   list(self.smooth_threats), self.current_lane)
         self._observe_lane(entities, observed_lane)
+        movement = self.movement.observe(height=observed_height, grounded=observed_grounded,
+                                         powerups=powerups, roof=roof_observation)
+        if movement.scene_changed:
+            self._reset_scene()
+        if movement.phase != 'ground':
+            return DecisionResult('NOOP',
+                '高空飞行：地面风险未评估' if movement.phase == 'flight' else
+                '下降中：等待支撑确认，准备重建地面观测',
+                self.current_lane, [0.,0.,0.], self.current_lane)
         if frame is not None:
             self.mapper.update(frame, now=sample_at,
                                observed_lane=observed_lane if observed_grounded is True else None)
@@ -223,7 +239,12 @@ class SubwayDecisionEngine:
                 self._proposal = d
             return d
 
-        if now < self.lane_locked_until:
+        lateral_locked = now < self.lane_locked_until
+        # Measured target-lane arrival permits a vertical action; an input-based
+        # lane estimate alone cannot unlock it during a lateral transition.
+        vertical_ready = not lateral_locked or (
+            observed_lane is not None and observed_lane == self.pending_lane)
+        if not vertical_ready:
             return result("NOOP", "等待变道稳定，禁止连续横跳")
         if self._roof_assessment is not None:
             roof = self._roof_assessment
@@ -239,6 +260,8 @@ class SubwayDecisionEngine:
         current = by_lane[self.current_lane]
         approaching_trains = [o for o in current if o.is_lethal and timing.due(o)]
         if approaching_trains:
+            if lateral_locked:
+                return result('NOOP', '目标道出现列车，横向动作尚未完成', blocked=True)
             # A lethal object may only cause a safe adjacent change, never UP/DOWN.
             candidates = [lane for lane in (self.current_lane - 1, self.current_lane + 1)
                           if 0 <= lane <= 2 and safe[lane]
@@ -283,6 +306,7 @@ class SubwayDecisionEngine:
         now = time.monotonic() if now is None else now
         if decision.action in ("LEFT", "RIGHT"):
             self.current_lane = decision.target_lane
+            self.pending_lane = decision.target_lane
             self.lane_locked_until = now + self.config.lane_change_seconds
             # Camera motion during a lane change is not object approach/exit motion.
             self.memory.clear_motion()

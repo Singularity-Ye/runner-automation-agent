@@ -6,10 +6,15 @@
     "none": "f356701874a8f83a32b3280ca587bcd048019c874778d3246972e181bbc58da0",
     "mixed": "f0efc040f50267851360b6e8b162351167e21e254ebbb5d4127225d67d79d1c0"
   },
-  "note": "Original fingerprints retained as historical evidence. Non-memory fingerprints also generated from 719cbed, with obstacle_memory_seconds=0 and zero frame latency. Changed memory behavior is covered by test_corridor_exit.",
+  "note": "Historical hashes retained. Unaffected-path hashes generated from original 719cbed with zero frame latency, obstacle memory and lateral lock. Changed memory/movement/lock behavior has dedicated recorded-scene and invariant tests.",
   "non_memory_fingerprints": {
     "all": "2000ceb013c750c0a2e37c87720d9dc464c8e916ea0c6e5763b79ecea27cab3f",
     "none": "baeb8d00795a4abad0a5dadc5d15d8a6eeaf0bb5f4e7c3a5cfc374720199dcc4",
     "mixed": "af53d2f1aebc097f5048a1a4f143e721c77500d157b976c81697051ca43d9ef9"
+  },
+  "non_memory_no_lateral_lock_fingerprints": {
+    "all": "0b9350e693fc7bab7b4a9a6b19c69e84e22ef74b22a9a4e449ffc4ad6452059b",
+    "none": "baeb8d00795a4abad0a5dadc5d15d8a6eeaf0bb5f4e7c3a5cfc374720199dcc4",
+    "mixed": "6eb32c3a34d6ce40eb58c48bb7b6e673e0ca62189681faa1ef655cc51966f9a0"
   }
 }

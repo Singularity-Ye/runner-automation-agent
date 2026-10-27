@@ -1,0 +1,1365 @@
+{
+  "source": "20261027-214429",
+  "frames": [
+    {
+      "frame": 54158,
+      "elapsed": 0.0,
+      "status": {
+        "hero_y": 27.623376846313477,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54159,
+      "elapsed": 0.04707360000247718,
+      "status": {
+        "hero_y": 33.868125915527344,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54160,
+      "elapsed": 0.09328190000087488,
+      "status": {
+        "hero_y": 40.58307647705078,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54161,
+      "elapsed": 0.13949649999995017,
+      "status": {
+        "hero_y": 45.19231033325195,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54162,
+      "elapsed": 0.18690300000162097,
+      "status": {
+        "hero_y": 52.43844985961914,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54163,
+      "elapsed": 0.2331558000005316,
+      "status": {
+        "hero_y": 59.75057601928711,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54164,
+      "elapsed": 0.2803168000027654,
+      "status": {
+        "hero_y": 67.25393676757812,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54165,
+      "elapsed": 0.3148770000007062,
+      "status": {
+        "hero_y": 72.29915618896484,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54166,
+      "elapsed": 0.3584246000027633,
+      "status": {
+        "hero_y": 77.4015121459961,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54167,
+      "elapsed": 0.4058775000012247,
+      "status": {
+        "hero_y": 84.88097381591797,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54168,
+      "elapsed": 0.4398149000007834,
+      "status": {
+        "hero_y": 89.80237579345703,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54169,
+      "elapsed": 0.4838906000004499,
+      "status": {
+        "hero_y": 96.88567352294922,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54170,
+      "elapsed": 0.5179543000012927,
+      "status": {
+        "hero_y": 101.52238464355469,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54171,
+      "elapsed": 0.5615595000017493,
+      "status": {
+        "hero_y": 105.9284896850586,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54172,
+      "elapsed": 0.5955960999999661,
+      "status": {
+        "hero_y": 110.19849395751953,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54173,
+      "elapsed": 0.6388719999995374,
+      "status": {
+        "hero_y": 116.16632843017578,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54174,
+      "elapsed": 0.6727200000023004,
+      "status": {
+        "hero_y": 119.93864440917969,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54175,
+      "elapsed": 0.7172820000014326,
+      "status": {
+        "hero_y": 123.57263946533203,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54176,
+      "elapsed": 0.7512796000009985,
+      "status": {
+        "hero_y": 126.96607971191406,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54177,
+      "elapsed": 0.7944000000024971,
+      "status": {
+        "hero_y": 131.82107543945312,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54178,
+      "elapsed": 0.8288852000005136,
+      "status": {
+        "hero_y": 134.78683471679688,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54179,
+      "elapsed": 0.8633795999994618,
+      "status": {
+        "hero_y": 137.6454315185547,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54180,
+      "elapsed": 0.9046166000007361,
+      "status": {
+        "hero_y": 140.38427734375,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54181,
+      "elapsed": 0.939186300001893,
+      "status": {
+        "hero_y": 142.946533203125,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54182,
+      "elapsed": 0.9838264000027266,
+      "status": {
+        "hero_y": 146.55282592773438,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54183,
+      "elapsed": 1.0177409000025364,
+      "status": {
+        "hero_y": 148.74110412597656,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54184,
+      "elapsed": 1.0631917999999132,
+      "status": {
+        "hero_y": 151.8052978515625,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54185,
+      "elapsed": 1.0969693000006373,
+      "status": {
+        "hero_y": 153.67694091796875,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54186,
+      "elapsed": 1.142320800001471,
+      "status": {
+        "hero_y": 155.4499053955078,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54187,
+      "elapsed": 1.1908062000002246,
+      "status": {
+        "hero_y": 157.86399841308594,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54188,
+      "elapsed": 1.2373671000023023,
+      "status": {
+        "hero_y": 160.04188537597656,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54189,
+      "elapsed": 1.2713702000000922,
+      "status": {
+        "hero_y": 161.34873962402344,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54190,
+      "elapsed": 1.3153807000016968,
+      "status": {
+        "hero_y": 162.5680694580078,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54191,
+      "elapsed": 1.34920559999955,
+      "status": {
+        "hero_y": 163.67791748046875,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54192,
+      "elapsed": 1.3932593000026827,
+      "status": {
+        "hero_y": 165.1835174560547,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54193,
+      "elapsed": 1.4273895000005723,
+      "status": {
+        "hero_y": 166.0513153076172,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54194,
+      "elapsed": 1.4715568000028725,
+      "status": {
+        "hero_y": 167.22689819335938,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54195,
+      "elapsed": 1.5062766000010015,
+      "status": {
+        "hero_y": 167.89523315429688,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54196,
+      "elapsed": 1.5476118000005954,
+      "status": {
+        "hero_y": 168.50128173828125,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54197,
+      "elapsed": 1.5819942000016454,
+      "status": {
+        "hero_y": 169.04238891601562,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54198,
+      "elapsed": 1.6274071000007098,
+      "status": {
+        "hero_y": 169.71588134765625,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54199,
+      "elapsed": 1.6734735000027285,
+      "status": {
+        "hero_y": 170.25503540039062,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54200,
+      "elapsed": 1.7078326000009838,
+      "status": {
+        "hero_y": 170.54669189453125,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54201,
+      "elapsed": 1.7420272000017576,
+      "status": {
+        "hero_y": 170.78709411621094,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54202,
+      "elapsed": 1.7844160000022384,
+      "status": {
+        "hero_y": 170.97792053222656,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54203,
+      "elapsed": 1.831480200002261,
+      "status": {
+        "hero_y": 171.18838500976562,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54204,
+      "elapsed": 1.8785069000005024,
+      "status": {
+        "hero_y": 171.3151092529297,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54205,
+      "elapsed": 1.9245824000026914,
+      "status": {
+        "hero_y": 171.36178588867188,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54206,
+      "elapsed": 1.9696852000015497,
+      "status": {
+        "hero_y": 171.38204956054688,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54207,
+      "elapsed": 2.003894500001479,
+      "status": {
+        "hero_y": 171.36888122558594,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54208,
+      "elapsed": 2.0484464000001026,
+      "status": {
+        "hero_y": 171.3197784423828,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54209,
+      "elapsed": 2.082768300002499,
+      "status": {
+        "hero_y": 171.27310180664062,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54210,
+      "elapsed": 2.125729700001102,
+      "status": {
+        "hero_y": 171.21961975097656,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54211,
+      "elapsed": 2.1599572000013723,
+      "status": {
+        "hero_y": 171.1637725830078,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54212,
+      "elapsed": 2.2049461000024166,
+      "status": {
+        "hero_y": 171.08668518066406,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54213,
+      "elapsed": 2.239144099999976,
+      "status": {
+        "hero_y": 171.0438232421875,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54214,
+      "elapsed": 2.283346200001688,
+      "status": {
+        "hero_y": 171.01394653320312,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54215,
+      "elapsed": 2.3174365000013495,
+      "status": {
+        "hero_y": 171.00033569335938,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54216,
+      "elapsed": 2.3626312000014877,
+      "status": {
+        "hero_y": 170.94705200195312,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54217,
+      "elapsed": 2.3969462999993993,
+      "status": {
+        "hero_y": 170.66781616210938,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54218,
+      "elapsed": 2.4404401000028884,
+      "status": {
+        "hero_y": 170.15484619140625,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54219,
+      "elapsed": 2.4872862000011082,
+      "status": {
+        "hero_y": 168.9634246826172,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54220,
+      "elapsed": 2.5339955000017653,
+      "status": {
+        "hero_y": 167.26651000976562,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54221,
+      "elapsed": 2.5679767000001448,
+      "status": {
+        "hero_y": 165.8482666015625,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54222,
+      "elapsed": 2.610961700000189,
+      "status": {
+        "hero_y": 163.2745361328125,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54223,
+      "elapsed": 2.6449912000025506,
+      "status": {
+        "hero_y": 162.295654296875,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54224,
+      "elapsed": 2.6826402000006055,
+      "status": {
+        "hero_y": 159.01797485351562,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54225,
+      "elapsed": 2.7193444000004092,
+      "status": {
+        "hero_y": 156.5872344970703,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54226,
+      "elapsed": 2.7537139000014577,
+      "status": {
+        "hero_y": 153.89466857910156,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54227,
+      "elapsed": 2.787774200001877,
+      "status": {
+        "hero_y": 151.03323364257812,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54228,
+      "elapsed": 2.8215756000026886,
+      "status": {
+        "hero_y": 147.89544677734375,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54229,
+      "elapsed": 2.8604527000024973,
+      "status": {
+        "hero_y": 144.49325561523438,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54230,
+      "elapsed": 2.8945509000004677,
+      "status": {
+        "hero_y": 140.91580200195312,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54231,
+      "elapsed": 2.9286499000008916,
+      "status": {
+        "hero_y": 137.06591796875,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54232,
+      "elapsed": 2.968754400000762,
+      "status": {
+        "hero_y": 130.9000244140625,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54233,
+      "elapsed": 3.0024769000010565,
+      "status": {
+        "hero_y": 126.4631576538086,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54234,
+      "elapsed": 3.0366484000005585,
+      "status": {
+        "hero_y": 121.908935546875,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54235,
+      "elapsed": 3.0773403000021062,
+      "status": {
+        "hero_y": 117.04231262207031,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54236,
+      "elapsed": 3.1117207999996026,
+      "status": {
+        "hero_y": 111.90666198730469,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54237,
+      "elapsed": 3.1456355000009353,
+      "status": {
+        "hero_y": 106.62845611572266,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54238,
+      "elapsed": 3.179518700002518,
+      "status": {
+        "hero_y": 101.0586166381836,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54239,
+      "elapsed": 3.2137351000019407,
+      "status": {
+        "hero_y": 95.37677764892578,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54240,
+      "elapsed": 3.249240799999825,
+      "status": {
+        "hero_y": 89.3517837524414,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54241,
+      "elapsed": 3.283268400002271,
+      "status": {
+        "hero_y": 83.05387115478516,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54242,
+      "elapsed": 3.3286165000026813,
+      "status": {
+        "hero_y": 73.36312103271484,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54243,
+      "elapsed": 3.363118299999769,
+      "status": {
+        "hero_y": 66.48206329345703,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54244,
+      "elapsed": 3.397111900001619,
+      "status": {
+        "hero_y": 59.49427795410156,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54245,
+      "elapsed": 3.431523900002503,
+      "status": {
+        "hero_y": 52.18537139892578,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54246,
+      "elapsed": 3.4656728000009025,
+      "status": {
+        "hero_y": 44.798095703125,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54247,
+      "elapsed": 3.501760999999533,
+      "status": {
+        "hero_y": 37.06468200683594,
+        "observed_grounded": false,
+        "roof_support": {
+          "source": "browser-physics-v1",
+          "can_jump": false,
+          "jumping": false
+        }
+      }
+    },
+    {
+      "frame": 54248,
+      "elapsed": 3.5487119000026723,
+      "status": {
+        "hero_y": 25.082740783691406,
+        "observed_grounded": false,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54249,
+      "elapsed": 3.5828428999993776,
+      "status": {
+        "hero_y": 16.742080688476562,
+        "observed_grounded": false,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54250,
+      "elapsed": 3.627072400002362,
+      "status": {
+        "hero_y": 8.123799324035645,
+        "observed_grounded": false,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54251,
+      "elapsed": 3.6615003000006254,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54252,
+      "elapsed": 3.7040514000000258,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54253,
+      "elapsed": 3.7389737000012246,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54254,
+      "elapsed": 3.783463899999333,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54255,
+      "elapsed": 3.831042500001786,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54256,
+      "elapsed": 3.8648377999998047,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54257,
+      "elapsed": 3.898991300000489,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54258,
+      "elapsed": 3.9332173000002513,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54259,
+      "elapsed": 3.973946699999942,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54260,
+      "elapsed": 4.020680699999502,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54261,
+      "elapsed": 4.069774600000528,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54262,
+      "elapsed": 4.103817499999423,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54263,
+      "elapsed": 4.1484354000021995,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54264,
+      "elapsed": 4.182378500001505,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54265,
+      "elapsed": 4.226600600002712,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54266,
+      "elapsed": 4.274174000001949,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54267,
+      "elapsed": 4.321138700001029,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    },
+    {
+      "frame": 54268,
+      "elapsed": 4.383995899999718,
+      "status": {
+        "hero_y": 5.5,
+        "observed_grounded": true,
+        "roof_support": null
+      }
+    }
+  ],
+  "fields": "Movement-only projection of original frames.jsonl; original images and detections remain in artifacts/live-view/20261027-214429."
+}
