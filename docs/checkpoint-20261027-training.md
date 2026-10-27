@@ -1,0 +1,32 @@
+# 休息前收尾 · 2026-10-27
+
+## 当前状态（此为落盘快照）
+
+- 训练运行中，已完成 3/50 轮。运行：datasets/subway-surfers/runs/gpu-finetune-50e-w0-20261027。
+- 最新已落盘指标：Precision 76.3%，Recall 61.4%，mAP50 65.4%，mAP50-95 46.3%。
+- GPU训练持续；模拟浏览器、实跑脚本和AI窗口均已关闭。用户休息不等于要求暂停训练。
+- 单进程数据加载 workers=0、batch16、640、AMP、RTX4060。默认8进程因16GB内存不足而终止，旧尝试目录保留。
+- 新目录的 best.pt 与 last.pt 已落盘。best 用于最终评估，last 保留训练恢复状态；当前都不是50轮最终验收结论。
+- benchmark-real 的旧 PT、ONNX SHA256 已复核保持不变；546分版本仍为493a4df。尚未自动替换运行模型。
+
+## 下次继续
+
+1. 先读 results.csv、检查现有训练进程；不要重复启动同名训练。
+2. 训练结束后确认50轮和最终验证正常结束，统一640分辨率比较新旧权重、查看逐类召回。
+3. 回放保存的真实失败帧，区分漏检、分类错误、车道/高度状态适配与动作时机；训练更充分不能替代车顶策略修复。
+4. 新模型通过评估后另导出ONNX，与PT核对结果，再接实跑，不覆盖旧模型。
+
+## 只在训练进程已停止时恢复
+
+```powershell
+.venv-gpu/Scripts/python.exe -X utf8 -c "from ultralytics import YOLO; YOLO('datasets/subway-surfers/runs/gpu-finetune-50e-w0-20261027/weights/last.pt').train(resume=True,device=0,workers=0)"
+```
+
+保持电脑开机且不休眠，后台训练才能继续；不依赖游戏浏览器。
+
+## 工作区与验证
+
+- 本轮训练CLI --workers/--batch 参数验证3项通过；正常退出支持对应双视图9项通过。
+- 保留用户原有 run_ai_sandbox.bat 和三个根目录 test_hero*.py/test_verify_lane.py；不纳入提交。
+- tests/test_dual_view.py 出现纯换行格式脏状态，git diff无内容差异，不覆盖用户文件。
+- 推理/显示重叠未证明降低延迟，实验补丁保存在 artifacts/performance/overlap-display-experiment.patch，正式脚本恢复稳定串行基线。
