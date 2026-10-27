@@ -1,0 +1,1385 @@
+{
+  "source": "artifacts\\self-eval\\20261027-084009\\self_eval_report.json",
+  "interruption_seconds": 4.02,
+  "frames": [
+    {
+      "elapsed": 3.3,
+      "frame_age_ms": 47.3,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 34.61000061035156,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -362.7848815917969,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4566,
+        "far_right": 0.4566,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.3876495410545112,
+              "y": 0.7483594209875728
+            },
+            {
+              "x": 0.45686477762454536,
+              "y": 0.415593440048166
+            }
+          ],
+          [
+            {
+              "x": 0.47752990821090224,
+              "y": 0.7483594209875728
+            },
+            {
+              "x": 0.49137295552490906,
+              "y": 0.415593440048166
+            }
+          ]
+        ],
+        "clearance_y": 1.0461840146068528
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.609,
+          "x": 0.403,
+          "y": 0.745,
+          "box": [
+            223,
+            131,
+            291,
+            268
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.566,
+          "x": 0.542,
+          "y": 1.0,
+          "box": [
+            287,
+            157,
+            406,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.35,
+      "frame_age_ms": 45.7,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 34.61000061035156,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -368.5578918457031,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.464,
+        "far_right": 0.464,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.3876406002948634,
+              "y": 0.7484024086862738
+            },
+            {
+              "x": 0.4568634597699061,
+              "y": 0.41559977713314433
+            }
+          ],
+          [
+            {
+              "x": 0.47752812005897266,
+              "y": 0.7484024086862738
+            },
+            {
+              "x": 0.4913726919539812,
+              "y": 0.41559977713314433
+            }
+          ]
+        ],
+        "clearance_y": 1.0463357100138786
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.77,
+          "x": 0.395,
+          "y": 0.796,
+          "box": [
+            215,
+            132,
+            290,
+            286
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.464,
+          "x": 0.535,
+          "y": 1.0,
+          "box": [
+            285,
+            186,
+            399,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "jump-trash",
+          "confidence": 0.317,
+          "x": 0.375,
+          "y": 0.396,
+          "box": [
+            229,
+            130,
+            251,
+            142
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.4,
+      "frame_age_ms": 48.4,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 34.61000061035156,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -374.24859619140625,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4677,
+        "far_right": 0.4677,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.3875922603573093,
+              "y": 0.7486348141694872
+            },
+            {
+              "x": 0.4568563367724914,
+              "y": 0.4156340229868056
+            }
+          ],
+          [
+            {
+              "x": 0.4775184520714619,
+              "y": 0.7486348141694872
+            },
+            {
+              "x": 0.49137126735449826,
+              "y": 0.4156340229868056
+            }
+          ]
+        ],
+        "clearance_y": 1.0471563777732404
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.791,
+          "x": 0.391,
+          "y": 0.867,
+          "box": [
+            210,
+            129,
+            290,
+            312
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.656,
+          "x": 0.53,
+          "y": 1.0,
+          "box": [
+            284,
+            187,
+            394,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.46,
+      "frame_age_ms": 51.1,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 34.61000061035156,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -380.0034484863281,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4688,
+        "far_right": 0.4688,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.3875703991246451,
+              "y": 0.7487399172215508
+            },
+            {
+              "x": 0.45685311671066936,
+              "y": 0.4156495043946291
+            }
+          ],
+          [
+            {
+              "x": 0.477514079824929,
+              "y": 0.7487399172215508
+            },
+            {
+              "x": 0.4913706233421339,
+              "y": 0.4156495043946291
+            }
+          ]
+        ],
+        "clearance_y": 1.047527812243783
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.799,
+          "x": 0.387,
+          "y": 0.86,
+          "box": [
+            205,
+            130,
+            289,
+            309
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.422,
+          "x": 0.573,
+          "y": 1.0,
+          "box": [
+            285,
+            164,
+            447,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.51,
+      "frame_age_ms": 47.2,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 34.61000061035156,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -385.6727600097656,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4689,
+        "far_right": 0.4689,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.3875520428798081,
+              "y": 0.748828168923178
+            },
+            {
+              "x": 0.4568504135138298,
+              "y": 0.4156625007079655
+            }
+          ],
+          [
+            {
+              "x": 0.4775104085759616,
+              "y": 0.748828168923178
+            },
+            {
+              "x": 0.49137008270276594,
+              "y": 0.4156625007079655
+            }
+          ]
+        ],
+        "clearance_y": 1.047839836804929
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.748,
+          "x": 0.383,
+          "y": 0.976,
+          "box": [
+            200,
+            137,
+            290,
+            351
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.537,
+          "x": 0.544,
+          "y": 1.0,
+          "box": [
+            285,
+            170,
+            411,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.56,
+      "frame_age_ms": 49.1,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 34.61000061035156,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -391.3820495605469,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4689,
+        "far_right": 0.4689,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.3876519483104206,
+              "y": 0.7483478539500259
+            },
+            {
+              "x": 0.4568651324725563,
+              "y": 0.41559173647352965
+            }
+          ],
+          [
+            {
+              "x": 0.4775303896620841,
+              "y": 0.7483478539500259
+            },
+            {
+              "x": 0.49137302649451126,
+              "y": 0.41559173647352965
+            }
+          ]
+        ],
+        "clearance_y": 1.0461431929704368
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.719,
+          "x": 0.372,
+          "y": 0.983,
+          "box": [
+            183,
+            135,
+            292,
+            353
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.489,
+          "x": 0.54,
+          "y": 1.0,
+          "box": [
+            285,
+            174,
+            405,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.61,
+      "frame_age_ms": 49.5,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 34.61000061035156,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -397.1523132324219,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4462,
+        "far_right": 0.4462,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.3876321740546429,
+              "y": 0.7484429227134795
+            },
+            {
+              "x": 0.45686221787292985,
+              "y": 0.41560574902984215
+            }
+          ],
+          [
+            {
+              "x": 0.4775264348109286,
+              "y": 0.7484429227134795
+            },
+            {
+              "x": 0.491372443574586,
+              "y": 0.41560574902984215
+            }
+          ]
+        ],
+        "clearance_y": 1.0464787042645505
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.679,
+          "x": 0.361,
+          "y": 1.0,
+          "box": [
+            171,
+            137,
+            290,
+            360
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.298,
+          "x": 0.538,
+          "y": 1.0,
+          "box": [
+            286,
+            181,
+            402,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.67,
+      "frame_age_ms": 53.2,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 34.61000061035156,
+        "jumping": false,
+        "rolling": false,
+        "hero_z": -402.84698486328125,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4696,
+        "far_right": 0.4696,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.38759380934262566,
+              "y": 0.748627368733104
+            },
+            {
+              "x": 0.4568565649603818,
+              "y": 0.415632926549216
+            }
+          ],
+          [
+            {
+              "x": 0.47751876186852515,
+              "y": 0.748627368733104
+            },
+            {
+              "x": 0.49137131299207637,
+              "y": 0.415632926549216
+            }
+          ]
+        ],
+        "clearance_y": 1.0471300704640916
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.696,
+          "x": 0.345,
+          "y": 1.0,
+          "box": [
+            149,
+            137,
+            291,
+            360
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "roll-barrier",
+          "confidence": 0.592,
+          "x": 0.501,
+          "y": 0.775,
+          "box": [
+            289,
+            185,
+            351,
+            278
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "roll-barrier",
+          "confidence": 0.53,
+          "x": 0.5,
+          "y": 0.891,
+          "box": [
+            289,
+            185,
+            351,
+            320
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "jump-trash",
+          "confidence": 0.365,
+          "x": 0.436,
+          "y": 0.38,
+          "box": [
+            269,
+            124,
+            288,
+            136
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.73,
+      "frame_age_ms": 46.4,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 31.610000610351562,
+        "jumping": false,
+        "rolling": true,
+        "hero_z": -410.44354248046875,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.47,
+        "far_right": 0.47,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.3876569337743435,
+              "y": 0.7483238855338656
+            },
+            {
+              "x": 0.4568658673980233,
+              "y": 0.41558820324682816
+            }
+          ],
+          [
+            {
+              "x": 0.4775313867548687,
+              "y": 0.7483238855338656
+            },
+            {
+              "x": 0.4913731734796047,
+              "y": 0.41558820324682816
+            }
+          ]
+        ],
+        "clearance_y": 1.0460586284772102
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.803,
+          "x": 0.332,
+          "y": 1.0,
+          "box": [
+            134,
+            138,
+            289,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "roll-barrier",
+          "confidence": 0.687,
+          "x": 0.51,
+          "y": 0.833,
+          "box": [
+            287,
+            191,
+            365,
+            300
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "roll-barrier",
+          "confidence": 0.424,
+          "x": 0.506,
+          "y": 0.948,
+          "box": [
+            287,
+            191,
+            360,
+            341
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "roll-barrier",
+          "confidence": 0.326,
+          "x": 0.51,
+          "y": 0.752,
+          "box": [
+            288,
+            191,
+            363,
+            270
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "boxtrain",
+          "confidence": 0.303,
+          "x": 0.89,
+          "y": 0.303,
+          "box": [
+            499,
+            0,
+            640,
+            109
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.78,
+      "frame_age_ms": 46.9,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 31.610000610351562,
+        "jumping": false,
+        "rolling": true,
+        "hero_z": -416.2188415527344,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4583,
+        "far_right": 0.4583,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.38763492567805996,
+              "y": 0.7484296938347724
+            },
+            {
+              "x": 0.4568626234068796,
+              "y": 0.415603799382106
+            }
+          ],
+          [
+            {
+              "x": 0.477526985135612,
+              "y": 0.7484296938347724
+            },
+            {
+              "x": 0.49137252468137593,
+              "y": 0.415603799382106
+            }
+          ]
+        ],
+        "clearance_y": 1.0464320084987533
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.596,
+          "x": 0.333,
+          "y": 1.0,
+          "box": [
+            132,
+            139,
+            293,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "roll-barrier",
+          "confidence": 0.573,
+          "x": 0.509,
+          "y": 0.788,
+          "box": [
+            288,
+            201,
+            362,
+            283
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "roll-barrier",
+          "confidence": 0.558,
+          "x": 0.508,
+          "y": 0.947,
+          "box": [
+            287,
+            201,
+            362,
+            341
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.83,
+      "frame_age_ms": 47.2,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 31.551044464111328,
+        "jumping": false,
+        "rolling": true,
+        "hero_z": -421.9228820800781,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4685,
+        "far_right": 0.4685,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.38759914412429464,
+              "y": 0.748601720760504
+            },
+            {
+              "x": 0.456857350880364,
+              "y": 0.4156291481017167
+            }
+          ],
+          [
+            {
+              "x": 0.47751982882485894,
+              "y": 0.748601720760504
+            },
+            {
+              "x": 0.4913714701760728,
+              "y": 0.4156291481017167
+            }
+          ]
+        ],
+        "clearance_y": 1.04703946130599
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.733,
+          "x": 0.336,
+          "y": 1.0,
+          "box": [
+            138,
+            140,
+            292,
+            360
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "roll-barrier",
+          "confidence": 0.652,
+          "x": 0.516,
+          "y": 0.978,
+          "box": [
+            286,
+            206,
+            372,
+            351
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.302,
+          "x": 0.25,
+          "y": 0.839,
+          "box": [
+            82,
+            180,
+            237,
+            301
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "roll-barrier",
+          "confidence": 0.294,
+          "x": 0.515,
+          "y": 0.844,
+          "box": [
+            287,
+            205,
+            372,
+            303
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.88,
+      "frame_age_ms": 47.3,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 31.018980026245117,
+        "jumping": false,
+        "rolling": true,
+        "hero_z": -427.74700927734375,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4692,
+        "far_right": 0.4692,
+        "near_left": 0.3353,
+        "near_right": 0.4671
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.3876366453715227,
+              "y": 0.7484214260747094
+            },
+            {
+              "x": 0.4568628768613224,
+              "y": 0.41560258085246243
+            }
+          ],
+          [
+            {
+              "x": 0.47752732907430456,
+              "y": 0.7484214260747094
+            },
+            {
+              "x": 0.4913725753722645,
+              "y": 0.41560258085246243
+            }
+          ]
+        ],
+        "clearance_y": 1.0464028262127214
+      },
+      "detections": [
+        {
+          "name": "roll-barrier",
+          "confidence": 0.702,
+          "x": 0.514,
+          "y": 1.0,
+          "box": [
+            287,
+            218,
+            370,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.695,
+          "x": 0.333,
+          "y": 1.0,
+          "box": [
+            136,
+            143,
+            288,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 3.93,
+      "frame_age_ms": 45.8,
+      "runtime": {
+        "phase": "running",
+        "raw_state": 1,
+        "game_over": false,
+        "death_count": 0,
+        "hero_x": 20,
+        "hero_y": 30.380523681640625,
+        "jumping": false,
+        "rolling": true,
+        "hero_z": -431.57470703125,
+        "tutorial_enabled": false,
+        "tutorial_completed": true,
+        "raw_lane": 1,
+        "observed_lane": 2,
+        "observed_grounded": false
+      },
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4721,
+        "far_right": 0.4721,
+        "near_left": 0.3352,
+        "near_right": 0.467
+      },
+      "road_projection": {
+        "boundaries": [
+          [
+            {
+              "x": 0.3875590406097899,
+              "y": 0.7484115704083739
+            },
+            {
+              "x": 0.45685144395682903,
+              "y": 0.4155105897156424
+            }
+          ],
+          [
+            {
+              "x": 0.477511808121958,
+              "y": 0.7484115704083739
+            },
+            {
+              "x": 0.4913702887913658,
+              "y": 0.4155105897156424
+            }
+          ]
+        ],
+        "clearance_y": 1.0468489599696502
+      },
+      "detections": [
+        {
+          "name": "roll-barrier",
+          "confidence": 0.9,
+          "x": 0.518,
+          "y": 0.947,
+          "box": [
+            287,
+            228,
+            375,
+            340
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.67,
+          "x": 0.331,
+          "y": 1.0,
+          "box": [
+            136,
+            142,
+            288,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.417,
+          "x": 0.183,
+          "y": 1.0,
+          "box": [
+            1,
+            188,
+            232,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "jump-trash",
+          "confidence": 0.401,
+          "x": 0.445,
+          "y": 0.389,
+          "box": [
+            271,
+            122,
+            297,
+            139
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "jump-trash",
+          "confidence": 0.277,
+          "x": 0.439,
+          "y": 0.39,
+          "box": [
+            270,
+            123,
+            290,
+            140
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "jump-trash",
+          "confidence": 0.239,
+          "x": 0.441,
+          "y": 0.393,
+          "box": [
+            274,
+            127,
+            290,
+            141
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

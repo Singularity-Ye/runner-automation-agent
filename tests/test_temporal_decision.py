@@ -241,6 +241,45 @@ class TemporalDecisionTests(unittest.TestCase):
         self.assertFalse(engine.motion_stable)
         self.assertEqual(d.action,'DOWN')
 
+    def test_ground_and_roof_barriers_have_different_posture_actions(self):
+        obs = barrier(.8)
+        ground = SubwayDecisionEngine().evaluate([obs], now=1,
+            observed_height=5.5, observed_jumping=False)
+        roof = SubwayDecisionEngine().evaluate([obs], now=1,
+            observed_height=34.61, observed_jumping=False)
+        self.assertEqual(ground.action,'DOWN')
+        self.assertEqual(roof.action,'UP')
+
+    def test_height_does_not_authorize_jumping_a_train(self):
+        trains = [ObstacleEntity('train',0,.99,(0,0,10,10),.8,x,.05,True,False,False)
+                  for x in (.1,.5,.9)]
+        d = SubwayDecisionEngine().evaluate(trains,now=1,observed_height=34.61,
+                                            observed_jumping=False)
+        self.assertEqual(d.action,'NOOP')
+
+    def test_recorded_roof_transition_proposes_jump_instead_of_falling_roll(self):
+        case = json.loads((Path(__file__).parent/'fixtures'/'roof-roll-transition.json').read_text())
+        engine = SubwayDecisionEngine(initial_lane=2)
+        actions=[]
+        for frame in case['frames']:
+            observations = [ObstacleEntity(d['name'],0,d['confidence'],tuple(d['box']),
+                d['y'],d['x'],(d['box'][2]-d['box'][0])/640,
+                d['name'] in {'train','boxtrain','wall'},d['name']=='jump-trash',
+                d['name']=='roll-barrier') for d in frame['detections']]
+            now=frame['elapsed']+frame['frame_age_ms']/1000
+            runtime=frame['runtime']
+            engine.mapper._vanishing=(frame['geometry']['far_left'],
+                                      frame['geometry']['horizon_y'],frame['elapsed'])
+            d=engine.evaluate(observations,now=now,captured_at=frame['elapsed'],
+                observed_lane=2,observed_height=runtime['hero_y'],
+                observed_jumping=runtime['jumping'],observed_grounded=runtime['observed_grounded'],
+                road_projection=frame['road_projection'])
+            if d.action!='NOOP':
+                actions.append(d.action)
+                engine.acknowledge(d,True,now=now)
+        self.assertIn('UP',actions)
+        self.assertNotIn('DOWN',actions)
+
 
 if __name__ == '__main__':
     unittest.main()

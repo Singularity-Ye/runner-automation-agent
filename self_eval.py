@@ -126,7 +126,9 @@ def run_autonomous_flight(duration_seconds: int = 50):
             decision = decision_engine.evaluate(entities, captured_at=captured_at, frame=frame,
                                                 observed_lane=status.get("observed_lane"),
                                                 observed_grounded=status.get("observed_grounded"),
-                                                road_projection=session.last_road_projection)
+                                                road_projection=session.last_road_projection,
+                                                observed_height=status.get("hero_y"),
+                                                observed_jumping=status.get("jumping"))
 
             # Record action
             act = decision.action

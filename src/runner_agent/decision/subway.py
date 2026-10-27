@@ -31,6 +31,7 @@ class DecisionConfig:
     max_prediction_y: float = 0.12
     max_frame_age_seconds: float = 0.30
     camera_motion_limit: float = 0.08  # normalized projected coordinates per second
+    roof_min_height: float = 30.0  # this game's standing roof height is about 34.6
 
 
 @dataclass
@@ -237,7 +238,8 @@ class SubwayDecisionEngine:
 
     def evaluate(self, entities: list[ObstacleEntity], *, observed_lane: int | None = None,
                  captured_at: float | None = None, now: float | None = None,
-                 frame=None, observed_grounded: bool | None = None, road_projection=None) -> DecisionResult:
+                 frame=None, observed_grounded: bool | None = None, road_projection=None,
+                 observed_height: float | None = None, observed_jumping: bool | None = None) -> DecisionResult:
         now = time.monotonic() if now is None else now
         sample_at = now if captured_at is None else min(now, captured_at)
         self._proposal = None
@@ -391,6 +393,11 @@ class SubwayDecisionEngine:
             encounter = self._approaches[(self.current_lane, obs.name)]
             if encounter.handled:
                 return result("NOOP", "当前障碍已处理，等待通过")
+            elevated = (obs.is_roll and observed_height is not None
+                        and observed_height >= self.config.roof_min_height
+                        and observed_jumping is False)
+            if elevated:
+                return result("UP", "车顶过渡：跳越横栏", encounter=encounter)
             return result("DOWN" if obs.is_roll else "UP",
                           ("短暂漏检预测：" if encounter.ident in predicted else
                            "中路走廊保持：" if corridor else "") + f"处理近距障碍 {obs.name}",
