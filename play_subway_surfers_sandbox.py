@@ -75,7 +75,9 @@ def main():
 
             # 3. Decision (3D perspective threat scoring)
             decision = decision_engine.evaluate(entities, captured_at=captured_at, frame=frame,
-                                                observed_lane=status.get("observed_lane"))
+                                                observed_lane=status.get("observed_lane"),
+                                                observed_grounded=status.get("observed_grounded"),
+                                                road_projection=session.last_road_projection)
 
             # 4. Action (Virtual DOM keystroke dispatch)
             sent = session.send_action(decision.action)

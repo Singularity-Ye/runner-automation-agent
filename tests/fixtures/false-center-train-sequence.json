@@ -1,0 +1,1036 @@
+{
+  "source": "artifacts\\self-eval\\20261026-225653\\self_eval_report.json",
+  "frames": [
+    {
+      "elapsed": 0.0,
+      "frame_age_ms": 218.9,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4748,
+        "far_right": 0.4748,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.526,
+          "x": 0.215,
+          "y": 0.984,
+          "box": [
+            1,
+            91,
+            273,
+            354
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 0.24,
+      "frame_age_ms": 105.9,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4798,
+        "far_right": 0.4798,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.792,
+          "x": 0.216,
+          "y": 0.996,
+          "box": [
+            2,
+            81,
+            274,
+            358
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 0.35,
+      "frame_age_ms": 104.6,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4745,
+        "far_right": 0.4745,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.822,
+          "x": 0.208,
+          "y": 0.997,
+          "box": [
+            4,
+            96,
+            261,
+            358
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "boxtrain",
+          "confidence": 0.325,
+          "x": 0.212,
+          "y": 1.0,
+          "box": [
+            7,
+            0,
+            264,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.264,
+          "x": 0.386,
+          "y": 0.467,
+          "box": [
+            215,
+            95,
+            278,
+            167
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 0.47,
+      "frame_age_ms": 100.2,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4749,
+        "far_right": 0.4749,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.836,
+          "x": 0.2,
+          "y": 1.0,
+          "box": [
+            2,
+            0,
+            253,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 0.57,
+      "frame_age_ms": 91.9,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4742,
+        "far_right": 0.4742,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.732,
+          "x": 0.182,
+          "y": 1.0,
+          "box": [
+            0,
+            0,
+            232,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.528,
+          "x": 0.37,
+          "y": 0.531,
+          "box": [
+            195,
+            94,
+            277,
+            191
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.261,
+          "x": 0.509,
+          "y": 0.391,
+          "box": [
+            301,
+            93,
+            350,
+            140
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 0.67,
+      "frame_age_ms": 92.7,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4752,
+        "far_right": 0.4752,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.882,
+          "x": 0.161,
+          "y": 0.999,
+          "box": [
+            0,
+            0,
+            206,
+            359
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.665,
+          "x": 0.356,
+          "y": 0.639,
+          "box": [
+            177,
+            96,
+            277,
+            230
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.28,
+          "x": 0.513,
+          "y": 0.4,
+          "box": [
+            302,
+            92,
+            354,
+            143
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 0.77,
+      "frame_age_ms": 105.0,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4817,
+        "far_right": 0.4817,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "ramp",
+          "confidence": 0.605,
+          "x": 0.145,
+          "y": 0.802,
+          "box": [
+            1,
+            0,
+            184,
+            288
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.526,
+          "x": 0.333,
+          "y": 0.771,
+          "box": [
+            150,
+            95,
+            275,
+            277
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 0.89,
+      "frame_age_ms": 97.6,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4684,
+        "far_right": 0.4684,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.448,
+          "x": 0.299,
+          "y": 0.979,
+          "box": [
+            106,
+            94,
+            275,
+            352
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 0.99,
+      "frame_age_ms": 101.1,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4739,
+        "far_right": 0.4739,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.388,
+          "x": 0.216,
+          "y": 0.997,
+          "box": [
+            0,
+            95,
+            276,
+            358
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.248,
+          "x": 0.541,
+          "y": 0.445,
+          "box": [
+            311,
+            93,
+            380,
+            160
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.1,
+      "frame_age_ms": 93.6,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4766,
+        "far_right": 0.4766,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.552,
+          "x": 0.55,
+          "y": 0.469,
+          "box": [
+            317,
+            100,
+            386,
+            169
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.21,
+      "frame_age_ms": 109.3,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4782,
+        "far_right": 0.4782,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "jump-roll-barrier",
+          "confidence": 0.447,
+          "x": 0.464,
+          "y": 0.426,
+          "box": [
+            278,
+            122,
+            316,
+            153
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.235,
+          "x": 0.58,
+          "y": 0.503,
+          "box": [
+            331,
+            103,
+            409,
+            180
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.32,
+      "frame_age_ms": 95.5,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4765,
+        "far_right": 0.4765,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.415,
+          "x": 0.58,
+          "y": 0.529,
+          "box": [
+            321,
+            111,
+            420,
+            190
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.43,
+      "frame_age_ms": 114.3,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4781,
+        "far_right": 0.4781,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.326,
+          "x": 0.61,
+          "y": 0.579,
+          "box": [
+            344,
+            121,
+            436,
+            208
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.227,
+          "x": 0.216,
+          "y": 1.0,
+          "box": [
+            0,
+            93,
+            275,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.55,
+      "frame_age_ms": 103.2,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4752,
+        "far_right": 0.4752,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "boxtrain",
+          "confidence": 0.273,
+          "x": 0.217,
+          "y": 1.0,
+          "box": [
+            0,
+            96,
+            277,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.66,
+      "frame_age_ms": 107.5,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4754,
+        "far_right": 0.4754,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.49,
+          "x": 0.675,
+          "y": 0.788,
+          "box": [
+            334,
+            97,
+            529,
+            283
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.78,
+      "frame_age_ms": 93.7,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4758,
+        "far_right": 0.4758,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "jump-roll-barrier",
+          "confidence": 0.261,
+          "x": 0.477,
+          "y": 0.563,
+          "box": [
+            273,
+            146,
+            336,
+            202
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            1
+          ]
+        },
+        {
+          "name": "ramp",
+          "confidence": 0.228,
+          "x": 0.535,
+          "y": 0.461,
+          "box": [
+            304,
+            92,
+            380,
+            165
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.88,
+      "frame_age_ms": 106.0,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4806,
+        "far_right": 0.4806,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "jump-roll-barrier",
+          "confidence": 0.5,
+          "x": 0.482,
+          "y": 0.611,
+          "box": [
+            270,
+            156,
+            346,
+            220
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.355,
+          "x": 0.766,
+          "y": 1.0,
+          "box": [
+            345,
+            104,
+            635,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "ramp",
+          "confidence": 0.239,
+          "x": 0.551,
+          "y": 0.504,
+          "box": [
+            306,
+            93,
+            398,
+            181
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.238,
+          "x": 0.218,
+          "y": 1.0,
+          "box": [
+            0,
+            95,
+            278,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 2.09,
+      "frame_age_ms": 97.9,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4828,
+        "far_right": 0.4828,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.523,
+          "x": 0.782,
+          "y": 1.0,
+          "box": [
+            363,
+            117,
+            637,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.283,
+          "x": 0.487,
+          "y": 0.764,
+          "box": [
+            267,
+            118,
+            354,
+            275
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 2.2,
+      "frame_age_ms": 95.5,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4887,
+        "far_right": 0.4887,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "jump-roll-barrier",
+          "confidence": 0.404,
+          "x": 0.491,
+          "y": 0.94,
+          "box": [
+            239,
+            226,
+            388,
+            338
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.363,
+          "x": 0.774,
+          "y": 1.0,
+          "box": [
+            375,
+            104,
+            614,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            2
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.307,
+          "x": 0.217,
+          "y": 1.0,
+          "box": [
+            1,
+            97,
+            275,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.23,
+          "x": 0.702,
+          "y": 1.0,
+          "box": [
+            341,
+            99,
+            557,
+            360
+          ],
+          "lane": 2,
+          "occupied_lanes": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 2.3,
+      "frame_age_ms": 89.7,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4917,
+        "far_right": 0.4917,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": []
+    },
+    {
+      "elapsed": 2.4,
+      "frame_age_ms": 93.7,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.481,
+        "far_right": 0.481,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.41,
+          "x": 0.5,
+          "y": 1.0,
+          "box": [
+            215,
+            121,
+            424,
+            360
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 2.5,
+      "frame_age_ms": 102.0,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4849,
+        "far_right": 0.4849,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "train",
+          "confidence": 0.568,
+          "x": 0.509,
+          "y": 1.0,
+          "box": [
+            218,
+            123,
+            432,
+            360
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            1
+          ]
+        },
+        {
+          "name": "train",
+          "confidence": 0.467,
+          "x": 0.215,
+          "y": 1.0,
+          "box": [
+            1,
+            95,
+            274,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 2.61,
+      "frame_age_ms": 98.4,
+      "geometry": {
+        "visual": true,
+        "source": "camera+rails",
+        "quality": 1.0,
+        "horizon_y": 0.2082,
+        "far_left": 0.4786,
+        "far_right": 0.4786,
+        "near_left": 0.3774,
+        "near_right": 0.6226
+      },
+      "detections": [
+        {
+          "name": "roll-barrier",
+          "confidence": 0.281,
+          "x": 0.222,
+          "y": 1.0,
+          "box": [
+            2,
+            97,
+            282,
+            360
+          ],
+          "lane": 0,
+          "occupied_lanes": [
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

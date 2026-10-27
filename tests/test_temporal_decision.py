@@ -1,0 +1,246 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from runner_agent.decision.subway import SubwayDecisionEngine
+from runner_agent.decision.perspective import PerspectiveMapper
+from runner_agent.perception.schema import ObstacleEntity
+
+
+def barrier(y, name='roll-barrier', x=.5):
+    return ObstacleEntity(name, 0, .8, (300, 120, 340, 160), y, x, .06,
+                          False, name == 'jump-barrier', name != 'jump-barrier')
+
+
+class TemporalDecisionTests(unittest.TestCase):
+    def approaching(self, engine):
+        for t in (1, 1.1, 1.2):
+            y = .22 + 1 / (4.5 - 3 * (t-1))
+            self.assertEqual(engine.evaluate([barrier(y)], now=t).action, 'NOOP')
+
+    def test_confirmed_barrier_survives_short_occlusion(self):
+        engine = SubwayDecisionEngine()
+        self.approaching(engine)
+        d = engine.evaluate([], now=1.67)
+        self.assertEqual(d.action, 'DOWN')
+        self.assertIn('漏检预测', d.reason)
+        engine.acknowledge(d, True, now=1.67)
+        self.assertEqual(engine.evaluate([], now=1.8).action, 'NOOP')
+
+    def test_single_false_positive_cannot_create_predicted_action(self):
+        engine = SubwayDecisionEngine()
+        engine.evaluate([barrier(.45)], now=1)
+        self.assertEqual(engine.evaluate([], now=1.5).action, 'NOOP')
+
+    def test_memory_expires_instead_of_inventing_obstacles(self):
+        engine = SubwayDecisionEngine()
+        self.approaching(engine)
+        self.assertEqual(engine.evaluate([], now=1.86).action, 'NOOP')
+
+    def test_remembered_barrier_cannot_override_a_visible_train(self):
+        engine = SubwayDecisionEngine()
+        self.approaching(engine)
+        trains = [ObstacleEntity('train', 0, .9, (0, 0, 10, 10), .8, x,
+                                 .05, True, False, False) for x in (.1, .5, .9)]
+        self.assertEqual(engine.evaluate(trains, now=1.67).action, 'NOOP')
+
+    def test_loss_of_rails_does_not_cancel_known_in_lane_roll(self):
+        engine = SubwayDecisionEngine()
+        self.approaching(engine)
+        engine.mapper._visual_mode = True
+        engine.mapper._last_good_at = 1.2
+        self.assertFalse(engine.mapper.is_ready(1.67))
+        self.assertEqual(engine.evaluate([], now=1.67).action, 'DOWN')
+
+    def test_other_lane_prediction_does_not_change_player_lane(self):
+        engine = SubwayDecisionEngine(initial_lane=0)
+        self.approaching(engine)
+        d = engine.evaluate([], now=1.67)
+        self.assertEqual(d.action, 'NOOP')
+        self.assertEqual(engine.current_lane, 0)
+
+    def test_recorded_barrier_gap_produces_roll_before_interruption(self):
+        case = json.loads((Path(__file__).parent / 'fixtures' /
+                           'missed-barrier-sequence.json').read_text(encoding='utf-8'))
+        # Isolate timing from lane fitting using the measured center-track geometry.
+        mapper = PerspectiveMapper(far_left=.474, far_right=.474,
+                                   near_left=.3675, near_right=.6125)
+        engine = SubwayDecisionEngine(mapper=mapper)
+        actions = []
+        for frame in case['frames']:
+            observations = [barrier(d['y'], 'jump-roll-barrier', d['x'])
+                            for d in frame['detections']]
+            sample = frame['elapsed']
+            now = sample + frame['frame_age_ms'] / 1000
+            d = engine.evaluate(observations, captured_at=sample, now=now)
+            if d.action != 'NOOP':
+                actions.append((now, d.action))
+                engine.acknowledge(d, True, now=now)
+        self.assertEqual([a for _, a in actions], ['DOWN'])
+        self.assertLess(actions[0][0], case['interruption_seconds'])
+
+    def test_recorded_side_train_exit_opens_real_escape_in_time(self):
+        case = json.loads((Path(__file__).parent / 'fixtures' /
+                           'side-train-exit-sequence.json').read_text(encoding='utf-8'))
+        engine = SubwayDecisionEngine()
+        changes = []
+        for frame in case['frames']:
+            for key in ('horizon_y', 'far_left', 'far_right', 'near_left', 'near_right'):
+                setattr(engine.mapper, key, frame['geometry'][key])
+            observations = [ObstacleEntity(d['name'], 0, d['confidence'], tuple(d['box']),
+                d['y'], d['x'], (d['box'][2]-d['box'][0])/640,
+                d['name'] in {'train', 'boxtrain', 'wall'}, False, False)
+                for d in frame['detections']]
+            sample = frame['elapsed']
+            now = sample + frame['frame_age_ms']/1000
+            d = engine.evaluate(observations, observed_lane=1, captured_at=sample, now=now)
+            if d.action in ('LEFT', 'RIGHT'):
+                changes.append((now, d.action, d.lane_threats[d.target_lane]))
+        self.assertTrue(changes)
+        self.assertEqual(changes[0][1], 'RIGHT')
+        self.assertLess(changes[0][2], .40)
+        self.assertLess(changes[0][0], case['interruption_seconds'])
+
+    def test_single_missing_train_does_not_confirm_departure(self):
+        engine = SubwayDecisionEngine()
+        train = ObstacleEntity('train', 0, .8, (500, 200, 640, 360), 1, .89, .22,
+                               True, False, False)
+        engine.evaluate([train], now=1)
+        encounter = engine._approaches[(2, 'train')]
+        self.assertFalse(encounter.has_exited_side(1.15))
+
+    def test_lane_change_discards_screen_motion_history(self):
+        engine = SubwayDecisionEngine()
+        self.approaching(engine)
+        train = ObstacleEntity('train', 0, .9, (300, 100, 340, 240), .75, .5, .06,
+                               True, False, False)
+        d = engine.evaluate([train], now=1.3)
+        self.assertEqual(d.action, 'LEFT')
+        engine.acknowledge(d, True, now=1.3)
+        self.assertTrue(all(not t.samples and not t.edges for t in engine._approaches.values()))
+
+    def test_recorded_ramp_and_boxtrain_duplicate_does_not_cause_evasion(self):
+        # 20261026-225142 frame 21: a false LEFT interrupted the ramp climb.
+        ramp = ObstacleEntity('ramp', 0, .305, (236,111,394,359), 1, .493, .247,
+                              False, False, False)
+        duplicate = ObstacleEntity('boxtrain', 0, .262, (235,110,395,360), 1, .493, .25,
+                                   True, False, False)
+        d = SubwayDecisionEngine().evaluate([ramp, duplicate], observed_lane=1, now=1)
+        self.assertEqual(d.action, 'NOOP')
+        self.assertIn('斜坡', d.reason)
+
+    def test_ramp_inside_a_larger_real_train_cannot_erase_the_train(self):
+        ramp = ObstacleEntity('ramp', 0, .8, (300,180,340,260), .72, .5, .06,
+                              False, False, False)
+        train = ObstacleEntity('boxtrain', 0, .6, (250,80,390,280), .78, .5, .22,
+                               True, False, False)
+        engine = SubwayDecisionEngine()
+        for now in (1, 1.1, 1.2):
+            d = engine.evaluate([ramp, train], observed_lane=1, now=now)
+        self.assertIn(d.action, ('LEFT', 'RIGHT'))
+
+    def test_uncertain_train_needs_temporal_confirmation_for_evasion(self):
+        engine = SubwayDecisionEngine()
+        train = ObstacleEntity('train', 0, .5, (300,100,340,260), .75, .5, .06,
+                               True, False, False)
+        self.assertEqual(engine.evaluate([train], now=1).action, 'NOOP')
+        self.assertEqual(engine.evaluate([train], now=1.1).action, 'NOOP')
+        self.assertIn(engine.evaluate([train], now=1.2).action, ('LEFT','RIGHT'))
+
+    def test_recorded_merged_side_train_boxes_do_not_force_suicidal_turn(self):
+        case = json.loads((Path(__file__).parent / 'fixtures' /
+                           'false-center-train-sequence.json').read_text(encoding='utf-8'))
+        engine = SubwayDecisionEngine()
+        actions = []
+        for frame in case['frames']:
+            for key in ('horizon_y','far_left','far_right','near_left','near_right'):
+                setattr(engine.mapper, key, frame['geometry'][key])
+            observations = [ObstacleEntity(d['name'], 0, d['confidence'], tuple(d['box']),
+                d['y'], d['x'], (d['box'][2]-d['box'][0])/640,
+                d['name'] in {'train','boxtrain','wall'}, d['name']=='jump-trash',
+                d['name'] in {'jump-roll-barrier','roll-barrier'}) for d in frame['detections']]
+            now = frame['elapsed']+frame['frame_age_ms']/1000
+            d = engine.evaluate(observations, observed_lane=1, captured_at=frame['elapsed'], now=now)
+            if d.action != 'NOOP':
+                actions.append(d.action)
+                engine.acknowledge(d, True, now=now)
+        self.assertNotIn('LEFT', actions)
+        self.assertNotIn('RIGHT', actions)
+        self.assertIn('DOWN', actions)
+
+    def test_full_height_tunnel_side_wall_does_not_close_escape_track(self):
+        wall = ObstacleEntity('wall', 0, .58, (0,0,294,360), 1, .23, 294/640,
+                              True, False, False)
+        train = ObstacleEntity('train', 0, .9, (280,100,340,220), .61, .49, .09,
+                               True, False, False)
+        d = SubwayDecisionEngine().evaluate([wall,train], now=1)
+        self.assertEqual((d.action,d.target_lane), ('LEFT',0))
+
+    def test_frontal_wall_remains_a_lethal_destination(self):
+        wall = ObstacleEntity('wall', 0, .9, (0,30,294,350), 350/360, .23, 294/640,
+                              True, False, False)
+        train = ObstacleEntity('train', 0, .9, (280,100,340,220), .61, .49, .09,
+                               True, False, False)
+        d = SubwayDecisionEngine().evaluate([wall,train], now=1)
+        self.assertEqual((d.action,d.target_lane), ('RIGHT',2))
+
+    def test_calibrated_ground_plane_can_release_visible_but_passed_side_train(self):
+        case = json.loads((Path(__file__).parent/'fixtures'/'camera-ground-projection.json').read_text())
+        front = ObstacleEntity('train', 0, .9, (290,100,350,250), .7,.5,.1,True,False,False)
+        left = ObstacleEntity('train', 0, .9, (0,50,200,350), .98,.15,.3,True,False,False)
+        passed = ObstacleEntity('train', 0, .9, (500,240,640,360), 1,.89,.22,True,False,False)
+        projection = {'boundaries':case['boundaries'],'clearance_y':.5}
+        d = SubwayDecisionEngine().evaluate([front,left,passed], observed_lane=1,
+                observed_grounded=True, road_projection=projection, now=1)
+        self.assertEqual((d.action,d.target_lane), ('RIGHT',2))
+        d = SubwayDecisionEngine().evaluate([front,left,passed], observed_lane=1,
+                observed_grounded=False, road_projection=projection, now=1)
+        self.assertEqual(d.action,'NOOP')
+
+    def test_clipped_left_train_cannot_become_phantom_center_train_after_camera_shift(self):
+        mapper = PerspectiveMapper(far_left=.475,far_right=.475,
+                                   near_left=.194,near_right=.439)
+        left = ObstacleEntity('boxtrain',0,.9,(0,100,290,360),1,.227,.453,
+                              True,False,False)
+        front = ObstacleEntity('train',0,.9,(290,100,350,200),.55,.5,.09,
+                               True,False,False)
+        engine = SubwayDecisionEngine(mapper=mapper,initial_lane=2)
+        d = engine.evaluate([left,front], observed_lane=2, now=1)
+        self.assertEqual((d.action,d.target_lane),('LEFT',1))
+
+    def test_recorded_camera_shift_cannot_start_roll_before_its_useful_window(self):
+        case = json.loads((Path(__file__).parent/'fixtures'/'camera-shift-early-roll.json').read_text())
+        engine = SubwayDecisionEngine(initial_lane=2)
+        actions, unstable = [], []
+        for frame in case['frames']:
+            observations = [barrier(d['y'], 'roll-barrier', d['x']) for d in frame['detections']]
+            now = frame['elapsed']+frame['frame_age_ms']/1000
+            d = engine.evaluate(observations, observed_lane=2,
+                road_projection=frame['road_projection'], captured_at=frame['elapsed'], now=now)
+            if not engine.motion_stable:
+                unstable.append(frame['elapsed'])
+            if d.action != 'NOOP':
+                actions.append((now,d.action))
+                engine.acknowledge(d,True,now=now)
+        self.assertIn(4.34, unstable)
+        self.assertEqual([action for _,action in actions], ['DOWN'])
+        self.assertGreater(actions[0][0], 4.65)
+        self.assertLess(actions[0][0], case['interruption_seconds'])
+        self.assertGreater(actions[0][0]+engine.config.roll_seconds, case['interruption_seconds'])
+
+    def test_close_visible_barrier_still_rolls_while_camera_is_moving(self):
+        case = json.loads((Path(__file__).parent/'fixtures'/'camera-ground-projection.json').read_text())
+        engine = SubwayDecisionEngine()
+        engine.evaluate([], road_projection=case['boundaries'], now=1)
+        for line in case['boundaries']:
+            for point in line:
+                point['x'] += .03
+        d = engine.evaluate([barrier(.8)],road_projection=case['boundaries'],now=1.1)
+        self.assertFalse(engine.motion_stable)
+        self.assertEqual(d.action,'DOWN')
+
+
+if __name__ == '__main__':
+    unittest.main()

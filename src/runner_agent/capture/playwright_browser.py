@@ -36,6 +36,7 @@ class PlaywrightBrowserSession:
         self.user_data_dir.mkdir(exist_ok=True)
         self.last_action_time = float('-inf')
         self.last_action_error = None
+        self.last_road_projection = None
 
         self.playwright = None
         self.context: Optional[BrowserContext] = None
@@ -82,6 +83,16 @@ class PlaywrightBrowserSession:
             window.__runnerObservation = observation;
             g.onGameover.add(() => { observation.deaths++; observation.gameOver = true; });
             g.onRun.add(() => { observation.gameOver = false; });
+            window.__runnerRoadProjection = () => {
+                const camera = g.camera.mainCamera.threeCamera, h = g.hero.position;
+                if (!camera || !camera.isCamera) throw new Error('Game camera is unavailable');
+                const project = (x, distance, height=0) => {
+                    const v = h.clone().set(x, height, h.z-distance).project(camera);
+                    return {x:(v.x+1)/2, y:(1-v.y)/2};
+                };
+                return {boundaries:[-10,10].map(x => [project(x,40), project(x,200)]),
+                        clearance_y:project(0,-8,20).y};
+            };
         }""")
         print("[+] 独立游戏画布锁定成功；等待明确开跑，不点击提前启动。")
         self.canvas.focus(timeout=4000)
@@ -146,17 +157,21 @@ class PlaywrightBrowserSession:
         1. Fast path: WebGL toDataURL with preserveDrawingBuffer (~6.9ms).
         2. Fallback: High-speed JPEG screenshot (~50ms) if buffer is blank.
         """
+        self.last_road_projection = None
         if self.game_frame:
             try:
-                data_url = self.game_frame.evaluate("""() => {
+                capture = self.game_frame.evaluate("""() => {
                     const c = document.querySelector('canvas');
-                    return c ? c.toDataURL('image/jpeg', 0.72) : null;
+                    return c ? {image:c.toDataURL('image/jpeg', 0.72),
+                                road:window.__runnerRoadProjection()} : null;
                 }""")
+                data_url = capture['image'] if capture else None
                 if data_url and "," in data_url:
                     header, encoded = data_url.split(",", 1)
                     raw = base64.b64decode(encoded)
                     img = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
                     if img is not None and img.mean() > 5.0:
+                        self.last_road_projection = capture['road']
                         return img
             except Exception:
                 pass
@@ -165,6 +180,7 @@ class PlaywrightBrowserSession:
         if self.canvas:
             try:
                 jpg_bytes = self.canvas.screenshot(type="jpeg", quality=65)
+                self.last_road_projection = self.game_frame.evaluate("() => window.__runnerRoadProjection()")
                 return cv2.imdecode(np.frombuffer(jpg_bytes, np.uint8), cv2.IMREAD_COLOR)
             except Exception:
                 pass
@@ -222,6 +238,9 @@ class PlaywrightBrowserSession:
                 raw_state:g.state, game_over:o ? o.gameOver : null,
                 death_count:o ? o.deaths : null,
                 hero_x:g.hero && g.hero.position ? g.hero.position.x : null,
+                hero_y:g.hero && g.hero.position ? g.hero.position.y : null,
+                jumping:g.hero && g.hero.jump ? g.hero.jump.isJumping : null,
+                rolling:g.hero && g.hero.roll ? g.hero.roll.isRolling : null,
                 hero_z:g.hero && g.hero.position ? g.hero.position.z : null,
                 tutorial_enabled:g.tutorial ? g.tutorial.enabled : null,
                 tutorial_completed:JSON.parse(localStorage.getItem('GameSettings') || '{}').tutorial ?? null,
@@ -229,6 +248,10 @@ class PlaywrightBrowserSession:
             };
         }""")
         status["observed_lane"] = self.lane_from_position(status.get("hero_x"))
+        y = status.get("hero_y")
+        status["observed_grounded"] = (isinstance(y, (int, float)) and abs(y-5.5) <= 1.0
+                                         and status.get("jumping") is False
+                                         and status.get("rolling") is False)
         return status
 
     @staticmethod

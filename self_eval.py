@@ -77,8 +77,6 @@ def run_autonomous_flight(duration_seconds: int = 50):
     critical_snapshots_saved = 0
     last_sample_time = -1.0
     last_progress_log = 0.0
-    last_entities_count = 0
-    empty_entities_streak = 0
     raw_result = None
     previous_z = None
 
@@ -126,7 +124,9 @@ def run_autonomous_flight(duration_seconds: int = 50):
                 break
             previous_z = status.get("hero_z")
             decision = decision_engine.evaluate(entities, captured_at=captured_at, frame=frame,
-                                                observed_lane=status.get("observed_lane"))
+                                                observed_lane=status.get("observed_lane"),
+                                                observed_grounded=status.get("observed_grounded"),
+                                                road_projection=session.last_road_projection)
 
             # Record action
             act = decision.action
@@ -150,14 +150,15 @@ def run_autonomous_flight(duration_seconds: int = 50):
                 "runtime": status,
                 "frame_age_ms": round((time.monotonic() - captured_at) * 1000, 1),
                 "geometry": mapper.diagnostics(),
+                "motion_stable": decision_engine.motion_stable,
+                "road_projection": session.last_road_projection,
                 "threats": [round(x, 2) for x in decision.lane_threats],
                 "obstacles": [e.name for e in entities],
                 "detections": [{"name": e.name, "confidence": round(e.confidence, 3),
                                 "x": round(e.norm_center_x, 3), "y": round(e.norm_bottom_y, 3),
                                 "box": e.box,
-                                "lane": mapper.classify_lane(e.norm_center_x, e.norm_bottom_y),
-                                "occupied_lanes": mapper.occupied_lanes(
-                                    e.norm_center_x, e.norm_bottom_y, e.norm_w)} for e in entities]
+                                "lane": decision_engine.locate_obstacle(e)[0],
+                                "occupied_lanes": decision_engine.locate_obstacle(e)[1]} for e in entities]
             }
             flight_log["frames"].append(record)
             if elapsed - last_sample_time >= 1.0:

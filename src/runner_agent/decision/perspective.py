@@ -22,6 +22,8 @@ class PerspectiveMapper:
         self._visual_mode = False
         self._last_good_at = None
         self._quality = 0.0
+        self._source = 'static'
+        self._vanishing = None
 
     def get_lane_boundaries(self, norm_y: float) -> Tuple[float, float]:
         y = max(self.horizon_y, min(self.near_y, norm_y))
@@ -41,8 +43,11 @@ class PerspectiveMapper:
         lo, hi = norm_x - norm_width / 2, norm_x + norm_width / 2
         left, right = self.get_lane_boundaries(norm_y)
         intervals = ((-math.inf, left), (left, right), (right, math.inf))
+        # Roofs and oblique train sides protrude beyond their ground footprint.
+        # A few pixels over a divider must not make one train block all tracks.
+        minimum_overlap = max(norm_width * .25, (right-left) * .10)
         return tuple(lane for lane, (a, b) in enumerate(intervals)
-                     if min(hi, b) - max(lo, a) > 1e-6 or lane == primary)
+                     if min(hi, b) - max(lo, a) >= minimum_overlap or lane == primary)
 
     def is_ready(self, now=None) -> bool:
         if not self._visual_mode:
@@ -51,12 +56,46 @@ class PerspectiveMapper:
         return self._last_good_at is not None and now - self._last_good_at <= 0.35
 
     def diagnostics(self) -> dict:
-        return {"visual": self._visual_mode, "quality": round(self._quality, 3),
+        return {"visual": self._visual_mode, "source": self._source, "quality": round(self._quality, 3),
                 "horizon_y": round(self.horizon_y, 4),
                 "far_left": round(self.far_left, 4), "far_right": round(self.far_right, 4),
                 "near_left": round(self.near_left, 4), "near_right": round(self.near_right, 4)}
 
-    def update(self, frame, *, now=None) -> bool:
+    def apply_projection(self, boundaries, *, now=None):
+        """Calibrate the same mapper from a capture adapter's camera projection."""
+        if isinstance(boundaries, dict):
+            boundaries = boundaries['boundaries']
+        lines = []
+        for points in boundaries:
+            p, q = points
+            values = (p['x'], p['y'], q['x'], q['y'])
+            if not all(math.isfinite(v) for v in values) or abs(p['y']-q['y']) < .001:
+                raise ValueError('Invalid projected road points')
+            slope = (p['x']-q['x'])/(p['y']-q['y'])
+            lines.append((slope, p['x']-slope*p['y']))
+        if len(lines) != 2 or abs(lines[0][0]-lines[1][0]) < .001:
+            raise ValueError('Projected road dividers must converge')
+        a, b = lines[0]
+        c, d = lines[1]
+        horizon = (d-b)/(a-c)
+        if not -1 < horizon < .8 or not 0 < (c+d)-(a+b) < 2:
+            raise ValueError('Projected road geometry is outside usable range')
+        self.horizon_y, self.near_y = horizon, 1.0
+        self.far_left = self.far_right = a*horizon+b
+        self.near_left, self.near_right = a+b, c+d
+        self._visual_mode, self._source, self._quality = True, 'camera', 1.0
+        self._last_good_at = time.monotonic() if now is None else now
+        if self._vanishing is not None:
+            vx, vy, measured_at = self._vanishing
+            # The rendered track bends away from the ideal camera's straight
+            # ground plane. Keep the camera's near geometry and correct its
+            # far endpoint with actual image evidence.
+            if (0 <= self._last_good_at-measured_at <= .35 and
+                    abs(vx-self.far_left) < .15 and abs(vy-self.horizon_y) < .10):
+                self.far_left = self.far_right = vx
+                self._source = 'camera+rails'
+
+    def update(self, frame, *, now=None, observed_lane=None) -> bool:
         """Fit existing OpenCV line detections to a three-track rail pattern.
 
         Failed fits retain a previous calibration for at most 350ms. They never
@@ -67,6 +106,7 @@ class PerspectiveMapper:
 
         now = time.monotonic() if now is None else now
         self._visual_mode = True
+        self._source = 'rails'
         self._quality = 0.0
         if frame is None or frame.size == 0:
             return False
@@ -108,6 +148,7 @@ class PerspectiveMapper:
         inliers = residual[best] < 0.02
         if int(inliers.sum()) < 8:
             return False
+        self._vanishing = vx, vy, now
         near = a[inliers] + b[inliers]
 
         # Pairwise rail spacing is 40% of lane pitch in this game's track mesh.
@@ -124,8 +165,13 @@ class PerspectiveMapper:
         if self._last_good_at is not None:
             max_shift = max(.04, min(.25, (now - self._last_good_at) * .8))
             score[abs(centers - previous_center) > max_shift] = -1
+        if observed_lane is not None:
+            # The browser reports the settled player's world lane. Its camera
+            # keeps the avatar near the center; this resolves repeated rail aliases.
+            score[abs(centers + pitches * (observed_lane-1) - .5) > .06] = -1
         best = int(np.argmax(score))
-        if score[best] < 4.5 or int((distance[best] < .04).sum()) < 5:
+        minimum, count = (3.6, 4) if observed_lane is not None else (4.5, 5)
+        if score[best] < minimum or int((distance[best] < .04).sum()) < count:
             return False
         center, pitch = float(centers[best]), float(pitches[best])
         alpha = 1.0 if self._last_good_at is None else .65

@@ -1,0 +1,140 @@
+{
+  "source": "artifacts\\self-eval\\20261026-222819\\self_eval_report.json",
+  "interruption_seconds": 2.13,
+  "frames": [
+    {
+      "elapsed": 0.0,
+      "frame_age_ms": 224.5,
+      "detections": []
+    },
+    {
+      "elapsed": 0.25,
+      "frame_age_ms": 118.2,
+      "detections": []
+    },
+    {
+      "elapsed": 0.38,
+      "frame_age_ms": 142.8,
+      "detections": []
+    },
+    {
+      "elapsed": 0.53,
+      "frame_age_ms": 115.2,
+      "detections": []
+    },
+    {
+      "elapsed": 0.66,
+      "frame_age_ms": 107.6,
+      "detections": []
+    },
+    {
+      "elapsed": 0.77,
+      "frame_age_ms": 110.2,
+      "detections": []
+    },
+    {
+      "elapsed": 0.89,
+      "frame_age_ms": 93.2,
+      "detections": []
+    },
+    {
+      "elapsed": 0.99,
+      "frame_age_ms": 103.1,
+      "detections": []
+    },
+    {
+      "elapsed": 1.1,
+      "frame_age_ms": 103.7,
+      "detections": []
+    },
+    {
+      "elapsed": 1.22,
+      "frame_age_ms": 120.8,
+      "detections": [
+        {
+          "name": "jump-roll-barrier",
+          "confidence": 0.33,
+          "x": 0.463,
+          "y": 0.429,
+          "box": [
+            278,
+            122,
+            314,
+            154
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.35,
+      "frame_age_ms": 113.1,
+      "detections": [
+        {
+          "name": "jump-roll-barrier",
+          "confidence": 0.386,
+          "x": 0.465,
+          "y": 0.442,
+          "box": [
+            278,
+            124,
+            317,
+            159
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.47,
+      "frame_age_ms": 117.2,
+      "detections": [
+        {
+          "name": "jump-roll-barrier",
+          "confidence": 0.31,
+          "x": 0.469,
+          "y": 0.467,
+          "box": [
+            277,
+            129,
+            321,
+            168
+          ],
+          "lane": 1,
+          "occupied_lanes": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "elapsed": 1.59,
+      "frame_age_ms": 116.2,
+      "detections": []
+    },
+    {
+      "elapsed": 1.72,
+      "frame_age_ms": 114.0,
+      "detections": []
+    },
+    {
+      "elapsed": 1.84,
+      "frame_age_ms": 123.1,
+      "detections": []
+    },
+    {
+      "elapsed": 1.97,
+      "frame_age_ms": 110.7,
+      "detections": []
+    }
+  ]
+}

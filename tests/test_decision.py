@@ -70,6 +70,12 @@ class DecisionTests(unittest.TestCase):
             self.assertEqual(d.action, "NOOP")
             self.assertTrue(d.blocked)
 
+    def test_verified_side_lane_can_escape_into_empty_center_corridor(self):
+        engine = SubwayDecisionEngine(initial_lane=2)
+        d = engine.evaluate([entity('train', 0), entity('train', 2)],
+                            observed_lane=2, now=1)
+        self.assertEqual((d.action, d.target_lane), ('LEFT', 1))
+
     def test_all_lane_combinations_obey_destination_invariant(self):
         for initial, layout in itertools.product(range(3), itertools.product(range(3), repeat=3)):
             engine = SubwayDecisionEngine(initial_lane=initial)

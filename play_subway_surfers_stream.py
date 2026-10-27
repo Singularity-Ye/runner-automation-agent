@@ -2,7 +2,7 @@
 Subway Surfers Autonomous AI Driver - Live Cast Web Stream Edition
 ==================================================================
 Runs Subway Surfers inside a dedicated Chromium browser sandbox while
-broadcasting a real-time 30-45 FPS video stream to a local web live-room:
+broadcasting the processed frames to a local web live-room:
   http://127.0.0.1:18765
 """
 
@@ -30,7 +30,7 @@ def main():
     print(" 🔴 地铁跑酷 AI 自动驾驶 · 实时投屏直播系统 (Live Stream Edition)")
     print("=" * 70)
     print("[*] 特性说明：")
-    print("  1. AI 在专属后台沙盒中高速自治运转 (30-45 FPS)，绝不抢占您的真实键鼠！")
+    print("  1. AI 在专属后台沙盒中运行，实际处理帧率以本机实测为准。")
     print("  2. 本地 Web 直播服务已启动，您可以在浏览器或手机中实时观看 AI 第一人称视界！")
     print("  3. 投屏地址: http://127.0.0.1:18765\n")
 
@@ -76,9 +76,17 @@ def main():
 
             # 2. Perception (YOLO detection)
             entities, raw_result = detector.detect(frame)
+            status = session.read_game_status()
+            if status['phase'] != 'running':
+                print(f"[!] 跑局中断: {status['phase']}")
+                break
+            session._require_normal_mode(status)
 
             # 3. Decision (3D perspective threat scoring)
-            decision = decision_engine.evaluate(entities, captured_at=captured_at, frame=frame)
+            decision = decision_engine.evaluate(entities, captured_at=captured_at, frame=frame,
+                observed_lane=status.get('observed_lane'),
+                observed_grounded=status.get('observed_grounded'),
+                road_projection=session.last_road_projection)
 
             # 4. Action (Virtual DOM keystroke dispatch)
             sent = session.send_action(decision.action)
@@ -93,7 +101,7 @@ def main():
             else:
                 hud_frame = annotated_frame
 
-            # 6. Broadcast to Web Live Stream (30-45 FPS)
+            # 6. Broadcast each processed frame
             streamer.update_frame(hud_frame, quality=75)
 
             # 7. Local OpenCV Window (if enabled)
