@@ -95,6 +95,10 @@ def main(argv=None):
         manual_action = None
         recent_frames = deque(maxlen=60)
         while True:
+            stop_request = Path("artifacts/live-view/stop.request")
+            if stop_request.is_file():
+                stop_request.unlink()
+                break
             # 1. Grab raw game frame directly from canvas
             captured_at = time.monotonic()
             frame = session.grab()
