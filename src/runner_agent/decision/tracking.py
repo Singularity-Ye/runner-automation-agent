@@ -80,6 +80,54 @@ class Approach:
         projected = self.edges[-1][index] + speed * (at-self.last_seen)
         return (speed > .25 and projected > 1.01) if right else (speed < -.25 and projected < -.01)
 
+    def clears_lane_change(self, at, mapper, source_lane, duration):
+        """A missing side car may clear the swept player path before screen exit.
+
+        Requires stable camera history (caller), >=100 ms missing, a clipped
+        lethal track and a consistently outward inner edge. Do not use a frozen
+        bottom-Y/TTC=0 to keep an already passing side car locked forever.
+        """
+        obs = self.observation
+        if (not obs.is_lethal or obs.track_id is None or obs.norm_bottom_y < .97
+                or at-self.last_seen < .10 or len(self.edges) < 3 or duration <= 0):
+            return False
+        right = obs.norm_center_x > .8
+        if not right and obs.norm_center_x >= .2:
+            return False
+        target = 2 if right else 0
+        if abs(target-source_lane) != 1:
+            return False
+        outer_edge = obs.norm_center_x + (obs.norm_w/2 if right else -obs.norm_w/2)
+        if (right and outer_edge < .99) or (not right and outer_edge > .01):
+            return False
+        index = 1 if right else 2
+        edges = list(self.edges)[-3:]
+        if edges[-1][0]-edges[0][0] < .08:
+            return False
+        rates = [(b[index]-a[index])/(b[0]-a[0]) for i,a in enumerate(edges)
+                 for b in edges[i+1:] if b[0]-a[0] >= .04]
+        if not rates or (min(rates) <= .25 if right else max(rates) >= -.25):
+            return False
+        speed = min(rates) if right else max(rates)
+        left, bound = mapper.get_lane_boundaries(1.)
+        pitch = bound-left
+        if pitch <= 0:
+            return False
+        center = (left+bound)/2
+        start = center+(source_lane-1)*pitch
+        finish = center+(target-1)*pitch
+        # Approximate player half-width is 2 units in a 20-unit lane. Include
+        # the whole transition, not only its final position.
+        margin = .10*pitch
+        for step in range(7):
+            t = duration*step/6
+            player = start+(finish-start)*step/6
+            edge = edges[-1][index]+speed*(at-self.last_seen+t)
+            intersects = player+margin >= edge if right else player-margin <= edge
+            if intersects:
+                return False
+        return True
+
 
 class EncounterMemory:
     """Own encounter lifecycle. No risk scores, action selection or game I/O."""

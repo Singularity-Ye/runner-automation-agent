@@ -17,7 +17,7 @@ from runner_agent.decision.models import DecisionConfig
 from runner_agent.perception.schema import ObstacleEntity
 
 
-def fingerprint(engine_type, acceptance):
+def fingerprint(engine_type, acceptance, frame_latency=.03):
     rng = random.Random(719)
     engine = engine_type()
     records = []
@@ -37,7 +37,7 @@ def fingerprint(engine_type, acceptance):
                 name == 'train', name == 'jump-barrier', name == 'roll-barrier',
                 lane if index % 3 else None))
         decision = engine.evaluate(
-            entities, now=now, captured_at=now - (.4 if index % 29 == 0 else .03),
+            entities, now=now, captured_at=now - (.4 if index % 29 == 0 else frame_latency),
             observed_lane=index % 3 if index % 5 == 0 else None,
             observed_grounded=True, observed_height=5.5, observed_jumping=False)
         sent = acceptance == 'all' or acceptance == 'mixed' and index % 3 != 0
@@ -48,15 +48,17 @@ def fingerprint(engine_type, acceptance):
 
 
 class DecisionContractTests(unittest.TestCase):
-    def test_pre_refactor_behavior_is_preserved(self):
+    def test_non_memory_refactor_contract_is_preserved(self):
         golden = json.loads((Path(__file__).parent / 'fixtures/decision-contract.json').read_text())
-        for acceptance, expected in golden['fingerprints'].items():
+        for acceptance, expected in golden['non_memory_fingerprints'].items():
             with self.subTest(acceptance=acceptance):
-                # Preserve the historical refactor contract with its historical
-                # confirmation window; new default timing has its own live fixture.
+                # Compare non-memory behavior to the historical implementation.
+                # Memory semantics intentionally changed and have scene/invariant
+                # tests in test_corridor_exit. Keep old hashes as evidence.
                 historical = lambda: SubwayDecisionEngine(config=DecisionConfig(
-                    single_lane_lethal_confirmation_seconds=.15))
-                self.assertEqual(fingerprint(historical, acceptance), expected)
+                    single_lane_lethal_confirmation_seconds=.15,
+                    obstacle_memory_seconds=0))
+                self.assertEqual(fingerprint(historical, acceptance, frame_latency=0), expected)
 
     def test_reset_discards_memory_and_risk_for_new_run(self):
         engine = SubwayDecisionEngine()

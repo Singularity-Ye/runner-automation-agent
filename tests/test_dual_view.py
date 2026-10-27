@@ -14,6 +14,7 @@ from runner_agent.ui.hud import RunnerHUD
 from runner_agent.ui.window_layout import WindowBounds,split_work_area
 from runner_agent.decision.subway import DecisionResult
 import play_subway_surfers_sandbox as app
+from runtime_workspace import isolated_runtime_workspace
 
 
 class DualViewTests(unittest.TestCase):
@@ -70,7 +71,7 @@ class DualViewTests(unittest.TestCase):
         session.read_game_status.return_value={'phase':phase,'observed_lane':1,
             'observed_grounded':True,'hero_y':5.5,'jumping':False}
         session.last_game_status=session.read_game_status.return_value
-        engine=Mock(current_lane=1,smooth_threats=[0,.9,0])
+        engine=Mock(current_lane=1,smooth_threats=[0,.9,0],lane_releases={})
         engine.evaluate.return_value=DecisionResult('LEFT','避车',0,[0,.9,0],source_lane=1)
         hud=Mock(toggle_requested=False,manual_action=manual,restart_requested=False)
         hud.render.return_value=image
@@ -79,7 +80,7 @@ class DualViewTests(unittest.TestCase):
                 PlaywrightBrowserSession=Mock(return_value=session),
                 SubwayDecisionEngine=Mock(return_value=engine),RunnerHUD=Mock(return_value=hud),
                 desktop_work_area=Mock(return_value=(WindowBounds(0,0,1920,1080),1))), \
-                contextlib.redirect_stdout(io.StringIO()):
+                contextlib.redirect_stdout(io.StringIO()), isolated_runtime_workspace():
             app.main(['--observe','--max-frames','2'])
         return session,engine,hud
 

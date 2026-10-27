@@ -7,6 +7,7 @@ sys.path[:0]=[str(ROOT),str(ROOT/'src')]
 import play_subway_surfers_sandbox as app
 from runner_agent.decision.subway import DecisionResult
 from runner_agent.ui.window_layout import WindowBounds
+from runtime_workspace import isolated_runtime_workspace
 
 class CaptureRecoveryTests(unittest.TestCase):
     def test_failed_capture_pumps_hud_and_never_dispatches(self):
@@ -16,14 +17,14 @@ class CaptureRecoveryTests(unittest.TestCase):
         session.grab.side_effect=[raw,raw,None,raw]
         detector=Mock()
         detector.detect.return_value=([],Mock(plot=Mock(return_value=raw)))
-        engine=Mock(current_lane=1,smooth_threats=[0,0,0])
+        engine=Mock(current_lane=1,smooth_threats=[0,0,0],lane_releases={})
         engine.evaluate.return_value=DecisionResult('NOOP','test',1,[0,0,0])
         hud=Mock(toggle_requested=False,manual_action=None,restart_requested=False)
         hud.render.return_value=raw
         hud.show.return_value=True
         with patch.multiple(app,PlaywrightBrowserSession=Mock(return_value=session),
              RunnerDetector=Mock(return_value=detector),SubwayDecisionEngine=Mock(return_value=engine),
-             RunnerHUD=Mock(return_value=hud),desktop_work_area=Mock(return_value=(WindowBounds(0,0,1920,1080),1))),contextlib.redirect_stdout(io.StringIO()):
+             RunnerHUD=Mock(return_value=hud),desktop_work_area=Mock(return_value=(WindowBounds(0,0,1920,1080),1))),contextlib.redirect_stdout(io.StringIO()),isolated_runtime_workspace():
             app.main(['--observe','--max-frames','2'])
         self.assertEqual(hud.show.call_count,3)
         self.assertTrue(any(c.kwargs.get('runtime',{}).get('phase')=='capture_unavailable' for c in hud.render.call_args_list))

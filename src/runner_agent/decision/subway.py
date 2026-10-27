@@ -35,6 +35,7 @@ class SubwayDecisionEngine:
         self.memory = EncounterMemory(self.config, self.locate_obstacle)
         self.roof = RoofPlanner()
         self._roof_assessment = None
+        self.lane_releases = {}
         self._proposal: DecisionResult | None = None
         self._last_projection = None
         self.motion_stable = True
@@ -95,6 +96,7 @@ class SubwayDecisionEngine:
         sample_at = now if captured_at is None else min(now, captured_at)
         self._proposal = None
         self._roof_assessment = None
+        self.lane_releases = {}
         if now - sample_at > self.config.max_frame_age_seconds:
             return DecisionResult("NOOP", "画面已过期，等待新帧", self.current_lane,
                                   list(self.smooth_threats), self.current_lane)
@@ -153,6 +155,15 @@ class SubwayDecisionEngine:
             obs = encounter.observation
             if (obs.is_lethal and obs.track_id is not None and obs.track_id not in fresh_tracks
                     and sample_at-encounter.last_seen <= self.config.obstacle_memory_seconds):
+                if (self.motion_stable and observed_grounded is True and
+                        encounter.clears_lane_change(now, self.mapper, self.current_lane,
+                                                    self.config.lane_change_seconds)):
+                    cleared_lanes.add(encounter.lane)
+                    self.lane_releases[encounter.lane] = {
+                        'track_id':obs.track_id,
+                        'missing_seconds':round(now-encounter.last_seen,3),
+                        'basis':'outward_edge_clears_swept_path'}
+                    continue
                 by_lane[encounter.lane].append(obs)
                 risk_by_lane[encounter.lane].append(obs)
         predicted = set()
@@ -235,6 +246,7 @@ class SubwayDecisionEngine:
             if candidates:
                 target = min(candidates, key=lambda lane: (self.smooth_threats[lane], lane))
                 return result("LEFT" if target < self.current_lane else "RIGHT",
+                              "列车避让：侧车已让出预计变道路径" if target in self.lane_releases else
                               "列车避让：相邻道满足变道与返道时间余量", target)
             return result("NOOP", "前方列车且无安全变道；无刹车动作，需人工干预", blocked=True)
 

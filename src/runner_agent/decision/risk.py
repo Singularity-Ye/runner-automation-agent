@@ -1,6 +1,7 @@
 """Stateful lane risk assessment; it never selects or dispatches actions."""
 import math
 from dataclasses import dataclass
+from .tracking import EncounterMemory
 
 
 @dataclass(frozen=True)
@@ -24,19 +25,30 @@ class LaneRiskEstimator:
         raw = [0.0, 0.0, 0.0]
         lane_ttc = [None,None,None]
         proven_far = [False]*3
+
+        def expires(lane, obs):
+            encounter = encounters.get(EncounterMemory.key(lane, obs))
+            last_seen = encounter.last_seen if encounter is not None else now
+            return last_seen+self.config.obstacle_memory_seconds
+
         for lane, items in risk_by_lane.items():
-            estimates = [eta_for(lane,o) for o in items if o.is_lethal]
+            lethal_objects = [o for o in items if o.is_lethal]
+            estimates = [eta_for(lane,o) for o in lethal_objects]
             if estimates and all(t is not None for t in estimates):
                 lane_ttc[lane] = round(min(estimates),3)
-            urgent = any(t is None or t <= safe_window for t in estimates)
+            urgent_objects = [o for o,t in zip(lethal_objects,estimates)
+                              if t is None or t <= safe_window]
+            urgent = bool(urgent_objects)
             proven_far[lane] = bool(estimates) and not urgent
             if urgent:
-                self.lethal_until[lane] = now + self.config.obstacle_memory_seconds
+                self.lethal_until[lane] = max(expires(lane,o) for o in urgent_objects)
             elif proven_far[lane]:
                 self.lethal_until[lane] = -math.inf
-            primary = [eta_for(lane,o) for o in by_lane[lane] if o.is_lethal]
-            if any(t is None or t <= safe_window for t in primary):
-                self.primary_lethal_until[lane] = now + self.config.obstacle_memory_seconds
+            primary = [o for o in by_lane[lane] if o.is_lethal]
+            primary_urgent = [o for o in primary if
+                              (eta := eta_for(lane,o)) is None or eta <= safe_window]
+            if primary_urgent:
+                self.primary_lethal_until[lane] = max(expires(lane,o) for o in primary_urgent)
             elif primary:
                 self.primary_lethal_until[lane] = -math.inf
             for obs in items:

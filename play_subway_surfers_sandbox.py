@@ -197,6 +197,7 @@ def main(argv=None):
                                   "status": status, "action": decision.action, "sent": sent,
                                   "reason": decision.reason, "lane_threats":decision.lane_threats,
                                   "lane_ttc":decision.lane_ttc,"source_lane":decision.source_lane,
+                                  "lane_releases":decision_engine.lane_releases,
                                   "blocked":decision.blocked,"projection":session.last_road_projection,
                                   "mapper":mapper.diagnostics()},ensure_ascii=False)+"\n")
             log.flush()
