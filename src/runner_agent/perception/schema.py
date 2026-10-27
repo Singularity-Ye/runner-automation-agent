@@ -13,3 +13,4 @@ class ObstacleEntity:
     is_lethal: bool
     is_jump: bool
     is_roll: bool
+    track_id: int | None = None

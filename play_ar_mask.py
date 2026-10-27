@@ -23,7 +23,7 @@ def check_runtime(weights_path: Path = WEIGHTS_PATH) -> bool:
     problems = []
     if sys.platform != "win32":
         problems.append("AR Mask requires Windows.")
-    for name in ("cv2", "mss", "pyautogui", "win32api", "tkinter", "ultralytics"):
+    for name in ("cv2", "mss", "pyautogui", "win32api", "tkinter", "ultralytics", "lap"):
         try:
             importlib.import_module(name)
         except (ImportError, OSError, RuntimeError) as exc:
@@ -35,7 +35,7 @@ def check_runtime(weights_path: Path = WEIGHTS_PATH) -> bool:
     if problems:
         for problem in problems:
             print(f"[ERROR] {problem}", file=sys.stderr)
-        print('[HINT] Install desktop dependencies: python -m pip install -e ".[desktop]"',
+        print('[HINT] Install desktop dependencies: python -m pip install -e ".[desktop,tracking]"',
               file=sys.stderr)
         return False
     print("[OK] Desktop dependencies and model file are present.")
@@ -61,7 +61,7 @@ def run_ar_session(resnip: bool = False, auto_start_autopilot: bool = True, *,
                        if resnip or saved_roi is None else MssScreenCapture(region=saved_roi))
             region = capture.region
             print(f"[INFO] ROI: {region} (使用 --resnip 可重新框选)")
-            detector = RunnerDetector(weights_path=weights_path, conf_threshold=0.22, imgsz=640)
+            detector = RunnerDetector(weights_path=weights_path, conf_threshold=0.22, imgsz=640, tracking=True)
             detector.warmup()
             mapper = PerspectiveMapper()
             engine = SubwayDecisionEngine(mapper=mapper, initial_lane=initial_lane)

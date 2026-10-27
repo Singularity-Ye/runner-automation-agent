@@ -54,7 +54,7 @@ def main():
     print(f"\n[+] 截图监控区域已锚定: Left={capture.region['left']}, Top={capture.region['top']}, Width={capture.width}, Height={capture.height}")
 
     print(f"[*] 正在加载训练权重: {WEIGHTS_PATH}")
-    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640)
+    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640, tracking=True)
     detector.warmup()
     print("[+] YOLO11n 跑酷感知模型加载成功！")
 

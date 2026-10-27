@@ -285,6 +285,26 @@ class PlaywrightBrowserSession:
         self._require_normal_mode(self.read_game_status())
         return True
 
+    def place_window(self, bounds):
+        """Chromium accepts desktop bounds in device-independent pixels."""
+        cdp = self.context.new_cdp_session(self.page)
+        try:
+            window = cdp.send('Browser.getWindowForTarget')
+            cdp.send('Browser.setWindowBounds', {'windowId':window['windowId'],
+                                               'bounds':{'windowState':'normal'}})
+            cdp.send('Browser.setWindowBounds', {'windowId':window['windowId'], 'bounds':bounds})
+            self.page.set_viewport_size({'width':max(320,bounds['width']-20),
+                                         'height':max(240,bounds['height']-90)})
+            measured = cdp.send('Browser.getWindowForTarget')['bounds']
+            inner = self.page.evaluate('() => ({width:innerWidth,height:innerHeight})')
+            self.page.set_viewport_size({
+                'width':max(320,bounds['width']-(measured['width']-inner['width'])),
+                'height':max(240,bounds['height']-(measured['height']-inner['height']))})
+            cdp.send('Browser.setWindowBounds', {'windowId':window['windowId'], 'bounds':bounds})
+            return cdp.send('Browser.getWindowForTarget')['bounds']
+        finally:
+            cdp.detach()
+
     def close(self):
         if self.context:
             try:

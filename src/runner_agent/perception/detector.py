@@ -1,5 +1,6 @@
 from pathlib import Path
 from typing import List, Tuple
+from importlib.util import find_spec
 import numpy as np
 from ultralytics import YOLO
 
@@ -10,18 +11,33 @@ JUMP_CLASSES = {'jump-barrier', 'jump-electric', 'jump-hedge', 'jump-trash'}
 ROLL_CLASSES = {'roll-barrier', 'jump-roll-barrier', 'undercover-barrier'}
 
 class RunnerDetector:
-    def __init__(self, weights_path: Path | str, conf_threshold: float = 0.22, imgsz: int = 640):
+    def __init__(self, weights_path: Path | str, conf_threshold: float = 0.22, imgsz: int = 640,
+                 tracking: bool = False):
         self.weights_path = Path(weights_path)
         if not self.weights_path.is_file():
             raise FileNotFoundError(f"Model weights not found at: {self.weights_path}")
+        if tracking and find_spec('lap') is None:
+            raise RuntimeError('ByteTrack requires lap; install with: python -m pip install -e ".[tracking]"')
         self.model = YOLO(str(self.weights_path))
         self.conf_threshold = conf_threshold
         self.imgsz = imgsz
+        self.tracking = tracking
+
+    def _predict(self, frame):
+        if self.tracking:
+            return self.model.track(source=frame, imgsz=self.imgsz, conf=self.conf_threshold,
+                                    tracker='bytetrack.yaml', persist=True, verbose=False)
+        return self.model.predict(source=frame, imgsz=self.imgsz, conf=self.conf_threshold, verbose=False)
 
     def warmup(self):
         """Complete first-inference allocation before the game starts moving."""
-        self.model.predict(source=np.zeros((self.imgsz, self.imgsz, 3), dtype=np.uint8),
-                           imgsz=self.imgsz, conf=self.conf_threshold, verbose=False)
+        self._predict(np.zeros((self.imgsz, self.imgsz, 3), dtype=np.uint8))
+        self.reset_tracking()
+
+    def reset_tracking(self):
+        if self.tracking:
+            for tracker in self.model.predictor.trackers:
+                tracker.reset()
 
     def detect(self, frame: np.ndarray) -> Tuple[List[ObstacleEntity], object]:
         """
@@ -29,7 +45,7 @@ class RunnerDetector:
         Returns a list of ObstacleEntity objects and the raw Ultralytics result.
         """
         h, w = frame.shape[:2]
-        results = self.model.predict(source=frame, imgsz=self.imgsz, conf=self.conf_threshold, verbose=False)
+        results = self._predict(frame)
         result = results[0]
 
         entities = []
@@ -55,6 +71,7 @@ class RunnerDetector:
                     is_lethal=name in LETHAL_CLASSES,
                     is_jump=name in JUMP_CLASSES,
                     is_roll=name in ROLL_CLASSES,
+                    track_id=int(box.id[0]) if box.id is not None else None,
                 )
                 entities.append(entity)
 

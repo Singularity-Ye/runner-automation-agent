@@ -44,7 +44,7 @@ def run_autonomous_flight(duration_seconds: int = 50):
     print(f" 🛸 开始自主无人值守长程飞行巡检 (Autonomous Endurance Test: {duration_seconds}s)")
     print("=" * 70)
 
-    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640)
+    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640, tracking=True)
     print("[*] 开跑前预热模型...")
     detector.warmup()
     mapper = PerspectiveMapper()
@@ -155,10 +155,12 @@ def run_autonomous_flight(duration_seconds: int = 50):
                 "motion_stable": decision_engine.motion_stable,
                 "road_projection": session.last_road_projection,
                 "threats": [round(x, 2) for x in decision.lane_threats],
+                "lane_ttc": decision.lane_ttc,
                 "obstacles": [e.name for e in entities],
                 "detections": [{"name": e.name, "confidence": round(e.confidence, 3),
                                 "x": round(e.norm_center_x, 3), "y": round(e.norm_bottom_y, 3),
                                 "box": e.box,
+                                "track_id": e.track_id,
                                 "lane": decision_engine.locate_obstacle(e)[0],
                                 "occupied_lanes": decision_engine.locate_obstacle(e)[1]} for e in entities]
             }

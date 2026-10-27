@@ -9,6 +9,7 @@ Runs Subway Surfers inside a dedicated Chromium browser sandbox:
 
 import sys
 import time
+import argparse
 from pathlib import Path
 
 SRC_DIR = Path(__file__).resolve().parent / "src"
@@ -21,11 +22,20 @@ from runner_agent import (
     PerspectiveMapper,
     SubwayDecisionEngine,
     RunnerHUD,
+    DecisionResult,
 )
+from runner_agent.ui.window_layout import desktop_work_area, split_work_area
 
 WEIGHTS_PATH = Path(__file__).resolve().parent / "datasets" / "subway-surfers" / "runs" / "benchmark-real" / "weights" / "best.pt"
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='Independent game and AI observer windows')
+    parser.add_argument('--observe',action='store_true',help='Start without automatic inputs')
+    parser.add_argument('--max-frames',type=int,default=0,help='Exit after N displayed frames (0: unlimited)')
+    args = parser.parse_args(argv)
+    area, scale = desktop_work_area()
+    ai_bounds, game_bounds = split_work_area(area)
+    autopilot = not args.observe
     print("=" * 68)
     print(" 🚀 地铁跑酷 AI 自动游玩灵傀 (Playwright 独立沙盒自治版)")
     print("=" * 68)
@@ -35,13 +45,13 @@ def main():
     print("  3. 运行期间您可以自由打字、写代码、看视频，AI 在沙盒内自主狂飙！\n")
 
     print(f"[*] 正在加载训练权重: {WEIGHTS_PATH}")
-    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640)
+    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640, tracking=True)
     detector.warmup()
     print("[+] YOLO11n 跑酷感知模型加载成功！")
 
     mapper = PerspectiveMapper()
     decision_engine = SubwayDecisionEngine(mapper=mapper)
-    hud = RunnerHUD(preview_width=440)
+    hud = RunnerHUD(window_bounds=ai_bounds)
 
     # Launch Playwright dedicated sandbox
     session = PlaywrightBrowserSession(
@@ -54,45 +64,68 @@ def main():
 
     try:
         session.start()
+        session.place_window(game_bounds.browser_bounds(scale))
         print("\n[*] 正在激活游戏初始焦点...")
         session.trigger_game_start()
-        print("[*] ====== AI 自动化沙盒托管已启动 (按 Q 键退出监控 HUD) ======")
+        print("[*] 左侧 AI 观察 / 右侧游戏原画；空格切换托管，Q/Esc 退出。")
+        previous_phase = None
+        frames = 0
 
         while True:
             # 1. Grab raw game frame directly from canvas
             captured_at = time.monotonic()
+            before = session.read_game_status()
             frame = session.grab()
             if frame is None or frame.size == 0:
                 continue
 
-            # 2. Perception (YOLO detection)
-            entities, raw_result = detector.detect(frame)
+            if before['phase']=='running' and previous_phase!='running':
+                decision_engine.reset(before.get('observed_lane') if before.get('observed_lane') is not None else 1)
+                detector.reset_tracking()
+            if before['phase'] in {'running','collision'}:
+                entities, raw_result = detector.detect(frame)
+            else:
+                entities, raw_result = [], None
             status = session.read_game_status()
-            if status["phase"] != "running":
-                print(f"[!] 跑局中断: {status['phase']}")
-                break
-            session._require_normal_mode(status)
 
             # 3. Decision (3D perspective threat scoring)
-            decision = decision_engine.evaluate(entities, captured_at=captured_at, frame=frame,
+            if status['phase']=='running':
+                session._require_normal_mode(status)
+                decision = decision_engine.evaluate(entities, captured_at=captured_at, frame=frame,
                                                 observed_lane=status.get("observed_lane"),
                                                 observed_grounded=status.get("observed_grounded"),
                                                 road_projection=session.last_road_projection,
                                                 observed_height=status.get("hero_y"),
                                                 observed_jumping=status.get("jumping"))
+            else:
+                lane = status.get('observed_lane')
+                lane = decision_engine.current_lane if lane is None else lane
+                decision = DecisionResult('NOOP',f"{status['phase']}：控制已停止，可在右侧重新开跑",
+                                          lane,list(decision_engine.smooth_threats),source_lane=lane)
 
             # 4. Action (Virtual DOM keystroke dispatch)
-            sent = session.send_action(decision.action)
+            sent = session.send_action(decision.action) if autopilot and status['phase']=='running' else False
             decision_engine.acknowledge(decision, sent)
-            if decision.action != "NOOP" and not sent:
+            if autopilot and decision.action != "NOOP" and not sent:
                 decision.reason += f" [未派发: {session.last_action_error}]"
 
             # 5. Visual Telemetry Overlay
-            annotated_frame = raw_result.plot()
-            hud_frame = hud.render(annotated_frame, decision, mapper=mapper)
+            annotated_frame = raw_result.plot() if raw_result is not None else frame
+            hud_frame = hud.render(annotated_frame, decision, mapper=mapper,runtime=status,
+                                   latency_ms=(time.monotonic()-captured_at)*1000,autopilot=autopilot)
 
             if not hud.show(hud_frame):
                 break
+            if hud.toggle_requested:
+                autopilot = not autopilot
+                hud.toggle_requested = False
+                decision_engine.reset(status.get('observed_lane') if status.get('observed_lane') is not None else 1)
+            previous_phase = status['phase']
+            frames += 1
+            if args.max_frames and frames >= args.max_frames:
+                break
+            if status['phase'] not in {'running','collision'}:
+                time.sleep(.03)
     finally:
         hud.close()
         session.close()

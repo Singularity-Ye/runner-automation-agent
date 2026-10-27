@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 dependencies = [
   "PyYAML>=6.0",
   "ultralytics>=8.3",
+  "Pillow>=10.0",
 ]
 
 [project.optional-dependencies]
@@ -20,6 +21,7 @@ desktop = [
   "pywin32>=306; sys_platform == 'win32'",
 ]
 browser = ["playwright>=1.40"]
+tracking = ["lap>=0.5.12"]
 
 [project.scripts]
 runner-agent = "runner_agent.cli:main"

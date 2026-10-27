@@ -1,0 +1,81 @@
+import contextlib
+import io
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+import numpy as np
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+sys.path.insert(0,str(ROOT/'src'))
+from runner_agent.ui.hud import RunnerHUD
+from runner_agent.ui.window_layout import WindowBounds,split_work_area
+from runner_agent.decision.subway import DecisionResult
+import play_subway_surfers_sandbox as app
+
+
+class DualViewTests(unittest.TestCase):
+    def test_overlay_does_not_change_raw_game_pixels(self):
+        raw=np.full((360,640,3),80,np.uint8)
+        before=raw.copy()
+        decision=DecisionResult('LEFT','前方列车：切向相邻道',0,[0,.9,.7],source_lane=1)
+        rendered=RunnerHUD().render(raw,decision,autopilot=False)
+        self.assertTrue(np.array_equal(raw,before))
+        self.assertGreater(rendered.shape[0],raw.shape[0])
+        self.assertEqual(rendered.shape[1],raw.shape[1])
+
+    def test_layout_is_inside_work_area_with_a_gap(self):
+        area=WindowBounds(100,30,2560,1368)
+        left,right=split_work_area(area)
+        self.assertLess(left.left+left.width,right.left)
+        self.assertLessEqual(right.left+right.width,area.left+area.width)
+        self.assertLessEqual(left.top+left.height,area.top+area.height)
+        self.assertEqual(right.browser_bounds(1.5)['width'],round(right.width/1.5))
+
+    def test_closing_observer_does_not_close_other_opencv_windows(self):
+        hud=RunnerHUD()
+        hud._window_initialized=True
+        with patch('cv2.destroyWindow') as own,patch('cv2.destroyAllWindows') as all_windows:
+            hud.close()
+        own.assert_called_once_with(hud.window_name)
+        all_windows.assert_not_called()
+
+    def run_app(self,phase='running'):
+        image=np.zeros((360,640,3),np.uint8)
+        detector=Mock()
+        detector.detect.return_value=([],Mock(plot=Mock(return_value=image)))
+        session=Mock(last_road_projection=None)
+        session.grab.return_value=image
+        session.read_game_status.return_value={'phase':phase,'observed_lane':1,
+            'observed_grounded':True,'hero_y':5.5,'jumping':False}
+        engine=Mock(current_lane=1,smooth_threats=[0,.9,0])
+        engine.evaluate.return_value=DecisionResult('LEFT','避车',0,[0,.9,0],source_lane=1)
+        hud=Mock(toggle_requested=False)
+        hud.render.return_value=image
+        hud.show.return_value=True
+        with patch.multiple(app,RunnerDetector=Mock(return_value=detector),
+                PlaywrightBrowserSession=Mock(return_value=session),
+                SubwayDecisionEngine=Mock(return_value=engine),RunnerHUD=Mock(return_value=hud),
+                desktop_work_area=Mock(return_value=(WindowBounds(0,0,1920,1080),1))), \
+                contextlib.redirect_stdout(io.StringIO()):
+            app.main(['--observe','--max-frames','2'])
+        return session,engine,hud
+
+    def test_observe_mode_never_dispatches_proposed_action(self):
+        session,engine,hud=self.run_app()
+        session.send_action.assert_not_called()
+        self.assertEqual(engine.acknowledge.call_args.args[1],False)
+        hud.close.assert_called_once()
+        session.close.assert_called_once()
+
+    def test_collision_keeps_observer_open_without_sending_inputs(self):
+        session,engine,hud=self.run_app('collision')
+        engine.evaluate.assert_not_called()
+        session.send_action.assert_not_called()
+        self.assertEqual(hud.show.call_count,2)
+
+
+if __name__=='__main__':
+    unittest.main()

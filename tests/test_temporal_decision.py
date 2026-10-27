@@ -1,6 +1,7 @@
 import json
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
@@ -15,6 +16,53 @@ def barrier(y, name='roll-barrier', x=.5):
 
 
 class TemporalDecisionTests(unittest.TestCase):
+    def ttc_scene(self,rate,include_missing=False):
+        engine=SubwayDecisionEngine()
+        for now in (1,1.1,1.2):
+            current=ObstacleEntity('train',0,.99,(280,100,350,280),.75,.5,.1,
+                                   True,False,False,track_id=10)
+            right=replace(current,norm_center_x=.9,track_id=30)
+            far=replace(current,norm_center_x=.1,
+                         norm_bottom_y=.22+1/(7.7-rate*(now-1)),track_id=20)
+            items=[current,right,far]
+            if include_missing and now==1:
+                items.append(replace(current,norm_center_x=.1,track_id=40))
+            decision=engine.evaluate(items,observed_lane=1,observed_grounded=True,now=now)
+        return decision
+
+    def test_distant_train_with_known_long_ttc_can_be_used_for_escape(self):
+        d=self.ttc_scene(1)
+        self.assertEqual((d.action,d.target_lane),('LEFT',0))
+        self.assertGreater(d.lane_ttc[0],1)
+        self.assertLess(d.lane_threats[0],.4)
+
+    def test_fast_approaching_train_inside_escape_window_is_blocked(self):
+        d=self.ttc_scene(10)
+        self.assertEqual(d.action,'NOOP')
+        self.assertLess(d.lane_ttc[0],.95)
+
+    def test_missing_near_track_is_not_erased_by_visible_far_track(self):
+        d=self.ttc_scene(1,include_missing=True)
+        self.assertEqual(d.action,'NOOP')
+        self.assertEqual(d.lane_ttc[0],0)
+
+    def test_distinct_track_ids_keep_near_and_far_obstacles_in_same_lane(self):
+        engine=SubwayDecisionEngine()
+        engine.evaluate([replace(barrier(.7),track_id=10),replace(barrier(.4),track_id=20)],now=1)
+        self.assertIn(('track',10),engine._approaches)
+        self.assertIn(('track',20),engine._approaches)
+        self.assertNotEqual(engine._approaches[('track',10)].ident,
+                            engine._approaches[('track',20)].ident)
+
+    def test_far_same_class_track_does_not_cancel_occluded_near_track(self):
+        engine=SubwayDecisionEngine()
+        for t in (1,1.1,1.2):
+            near=replace(barrier(.22+1/(4.5-3*(t-1))),track_id=10)
+            far=replace(barrier(.32),track_id=20)
+            engine.evaluate([near,far],now=t)
+        d=engine.evaluate([far],now=1.67)
+        self.assertEqual(d.action,'DOWN')
+
     def approaching(self, engine):
         for t in (1, 1.1, 1.2):
             y = .22 + 1 / (4.5 - 3 * (t-1))

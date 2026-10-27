@@ -40,7 +40,7 @@ def main():
 
     # 2. Init AI Perception & Decision Pipeline
     print(f"[*] 正在加载训练权重: {WEIGHTS_PATH}")
-    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640)
+    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640, tracking=True)
     detector.warmup()
     print("[+] YOLO11n 跑酷感知模型加载成功！")
 

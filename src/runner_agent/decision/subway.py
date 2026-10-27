@@ -32,6 +32,8 @@ class DecisionConfig:
     max_frame_age_seconds: float = 0.30
     camera_motion_limit: float = 0.08  # normalized projected coordinates per second
     roof_min_height: float = 30.0  # this game's standing roof height is about 34.6
+    lethal_contact_y: float = .60
+    escape_margin_seconds: float = .35
 
 
 @dataclass
@@ -44,6 +46,7 @@ class DecisionResult:
     obstacle_id: int | None = None
     dispatched: bool | None = None
     blocked: bool = False
+    lane_ttc: list[float | None] = field(default_factory=list)
 
 
 @dataclass
@@ -57,6 +60,7 @@ class _Approach:
     observation: ObstacleEntity | None = None
     samples: deque = field(default_factory=lambda: deque(maxlen=6))
     edges: deque = field(default_factory=lambda: deque(maxlen=6))
+    lane: int = 1
 
     @property
     def velocity(self) -> float:
@@ -66,14 +70,18 @@ class _Approach:
         t1, y1 = self.samples[-1]
         return max(0.0, (y1 - y0) / (t1 - t0)) if t1 - t0 >= 0.04 else 0.0
 
-    def projected_y(self, at, horizon):
-        """Constant ground speed is linear in inverse image depth, not image Y."""
+    def _inverse_rates(self, horizon):
         if (self.bottom_y <= horizon + .05 or len(self.samples) < 3
                 or self.samples[-1][0] - self.samples[0][0] < .15):
-            return None
+            return []
         samples = [(t, 1 / (y - horizon)) for t, y in self.samples if y > horizon + .05]
         slopes = [(q1-q0)/(t1-t0) for i, (t0, q0) in enumerate(samples)
                   for t1, q1 in samples[i+1:] if t1-t0 >= .08]
+        return slopes
+
+    def projected_y(self, at, horizon):
+        """Constant ground speed is linear in inverse image depth, not image Y."""
+        slopes = self._inverse_rates(horizon)
         if not slopes:
             return None
         rate = median(slopes)
@@ -83,6 +91,19 @@ class _Approach:
         if inverse_depth <= 0:
             return 1.2
         return min(1.2, horizon + 1 / inverse_depth)
+
+    def time_to_y(self, target, at, horizon):
+        if self.bottom_y >= target:
+            return 0.0
+        rates = sorted(self._inverse_rates(horizon))
+        if not rates or target <= horizon:
+            return None
+        # A faster-closing quartile is more conservative than median velocity.
+        rate = rates[(len(rates)-1)//4]
+        if rate >= -.01:
+            return None
+        remaining = (1/(target-horizon)-1/(self.bottom_y-horizon))/rate
+        return max(0.0, remaining-(at-self.last_seen))
 
     def has_exited_side(self, at):
         """Confirm the trailing inner edge leaving the viewport after a missed frame."""
@@ -165,7 +186,7 @@ class SubwayDecisionEngine:
         nearest = {}
         for lane, items in by_lane.items():
             for obs in items:
-                key = (lane, obs.name)
+                key = self._encounter_key(lane, obs)
                 if key not in nearest or obs.norm_bottom_y > nearest[key].norm_bottom_y:
                     nearest[key] = obs
         for key, obs in nearest.items():
@@ -174,7 +195,7 @@ class SubwayDecisionEngine:
                          else self.config.barrier_memory_seconds)
             # A receding nearest object indicates the next obstacle in that lane.
             if (old is None or sample_at - old.last_seen > retention
-                    or obs.norm_bottom_y < old.bottom_y - 0.12):
+                    or (obs.track_id is None and obs.norm_bottom_y < old.bottom_y - 0.12)):
                 self._next_id += 1
                 old = _Approach(self._next_id, obs.norm_bottom_y, sample_at)
                 self._approaches[key] = old
@@ -185,11 +206,16 @@ class SubwayDecisionEngine:
             old.bottom_y = obs.norm_bottom_y
             old.last_seen = sample_at
             old.observation = obs
+            old.lane = self.locate_obstacle(obs)[0]
         self._approaches = {
             k: v for k, v in self._approaches.items()
             if sample_at - v.last_seen <= (self.config.obstacle_memory_seconds
                 if v.observation.is_lethal else self.config.barrier_memory_seconds)
         }
+
+    @staticmethod
+    def _encounter_key(lane, obs):
+        return ('track', obs.track_id) if obs.track_id is not None else (lane, obs.name)
 
     @staticmethod
     def _same_ramp(obs, ramps):
@@ -259,13 +285,17 @@ class SubwayDecisionEngine:
         ramps = [obs for obs in entities if obs.name == 'ramp']
         ramp_conflict = False
         cleared_lanes = set()
+        ignored_tracks = {obs.track_id for obs in entities if obs.track_id is not None
+                          and not (obs.is_lethal or obs.is_jump or obs.is_roll)}
         clearance_y = (road_projection.get('clearance_y')
                        if isinstance(road_projection, dict) and observed_grounded is True else None)
         for obs in entities if geometry_ready else []:
             if self._background_wall(obs):
+                ignored_tracks.add(obs.track_id)
                 continue
             if self._same_ramp(obs, ramps):
                 ramp_conflict = True
+                ignored_tracks.add(obs.track_id)
                 continue
             if obs.is_lethal or obs.is_jump or obs.is_roll:
                 lane, occupancy = self.locate_obstacle(obs)
@@ -278,17 +308,31 @@ class SubwayDecisionEngine:
                         and clearance_y is not None and 0 < clearance_y < 1
                         and obs.box[1]/obs.box[3]*obs.norm_bottom_y > clearance_y+.02):
                     cleared_lanes.add(lane)
+                    ignored_tracks.add(obs.track_id)
                     continue
                 by_lane[lane].append(obs)
                 for occupied in occupancy:
                     risk_by_lane[occupied].append(obs)
         self._update_approaches(by_lane, sample_at, motion_valid=self.motion_stable)
-        predicted = set()
-        for (lane, name), encounter in self._approaches.items():
+        for track_id in ignored_tracks:
+            if track_id is not None:
+                self._approaches.pop(('track',track_id),None)
+        fresh_tracks = {obs.track_id for items in by_lane.values() for obs in items
+                        if obs.track_id is not None}
+        for encounter in self._approaches.values():
             obs = encounter.observation
+            if (obs.is_lethal and obs.track_id is not None and obs.track_id not in fresh_tracks
+                    and sample_at-encounter.last_seen <= self.config.obstacle_memory_seconds):
+                by_lane[encounter.lane].append(obs)
+                risk_by_lane[encounter.lane].append(obs)
+        predicted = set()
+        for encounter in self._approaches.values():
+            obs = encounter.observation
+            lane, name = encounter.lane, obs.name
             if obs.is_lethal or encounter.last_seen == sample_at or encounter.handled:
                 continue
-            if any(o.name == name for o in by_lane[lane]):
+            if any((o.track_id == obs.track_id if obs.track_id is not None else o.name == name)
+                   for o in by_lane[lane]):
                 continue
             y = encounter.projected_y(now + self.config.input_lead_seconds, self.mapper.horizon_y)
             if y is None or obs.confidence < .25 or y >= 1.15:
@@ -304,25 +348,55 @@ class SubwayDecisionEngine:
             return DecisionResult("NOOP", "轨道几何不足，等待清晰画面", self.current_lane,
                                   list(self.smooth_threats), self.current_lane, blocked=True)
 
+        safe_window = (2*self.config.lane_change_seconds + self.config.escape_margin_seconds
+                       + max(0,now-sample_at))
+
+        def eta_for(lane, obs):
+            if observed_grounded is not True or obs.track_id is None or not self.motion_stable:
+                return None
+            encounter = self._approaches.get(self._encounter_key(lane,obs))
+            return (encounter.time_to_y(self.config.lethal_contact_y,now,self.mapper.horizon_y)
+                    if encounter is not None else None)
+
         raw = [0.0, 0.0, 0.0]
+        lane_ttc = [None,None,None]
+        proven_far = [False]*3
         for lane, items in risk_by_lane.items():
-            if any(o.is_lethal for o in items):
+            estimates = [eta_for(lane,o) for o in items if o.is_lethal]
+            if estimates and all(t is not None for t in estimates):
+                lane_ttc[lane] = round(min(estimates),3)
+            urgent = any(t is None or t <= safe_window for t in estimates)
+            proven_far[lane] = bool(estimates) and not urgent
+            if urgent:
                 self._lethal_until[lane] = now + self.config.obstacle_memory_seconds
-            if any(o.is_lethal for o in by_lane[lane]):
+            elif proven_far[lane]:
+                self._lethal_until[lane] = -math.inf
+            primary = [eta_for(lane,o) for o in by_lane[lane] if o.is_lethal]
+            if any(t is None or t <= safe_window for t in primary):
                 self._primary_lethal_until[lane] = now + self.config.obstacle_memory_seconds
+            elif primary:
+                self._primary_lethal_until[lane] = -math.inf
             for obs in items:
                 if obs.norm_bottom_y < 0.30:
                     continue
                 depth = min(1.0, (obs.norm_bottom_y - 0.30) / 0.40)
                 score = 0.45 + 0.55 * depth if obs.is_lethal else min(0.70, 0.20 + 0.50 * depth)
+                if obs.is_lethal:
+                    eta = eta_for(lane,obs)
+                    if eta is not None and eta > safe_window:
+                        score = .35*safe_window/eta
                 raw[lane] = max(raw[lane], score)
         dt = 0.0 if self._last_evaluation is None else max(0.0, now - self._last_evaluation)
         decay = math.exp(-dt / self.config.threat_decay_seconds)
         # Never decay below an obstacle that is still visible, including equal scores.
         self.smooth_threats = [max(r, old * decay) for r, old in zip(raw, self.smooth_threats)]
+        for lane in range(3):
+            if proven_far[lane]:
+                self.smooth_threats[lane] = raw[lane]
         self._last_evaluation = now
         if geometry_ready:
-            for (lane, _), encounter in self._approaches.items():
+            for encounter in self._approaches.values():
+                lane = encounter.lane
                 if encounter.has_exited_side(now) and not any(o.is_lethal for o in risk_by_lane[lane]):
                     cleared_lanes.add(lane)
             for lane in cleared_lanes:
@@ -341,7 +415,7 @@ class SubwayDecisionEngine:
             d = DecisionResult(action, reason, self.current_lane if target is None else target,
                                threats, self.current_lane,
                                encounter.ident if encounter is not None else None,
-                               blocked=blocked)
+                               blocked=blocked,lane_ttc=list(lane_ttc))
             if action != "NOOP":
                 self._proposal = d
             return d
@@ -352,7 +426,7 @@ class SubwayDecisionEngine:
             return result("NOOP", "两侧封闭，车道待确认；禁止横向动作", blocked=True)
 
         def due(obs):
-            encounter = self._approaches[(self.current_lane, obs.name)]
+            encounter = self._approaches[self._encounter_key(self.current_lane, obs)]
             # Uncertain merged boxes can suddenly cover the empty corridor
             # between side trains. They veto destinations immediately, but need
             # temporal confirmation before forcing the player out of its lane.
@@ -360,6 +434,10 @@ class SubwayDecisionEngine:
                     len(encounter.samples) < 3 or
                     encounter.samples[-1][0]-encounter.samples[0][0] < .15):
                 return False
+            if obs.is_lethal:
+                eta = eta_for(self.current_lane,obs)
+                if eta is not None:
+                    return eta <= safe_window
             line = (self.config.lethal_trigger_y if obs.is_lethal else
                     self.config.roll_trigger_y if obs.is_roll else self.config.jump_trigger_y)
             if encounter.ident in predicted:
@@ -382,7 +460,7 @@ class SubwayDecisionEngine:
             if candidates:
                 target = min(candidates, key=lambda lane: (self.smooth_threats[lane], lane))
                 return result("LEFT" if target < self.current_lane else "RIGHT",
-                              "前方列车：切向已检查的相邻空道", target)
+                              "列车避让：相邻道满足变道与返道时间余量", target)
             return result("NOOP", "前方列车且无安全变道；无刹车动作，需人工干预", blocked=True)
 
         if now < self.airborne_until:
@@ -390,7 +468,7 @@ class SubwayDecisionEngine:
         barriers = [o for o in current if not o.is_lethal and due(o)]
         if barriers:
             obs = max(barriers, key=lambda o: o.norm_bottom_y)
-            encounter = self._approaches[(self.current_lane, obs.name)]
+            encounter = self._approaches[self._encounter_key(self.current_lane, obs)]
             if encounter.handled:
                 return result("NOOP", "当前障碍已处理，等待通过")
             elevated = (obs.is_roll and observed_height is not None
