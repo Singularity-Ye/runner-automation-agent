@@ -38,3 +38,7 @@ $env:PYTHONPATH = Join-Path (Get-Location) 'src'
 .venv-gpu/Scripts/python.exe -X utf8 -u -m runner_agent.cli train --data datasets/subway-surfers/data.yaml --model datasets/subway-surfers/runs/benchmark-real/weights/best.pt --name gpu-finetune-50e-w0-20261027 --epochs 50 --imgsz 640 --device 0 --workers 0 --batch 16
 ```
 该名称已存在，不应重复启动同名训练。
+
+## 最新：按用户要求暂停
+
+当前epoch结束即暂停的指令已执行。完成6/50轮，Precision .65719、Recall .69133、mAP50 .74711、mAP50-95 .52224；第6轮last.pt已校验，训练进程已停止。旧权重保留，模型未部署替换。后续从last.pt续第7轮。

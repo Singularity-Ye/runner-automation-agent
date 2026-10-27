@@ -2,9 +2,9 @@
 
 ## 当前状态（此为落盘快照）
 
-- 训练运行中，已完成 3/50 轮。运行：datasets/subway-surfers/runs/gpu-finetune-50e-w0-20261027。
-- 最新已落盘指标：Precision 76.3%，Recall 61.4%，mAP50 65.4%，mAP50-95 46.3%。
-- GPU训练持续；模拟浏览器、实跑脚本和AI窗口均已关闭。用户休息不等于要求暂停训练。
+- 已按用户明确要求暂停，已完成 6/50 轮。运行：datasets/subway-surfers/runs/gpu-finetune-50e-w0-20261027。
+- 最新已落盘指标：Precision 65.7%，Recall 69.1%，mAP50 74.7%，mAP50-95 52.2%。
+- 用户随后明确选择“当前epoch完成后暂停”。第6轮验证和检查点保存完成后已停止训练；模拟浏览器、实跑脚本和AI窗口均关闭，未创建自动恢复任务。
 - 单进程数据加载 workers=0、batch16、640、AMP、RTX4060。默认8进程因16GB内存不足而终止，旧尝试目录保留。
 - 新目录的 best.pt 与 last.pt 已落盘。best 用于最终评估，last 保留训练恢复状态；当前都不是50轮最终验收结论。
 - benchmark-real 的旧 PT、ONNX SHA256 已复核保持不变；546分版本仍为493a4df。尚未自动替换运行模型。
@@ -30,3 +30,5 @@
 - 保留用户原有 run_ai_sandbox.bat 和三个根目录 test_hero*.py/test_verify_lane.py；不纳入提交。
 - tests/test_dual_view.py 出现纯换行格式脏状态，git diff无内容差异，不覆盖用户文件。
 - 推理/显示重叠未证明降低延迟，实验补丁保存在 artifacts/performance/overlap-display-experiment.patch，正式脚本恢复稳定串行基线。
+
+暂停验收：last.pt ZIP完整性通过；进程检查无本项目训练/实跑/专用浏览器残留。续训应从last.pt恢复第7轮，继续原50轮计划，不是重新从第1轮开始。旧默认模型未切换。
