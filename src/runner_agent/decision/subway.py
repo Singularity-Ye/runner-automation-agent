@@ -251,6 +251,26 @@ class SubwayDecisionEngine:
         return (width > 0 and height > 0 and y1 <= .01*height
                 and (x1 <= .01*width or x2 >= .99*width))
 
+    def _off_road_near_box(self, obs):
+        """Near scenery must not become a full-width in-lane obstacle.
+
+        Require camera-ground calibration, a box wider than one lane, its
+        midpoint outside the road with margin, and little road overlap.
+        """
+        if obs.norm_bottom_y < .85 or obs.norm_w <= 0:
+            return False
+        left,right = self.mapper.get_lane_boundaries(obs.norm_bottom_y)
+        pitch = right-left
+        if pitch <= 0 or obs.norm_w <= pitch:
+            return False
+        outer_left,outer_right = left-pitch,right+pitch
+        margin = .15*pitch
+        if outer_left-margin <= obs.norm_center_x <= outer_right+margin:
+            return False
+        lo,hi = obs.norm_center_x-obs.norm_w/2,obs.norm_center_x+obs.norm_w/2
+        overlap = max(0,min(hi,outer_right)-max(lo,outer_left))
+        return overlap < .35*obs.norm_w
+
     def locate_obstacle(self, obs):
         """Return the same lane/footprint used by policy and blackbox telemetry."""
         lane = self.mapper.classify_lane(obs.norm_center_x, obs.norm_bottom_y)
@@ -291,7 +311,13 @@ class SubwayDecisionEngine:
                           and not (obs.is_lethal or obs.is_jump or obs.is_roll)}
         clearance_y = (road_projection.get('clearance_y')
                        if isinstance(road_projection, dict) and observed_grounded is True else None)
+        ground_camera = (road_projection is not None and
+                         (observed_grounded is True or
+                          observed_height is not None and 2.0 <= observed_height <= 6.5))
         for obs in entities if geometry_ready else []:
+            if ground_camera and self._off_road_near_box(obs):
+                ignored_tracks.add(obs.track_id)
+                continue
             if self._background_wall(obs):
                 ignored_tracks.add(obs.track_id)
                 continue
@@ -448,6 +474,7 @@ class SubwayDecisionEngine:
             projected = encounter.projected_y(now + self.config.input_lead_seconds,
                                                self.mapper.horizon_y)
             if not obs.is_lethal and projected is not None:
+                projected = min(projected, obs.norm_bottom_y+self.config.max_prediction_y)
                 return projected >= line
             compensation = min(self.config.max_prediction_y, encounter.velocity *
                                (max(0.0, now - sample_at) + self.config.input_lead_seconds))
