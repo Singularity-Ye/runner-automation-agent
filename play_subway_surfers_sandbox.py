@@ -90,6 +90,11 @@ def main(argv=None):
         inference_frames = 0
         evidence_dir = Path("artifacts/live-view") / time.strftime("%Y%m%d-%H%M%S")
         evidence_dir.mkdir(parents=True, exist_ok=True)
+        (evidence_dir / "metadata.json").write_text(json.dumps({
+            "weights":str(args.weights.resolve()),"device":str(detector.model.predictor.device),
+            "autopilot_at_start":autopilot,"target_fps":args.target_fps,
+            "imgsz":[384,640] if args.weights.suffix=='.onnx' else [640,640],
+        },ensure_ascii=False,indent=2),encoding='utf-8')
         log = (evidence_dir / "frames.jsonl").open("w", encoding="utf-8")
 
         manual_action = None
@@ -155,7 +160,10 @@ def main(argv=None):
             log.write(json.dumps({"frame": frames, "captured_at": captured_at, "latency_ms": (time.monotonic()-captured_at)*1000, "capture_ms": capture_ms, "inference_ms": inference_ms, "render_ms": (time.monotonic()-render_started)*1000, "inference_frames": inference_frames,
                                   "targets": [{"name": e.name, "confidence": e.confidence, "box": e.box, "track_id": e.track_id} for e in entities],
                                   "status": status, "action": decision.action, "sent": sent,
-                                  "reason": decision.reason},ensure_ascii=False)+"\n")
+                                  "reason": decision.reason, "lane_threats":decision.lane_threats,
+                                  "lane_ttc":decision.lane_ttc,"source_lane":decision.source_lane,
+                                  "blocked":decision.blocked,"projection":session.last_road_projection,
+                                  "mapper":mapper.diagnostics()},ensure_ascii=False)+"\n")
             log.flush()
             if status['phase']=='running':
                 recent_frames.append((frames,frame.copy()))
