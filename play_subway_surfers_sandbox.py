@@ -10,6 +10,8 @@ Runs Subway Surfers inside a dedicated Chromium browser sandbox:
 import sys
 import time
 import argparse
+import json
+import cv2
 from pathlib import Path
 
 SRC_DIR = Path(__file__).resolve().parent / "src"
@@ -41,7 +43,7 @@ def main(argv=None):
     print("=" * 68)
     print("[*] 特性说明：")
     print("  1. 专属独立浏览器窗口，直接提取 Canvas 画布，无需拉框与对齐！")
-    print("  2. 虚拟 DOM 事件派发按键，绝对不占用您的物理键盘与鼠标！")
+    print("  2. 独立游戏控制接口派发动作，不占用物理键盘与鼠标。")
     print("  3. 运行期间您可以自由打字、写代码、看视频，AI 在沙盒内自主狂飙！\n")
 
     print(f"[*] 正在加载训练权重: {WEIGHTS_PATH}")
@@ -70,6 +72,10 @@ def main(argv=None):
         print("[*] 左侧 AI 观察 / 右侧游戏原画；空格切换托管，Q/Esc 退出。")
         previous_phase = None
         frames = 0
+        inference_frames = 0
+        evidence_dir = Path("artifacts/live-view") / time.strftime("%Y%m%d-%H%M%S")
+        evidence_dir.mkdir(parents=True, exist_ok=True)
+        log = (evidence_dir / "frames.jsonl").open("w", encoding="utf-8")
 
         while True:
             # 1. Grab raw game frame directly from canvas
@@ -84,6 +90,7 @@ def main(argv=None):
                 detector.reset_tracking()
             if before['phase'] in {'running','collision'}:
                 entities, raw_result = detector.detect(frame)
+                inference_frames += 1
             else:
                 entities, raw_result = [], None
             status = session.read_game_status()
@@ -112,8 +119,19 @@ def main(argv=None):
             # 5. Visual Telemetry Overlay
             annotated_frame = raw_result.plot() if raw_result is not None else frame
             hud_frame = hud.render(annotated_frame, decision, mapper=mapper,runtime=status,
-                                   latency_ms=(time.monotonic()-captured_at)*1000,autopilot=autopilot)
+                                   latency_ms=(time.monotonic()-captured_at)*1000,autopilot=autopilot,
+                                   telemetry={"inferred": raw_result is not None,
+                                              "inference_frames": inference_frames,"target_count": len(entities)})
 
+            log.write(json.dumps({"frame": frames, "captured_at": captured_at, "latency_ms": (time.monotonic()-captured_at)*1000, "inference_frames": inference_frames,
+                                  "targets": [{"name": e.name, "confidence": e.confidence, "box": e.box, "track_id": e.track_id} for e in entities],
+                                  "status": status, "action": decision.action, "sent": sent,
+                                  "reason": decision.reason},ensure_ascii=False)+"\n")
+            log.flush()
+            if frames == 0 or (status['phase'] != previous_phase):
+                cv2.imwrite(str(evidence_dir / f"frame-{frames}-{status['phase']}.jpg"),hud_frame)
+            if frames % 30 == 0:
+                print(f"[YOLO #{inference_frames}] {status['phase']} targets={len(entities)} action={decision.action} sent={sent}",flush=True)
             if not hud.show(hud_frame):
                 break
             if hud.toggle_requested:
@@ -127,6 +145,8 @@ def main(argv=None):
             if status['phase'] not in {'running','collision'}:
                 time.sleep(.03)
     finally:
+        if "log" in locals():
+            log.close()
         hud.close()
         session.close()
         print("\n[+] 沙盒会话已安全关闭，感谢仙尊使用！")

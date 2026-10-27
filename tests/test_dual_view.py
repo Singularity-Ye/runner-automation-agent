@@ -26,6 +26,16 @@ class DualViewTests(unittest.TestCase):
         self.assertGreater(rendered.shape[0],raw.shape[0])
         self.assertEqual(rendered.shape[1],raw.shape[1])
 
+    def test_action_counts_only_include_dispatched_inputs(self):
+        hud=RunnerHUD()
+        raw=np.zeros((360,640,3),np.uint8)
+        decision=DecisionResult('LEFT','test',0,[0,0,0],source_lane=1)
+        hud.render(raw,decision,telemetry={'inferred':True,'inference_frames':1,'target_count':0})
+        self.assertEqual(hud._sent_counts['LEFT'],0)
+        decision.dispatched=True
+        hud.render(raw,decision)
+        self.assertEqual(hud._sent_counts['LEFT'],1)
+
     def test_layout_is_inside_work_area_with_a_gap(self):
         area=WindowBounds(100,30,2560,1368)
         left,right=split_work_area(area)

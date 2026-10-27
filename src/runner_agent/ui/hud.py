@@ -20,6 +20,7 @@ class RunnerHUD:
         self._window_initialized = False
         self.toggle_requested = False
         self._last_sent = None
+        self._sent_counts = dict.fromkeys(('LEFT','UP','DOWN','RIGHT'),0)
         self._fonts = {}
 
     def _font(self, size):
@@ -51,7 +52,7 @@ class RunnerHUD:
             draw.text((xy[0], xy[1]+row*23), line, font=font, fill='#c1ccdc')
 
     def render(self, base_frame, decision, mapper=None, danger_threshold_y=.68,
-               *, runtime=None, latency_ms=None, autopilot=True):
+               *, runtime=None, latency_ms=None, autopilot=True, telemetry=None):
         image = base_frame.copy()
         h, w = image.shape[:2]
         if mapper is not None:
@@ -63,7 +64,7 @@ class RunnerHUD:
         for x in range(0,w,20):
             cv2.line(image,(x,py),(min(w-1,x+10),py),(50,150,245),1)
         # Status lives outside the image, so it cannot hide an obstacle.
-        panel = np.full((h+296,w,3),(28,18,11),dtype=np.uint8)
+        panel = np.full((h+374,w,3),(28,18,11),dtype=np.uint8)
         panel[56:56+h] = image
         pil = Image.fromarray(cv2.cvtColor(panel,cv2.COLOR_BGR2RGB))
         draw = ImageDraw.Draw(pil)
@@ -93,6 +94,8 @@ class RunnerHUD:
         now = time.monotonic()
         if decision.dispatched and decision.action != 'NOOP':
             self._last_sent = decision.action,now
+            if decision.action in self._sent_counts:
+                self._sent_counts[decision.action] += 1
         previous = (f'最近派发 {self._last_sent[0]} · {now-self._last_sent[1]:.1f} 秒前'
                     if self._last_sent else '尚无派发动作')
         draw.text((14,y+155),previous,font=self._font(15),fill='#78baff')
@@ -103,7 +106,17 @@ class RunnerHUD:
         if runtime:
             timing += f" · {runtime.get('phase','unknown')}"
         draw.text((14,y+181),timing,font=self._font(14),fill='#92a4be')
-        draw.text((14,y+207),'空格：切换托管 / 观察     Q 或 Esc：退出',
+        telemetry = telemetry or {}
+        state = '本帧已识别' if telemetry.get('inferred') else '识别暂停'
+        draw.text((14,y+205),f"YOLO #{telemetry.get('inference_frames',0)} · {state} · 目标 {telemetry.get('target_count',0)}",
+                  font=self._font(15),fill='#58ddbe')
+        keys = {'LEFT':'A ←','UP':'W ↑','DOWN':'S ↓','RIGHT':'D →','NOOP':'N 保持'}
+        key_text = keys.get(decision.action,decision.action)
+        draw.text((14,y+230),f'动作键 {key_text} · {sent}  |  A:{self._sent_counts["LEFT"]} W:{self._sent_counts["UP"]} S:{self._sent_counts["DOWN"]} D:{self._sent_counts["RIGHT"]}',font=self._font(15),fill='#edf4ff')
+        if runtime:
+            measured = f"人物 X={runtime.get('hero_x')} · 跳={runtime.get('jumping')} · 滚={runtime.get('rolling')}"
+            draw.text((14,y+258),measured,font=self._font(13),fill='#92a4be')
+        draw.text((14,y+285),'空格：切换托管 / 观察     Q 或 Esc：退出',
                   font=self._font(13),fill='#71849e')
         return cv2.cvtColor(np.asarray(pil),cv2.COLOR_RGB2BGR)
 
