@@ -48,6 +48,24 @@ class ControlTests(unittest.TestCase):
         self.assertIn("frame gone", session.last_action_error)
         self.assertEqual(session.last_action_time, float("-inf"))
 
+    def test_canvas_capture_includes_matching_status_in_one_browser_call(self):
+        import base64
+        import cv2
+        import numpy as np
+        from runner_agent.capture.playwright_browser import PlaywrightBrowserSession
+        session=object.__new__(PlaywrightBrowserSession)
+        _,encoded=cv2.imencode('.jpg',np.full((20,30,3),80,np.uint8))
+        capture={'image':'data:image/jpeg;base64,'+base64.b64encode(encoded).decode(),
+                 'road':{'boundaries':[]},'status':{'phase':'running','hero_x':20,
+                 'hero_y':5.5,'jumping':False,'rolling':False}}
+        session.game_frame=SimpleNamespace(evaluate=Mock(return_value=capture))
+        session.canvas=Mock()
+        self.assertEqual(session.grab().shape,(20,30,3))
+        self.assertEqual(session.last_game_status['observed_lane'],2)
+        self.assertTrue(session.last_game_status['observed_grounded'])
+        session.game_frame.evaluate.assert_called_once()
+        session.canvas.screenshot.assert_not_called()
+
     def test_start_menu_click_waits_for_running_state(self):
         from runner_agent.capture.playwright_browser import PlaywrightBrowserSession
         session = object.__new__(PlaywrightBrowserSession)

@@ -8,3 +8,5 @@ datasets/
 *.pt
 browser_user_data/
 artifacts/
+
+.venv-gpu/

@@ -20,6 +20,8 @@ class DecisionConfig:
     lethal_trigger_y: float = 0.45
     jump_trigger_y: float = 0.68
     roll_trigger_y: float = 0.68
+    # Live 20261027: dual barrier was seen at .564, then collision before .68.
+    dual_barrier_trigger_y: float = 0.58
     jump_seconds: float = 0.65
     roll_seconds: float = 0.55
     lane_change_seconds: float = 0.30
@@ -439,6 +441,7 @@ class SubwayDecisionEngine:
                 if eta is not None:
                     return eta <= safe_window
             line = (self.config.lethal_trigger_y if obs.is_lethal else
+                    self.config.dual_barrier_trigger_y if obs.name == "jump-roll-barrier" else
                     self.config.roll_trigger_y if obs.is_roll else self.config.jump_trigger_y)
             if encounter.ident in predicted:
                 return obs.norm_bottom_y >= line

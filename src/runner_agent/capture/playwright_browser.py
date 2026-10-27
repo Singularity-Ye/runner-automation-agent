@@ -37,6 +37,7 @@ class PlaywrightBrowserSession:
         self.last_action_time = float('-inf')
         self.last_action_error = None
         self.last_road_projection = None
+        self.last_game_status = None
 
         self.playwright = None
         self.context: Optional[BrowserContext] = None
@@ -158,13 +159,15 @@ class PlaywrightBrowserSession:
         2. Fallback: High-speed JPEG screenshot (~50ms) if buffer is blank.
         """
         self.last_road_projection = None
+        self.last_game_status = None
         if self.game_frame:
             try:
                 capture = self.game_frame.evaluate("""() => {
                     const c = document.querySelector('canvas');
                     return c ? {image:c.toDataURL('image/jpeg', 0.72),
-                                road:window.__runnerRoadProjection()} : null;
-                }""")
+                                road:window.__runnerRoadProjection(),
+                                status:(__READ_STATUS__)()} : null;
+                }""".replace("__READ_STATUS__",self.STATUS_JS))
                 data_url = capture['image'] if capture else None
                 if data_url and "," in data_url:
                     header, encoded = data_url.split(",", 1)
@@ -172,6 +175,7 @@ class PlaywrightBrowserSession:
                     img = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
                     if img is not None and img.mean() > 5.0:
                         self.last_road_projection = capture['road']
+                        self.last_game_status = self._decode_status(capture['status'])
                         return img
             except Exception:
                 pass
@@ -180,6 +184,7 @@ class PlaywrightBrowserSession:
         if self.canvas:
             try:
                 jpg_bytes = self.canvas.screenshot(type="jpeg", quality=65)
+                self.last_game_status = self.read_game_status()
                 self.last_road_projection = self.game_frame.evaluate("() => window.__runnerRoadProjection()")
                 return cv2.imdecode(np.frombuffer(jpg_bytes, np.uint8), cv2.IMREAD_COLOR)
             except Exception:
@@ -207,7 +212,8 @@ class PlaywrightBrowserSession:
         if self.game_frame:
             try:
                 sent = self.game_frame.evaluate("""action => {
-                    const controller = window.game && window.game.controller;
+                    if (!window.game || window.game.state !== 1 || window.game.paused) return false;
+                    const controller = window.game.controller;
                     const method = {UP:'pressUp', DOWN:'pressDown', LEFT:'pressLeft', RIGHT:'pressRight'}[action];
                     if (!controller || typeof controller[method] !== 'function') return false;
                     controller[method]({preventDefault() {}, stopPropagation() {}});
@@ -224,11 +230,7 @@ class PlaywrightBrowserSession:
 
         return False
 
-    def read_game_status(self) -> dict:
-        """Read measured engine state; raw lane is diagnostic, not a lane mapping."""
-        if not self.game_frame:
-            return {"phase": "unknown", "game_over": None, "death_count": None}
-        status = self.game_frame.evaluate("""() => {
+    STATUS_JS = """() => {
             const g = window.game, o = window.__runnerObservation;
             if (!g) return {phase:'loading', game_over:null, death_count:null};
             return {
@@ -246,7 +248,15 @@ class PlaywrightBrowserSession:
                 tutorial_completed:JSON.parse(localStorage.getItem('GameSettings') || '{}').tutorial ?? null,
                 raw_lane:g.hero && g.hero.lane ? g.hero.lane.lane : null
             };
-        }""")
+        }"""
+
+    def read_game_status(self) -> dict:
+        """Read measured engine state; raw lane is diagnostic, not a lane mapping."""
+        if not self.game_frame:
+            return {"phase": "unknown", "game_over": None, "death_count": None}
+        return self._decode_status(self.game_frame.evaluate(self.STATUS_JS))
+
+    def _decode_status(self, status):
         status["observed_lane"] = self.lane_from_position(status.get("hero_x"))
         y = status.get("hero_y")
         status["observed_grounded"] = (isinstance(y, (int, float)) and abs(y-5.5) <= 1.0

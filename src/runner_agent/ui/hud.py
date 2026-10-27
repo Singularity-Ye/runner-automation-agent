@@ -1,5 +1,6 @@
 """Independent AI observer panel. The raw capture is never drawn on."""
 import time
+from functools import lru_cache
 from pathlib import Path
 
 import cv2
@@ -19,9 +20,14 @@ class RunnerHUD:
         self.fps_count, self.fps_start, self.current_fps = 0, None, 0.0
         self._window_initialized = False
         self.toggle_requested = False
+        self.manual_action = None
+        self.restart_requested = False
         self._last_sent = None
         self._sent_counts = dict.fromkeys(('LEFT','UP','DOWN','RIGHT'),0)
         self._fonts = {}
+        self._cached_panel = None
+        self._panel_at = float("-inf")
+        self._panel_key = None
 
     def _font(self, size):
         if size not in self._fonts:
@@ -39,17 +45,21 @@ class RunnerHUD:
             self.fps_start, self.fps_count = now, 0
         return self.current_fps
 
-    def _wrapped_text(self, draw, text, xy, width):
+    @lru_cache(maxsize=256)
+    def _wrap_lines(self, text, width):
         font, line, lines = self._font(17), '', []
         for char in text:
-            if draw.textlength(line+char, font=font) > width and line:
+            if font.getlength(line+char) > width and line:
                 lines.append(line)
                 line = char
             else:
                 line += char
         lines.append(line)
-        for row, line in enumerate(lines[:2]):
-            draw.text((xy[0], xy[1]+row*23), line, font=font, fill='#c1ccdc')
+        return lines[:2]
+
+    def _wrapped_text(self, draw, text, xy, width):
+        for row, line in enumerate(self._wrap_lines(text, width)):
+            draw.text((xy[0],xy[1]+row*23),line,font=self._font(17),fill='#c1ccdc')
 
     def render(self, base_frame, decision, mapper=None, danger_threshold_y=.68,
                *, runtime=None, latency_ms=None, autopilot=True, telemetry=None):
@@ -63,13 +73,26 @@ class RunnerHUD:
         py = round(danger_threshold_y*h)
         for x in range(0,w,20):
             cv2.line(image,(x,py),(min(w-1,x+10),py),(50,150,245),1)
+        now = time.monotonic()
+        fps = self.update_fps()
+        if decision.dispatched and decision.action != 'NOOP':
+            self._last_sent = decision.action,now
+            if decision.action in self._sent_counts:
+                self._sent_counts[decision.action] += 1
+        key = (h,w,autopilot,decision.action,decision.source_lane,
+               (runtime or {}).get('phase'),bool(decision.dispatched))
+        # Refresh labels at 5 Hz; every camera frame still gets fresh pixels/boxes.
+        if self._cached_panel is not None and key == self._panel_key and now-self._panel_at < .2:
+            panel = self._cached_panel.copy()
+            panel[56:56+h] = image
+            return panel
         # Status lives outside the image, so it cannot hide an obstacle.
         panel = np.full((h+374,w,3),(28,18,11),dtype=np.uint8)
         panel[56:56+h] = image
         pil = Image.fromarray(cv2.cvtColor(panel,cv2.COLOR_BGR2RGB))
         draw = ImageDraw.Draw(pil)
         draw.text((14,13),'AI 观察视角',font=self._font(22),fill='#e9f0fb')
-        mode = '自动托管' if autopilot else '仅观察 · 无按键'
+        mode = '自动托管' if autopilot else '手动模式 · AI建议'
         draw.text((w-16-draw.textlength(mode,font=self._font(17)),17),mode,
                   font=self._font(17),fill='#58ddbe' if autopilot else '#78baff')
         y = h+68
@@ -91,15 +114,9 @@ class RunnerHUD:
         draw.text((w-18-draw.textlength(sent,font=self._font(17)),y+77),sent,
                   font=self._font(17),fill='#58ddbe' if decision.dispatched else '#92a4be')
         self._wrapped_text(draw,decision.reason,(14,y+106),w-28)
-        now = time.monotonic()
-        if decision.dispatched and decision.action != 'NOOP':
-            self._last_sent = decision.action,now
-            if decision.action in self._sent_counts:
-                self._sent_counts[decision.action] += 1
         previous = (f'最近派发 {self._last_sent[0]} · {now-self._last_sent[1]:.1f} 秒前'
                     if self._last_sent else '尚无派发动作')
         draw.text((14,y+155),previous,font=self._font(15),fill='#78baff')
-        fps = self.update_fps()
         timing = f'{fps:.1f} FPS' if fps else 'FPS 统计中'
         if latency_ms is not None:
             timing += f' · {latency_ms:.0f} ms'
@@ -112,35 +129,38 @@ class RunnerHUD:
                   font=self._font(15),fill='#58ddbe')
         keys = {'LEFT':'A ←','UP':'W ↑','DOWN':'S ↓','RIGHT':'D →','NOOP':'N 保持'}
         key_text = keys.get(decision.action,decision.action)
-        draw.text((14,y+230),f'动作键 {key_text} · {sent}  |  A:{self._sent_counts["LEFT"]} W:{self._sent_counts["UP"]} S:{self._sent_counts["DOWN"]} D:{self._sent_counts["RIGHT"]}',font=self._font(15),fill='#edf4ff')
+        draw.text((14,y+230),f'动作键 [{key_text}] · {sent}（非动作概率）',font=self._font(15),fill='#edf4ff')
         if runtime:
             measured = f"人物 X={runtime.get('hero_x')} · 跳={runtime.get('jumping')} · 滚={runtime.get('rolling')}"
             draw.text((14,y+258),measured,font=self._font(13),fill='#92a4be')
-        draw.text((14,y+285),'空格：切换托管 / 观察     Q 或 Esc：退出',
+        draw.text((14,y+285),'WASD/方向键：手动操作  R：开局  空格：托管  Q：退出',
                   font=self._font(13),fill='#71849e')
-        return cv2.cvtColor(np.asarray(pil),cv2.COLOR_RGB2BGR)
+        panel = cv2.cvtColor(np.asarray(pil),cv2.COLOR_RGB2BGR)
+        self._cached_panel,self._panel_at,self._panel_key = panel,now,key
+        return panel
 
     def show(self, frame):
         h,w = frame.shape[:2]
         if self.window_bounds is not None:
             b = self.window_bounds
             width,height = max(100,b.width-16),max(100,b.height-40)
-            factor = min(width/w,height/h)
-            content = cv2.resize(frame,(round(w*factor),round(h*factor)))
-            display = np.full((height,width,3),(28,18,11),dtype=np.uint8)
-            x,y = (width-content.shape[1])//2,(height-content.shape[0])//2
-            display[y:y+content.shape[0],x:x+content.shape[1]] = content
+            display = frame
             position = b.left,b.top
         else:
             width = self.preview_width
             display = cv2.resize(frame,(width,round(h*width/w)))
             position = max(0,self.screen_w-width-25),round(self.screen_h*.05)
         if not self._window_initialized:
-            cv2.namedWindow(self.window_name,cv2.WINDOW_AUTOSIZE)
+            cv2.namedWindow(self.window_name,cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+            cv2.resizeWindow(self.window_name,width,height if self.window_bounds is not None else display.shape[0])
             cv2.moveWindow(self.window_name,*position)
             self._window_initialized = True
         cv2.imshow(self.window_name,display)
-        key = cv2.waitKeyEx(2)
+        key = cv2.waitKeyEx(1)
+        self.manual_action = {ord('a'):'LEFT',ord('d'):'RIGHT',ord('w'):'UP',ord('s'):'DOWN',
+                              2424832:'LEFT',2555904:'RIGHT',2490368:'UP',2621440:'DOWN',
+                              81:'LEFT',83:'RIGHT',82:'UP',84:'DOWN'}.get(key)
+        self.restart_requested = key == ord('r')
         if key == 32:
             self.toggle_requested = True
         try:

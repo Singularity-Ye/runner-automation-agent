@@ -36,6 +36,14 @@ class DualViewTests(unittest.TestCase):
         hud.render(raw,decision)
         self.assertEqual(hud._sent_counts['LEFT'],1)
 
+    def test_cached_labels_never_freeze_camera_pixels(self):
+        hud=RunnerHUD()
+        d=DecisionResult('NOOP','test',1,[0,0,0])
+        with patch('runner_agent.ui.hud.time.monotonic',return_value=10):
+            hud.render(np.full((360,640,3),30,np.uint8),d)
+            result=hud.render(np.full((360,640,3),180,np.uint8),d)
+        self.assertTrue(np.all(result[100:120,100:120]==180))
+
     def test_layout_is_inside_work_area_with_a_gap(self):
         area=WindowBounds(100,30,2560,1368)
         left,right=split_work_area(area)
@@ -52,17 +60,19 @@ class DualViewTests(unittest.TestCase):
         own.assert_called_once_with(hud.window_name)
         all_windows.assert_not_called()
 
-    def run_app(self,phase='running'):
+    def run_app(self,phase='running',manual=None):
         image=np.zeros((360,640,3),np.uint8)
         detector=Mock()
         detector.detect.return_value=([],Mock(plot=Mock(return_value=image)))
         session=Mock(last_road_projection=None)
+        session.send_action.return_value=True
         session.grab.return_value=image
         session.read_game_status.return_value={'phase':phase,'observed_lane':1,
             'observed_grounded':True,'hero_y':5.5,'jumping':False}
+        session.last_game_status=session.read_game_status.return_value
         engine=Mock(current_lane=1,smooth_threats=[0,.9,0])
         engine.evaluate.return_value=DecisionResult('LEFT','避车',0,[0,.9,0],source_lane=1)
-        hud=Mock(toggle_requested=False)
+        hud=Mock(toggle_requested=False,manual_action=manual,restart_requested=False)
         hud.render.return_value=image
         hud.show.return_value=True
         with patch.multiple(app,RunnerDetector=Mock(return_value=detector),
@@ -79,6 +89,21 @@ class DualViewTests(unittest.TestCase):
         self.assertEqual(engine.acknowledge.call_args.args[1],False)
         hud.close.assert_called_once()
         session.close.assert_called_once()
+
+    def test_manual_key_dispatches_even_when_autopilot_is_off(self):
+        session,engine,hud=self.run_app(manual='UP')
+        session.send_action.assert_called_once_with('UP')
+        self.assertEqual(engine.acknowledge.call_args.args[0].reason,'手动按键优先')
+
+    def test_wasd_and_arrow_keys_map_to_manual_actions(self):
+        hud=RunnerHUD()
+        frame=np.zeros((360,640,3),np.uint8)
+        with patch('cv2.namedWindow'),patch('cv2.resizeWindow'),patch('cv2.moveWindow'),patch('cv2.imshow'), \
+             patch('cv2.getWindowProperty',return_value=1):
+            for key,action in [(ord('w'),'UP'),(ord('a'),'LEFT'),(ord('s'),'DOWN'),(ord('d'),'RIGHT'),(2490368,'UP')]:
+                with patch('cv2.waitKeyEx',return_value=key):
+                    self.assertTrue(hud.show(frame))
+                    self.assertEqual(hud.manual_action,action)
 
     def test_collision_keeps_observer_open_without_sending_inputs(self):
         session,engine,hud=self.run_app('collision')

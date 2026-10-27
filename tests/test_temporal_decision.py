@@ -16,6 +16,15 @@ def barrier(y, name='roll-barrier', x=.5):
 
 
 class TemporalDecisionTests(unittest.TestCase):
+    def test_dual_barrier_acts_before_the_observed_collision_gap(self):
+        engine=SubwayDecisionEngine()
+        first=barrier(185/360,name='jump-roll-barrier')
+        second=barrier(203/360,name='jump-roll-barrier')
+        a=engine.evaluate([first],observed_lane=1,now=1,captured_at=1)
+        self.assertEqual(a.action,'NOOP')
+        b=engine.evaluate([second],observed_lane=1,now=1.266,captured_at=1.149)
+        self.assertEqual(b.action,'DOWN')
+
     def ttc_scene(self,rate,include_missing=False):
         engine=SubwayDecisionEngine()
         for now in (1,1.1,1.2):
