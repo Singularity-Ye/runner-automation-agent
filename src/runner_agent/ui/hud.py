@@ -93,6 +93,10 @@ class RunnerHUD:
         draw = ImageDraw.Draw(pil)
         draw.text((14,13),'AI 观察视角',font=self._font(22),fill='#e9f0fb')
         mode = '自动托管' if autopilot else '手动模式 · AI建议'
+        if (runtime or {}).get('phase') in {'menu','collision','game_over','paused'}:
+            mode = '非局内 · 画布预览（不含网页弹窗）'
+        elif (runtime or {}).get('phase')=='capture_unavailable':
+            mode = '采集异常 · 控制暂停'
         draw.text((w-16-draw.textlength(mode,font=self._font(17)),17),mode,
                   font=self._font(17),fill='#58ddbe' if autopilot else '#78baff')
         y = h+68

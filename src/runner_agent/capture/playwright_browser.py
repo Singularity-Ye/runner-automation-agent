@@ -189,8 +189,8 @@ class PlaywrightBrowserSession:
     def grab(self) -> np.ndarray:
         """
         Extracts raw rendered game buffer directly from canvas.
-        1. Fast path: WebGL toDataURL with preserveDrawingBuffer (~6.9ms).
-        2. Fallback: High-speed JPEG screenshot (~50ms) if buffer is blank.
+        Always read the bitmap without browser screenshot preparation/restoration.
+        DOM menus are deliberately excluded; non-running states are labeled by HUD.
         """
         self.last_road_projection = None
         self.last_game_status = None
@@ -221,23 +221,12 @@ class PlaywrightBrowserSession:
                     if img is not None and img.mean() > 5.0:
                         self.last_road_projection = capture['road']
                         self.last_game_status = self._decode_status(capture['status'])
-                        if self.last_game_status['phase'] != 'running':
-                            # Element screenshots include DOM overlays above the canvas bitmap.
-                            img = self._composite_capture()
                         return img
             except Exception as exc:
                 self.last_capture_error = f'Canvas capture: {exc}'
 
-        # Fallback path: JPEG screenshot
-        if self.canvas:
-            try:
-                img = self._composite_capture()
-                self.last_game_status = self.read_game_status()
-                self.last_road_projection = self.game_frame.evaluate("() => window.__runnerRoadProjection()")
-                return img
-            except Exception as exc:
-                self.last_capture_error = f'Composite capture: {exc}'
-
+        if not self.last_capture_error:
+            self.last_capture_error = 'Canvas画面为空或尚未就绪；控制暂停'
         return None
 
     def reload_page(self):
