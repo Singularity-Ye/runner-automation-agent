@@ -56,7 +56,9 @@ def check_dataset(data_yaml: Path) -> int:
     return checked
 
 
-def train(data_yaml: Path, model_name: str, run_name: str, epochs: int, imgsz: int, device: str) -> None:
+def train(data_yaml: Path, model_name: str, run_name: str, epochs: int, imgsz: int, device: str, workers: int = 0, batch: int = 16) -> None:
+    if workers < 0 or batch <= 0:
+        raise ValueError("workers 必须非负，batch 必须为正")
     check_dataset(data_yaml)
     try:
         from ultralytics import YOLO
@@ -69,6 +71,8 @@ def train(data_yaml: Path, model_name: str, run_name: str, epochs: int, imgsz: i
         epochs=epochs,
         imgsz=imgsz,
         device=device,
+        workers=workers,
+        batch=batch,
         project=str(data_yaml.parent / "runs"),
         name=run_name,
     )
@@ -132,6 +136,8 @@ def build_parser() -> argparse.ArgumentParser:
     fit.add_argument("--name", default="baseline", help="本次训练名称，例如 subway-surfer 或 bear-run")
     fit.add_argument("--epochs", type=int, default=50)
     fit.add_argument("--imgsz", type=int, default=640)
+    fit.add_argument("--workers",type=int,default=0,help="数据加载进程数；Windows/16GB内存建议0")
+    fit.add_argument("--batch",type=int,default=16)
     fit.add_argument("--device", default="", help="空值自动选择；也可填 cpu、0 等")
 
     infer = commands.add_parser("predict", help="对图片、视频或摄像头源做检测")
@@ -153,7 +159,7 @@ def main() -> None:
         if args.command == "check-data":
             check_dataset(configured_data_yaml(args.data))
         elif args.command == "train":
-            train(configured_data_yaml(args.data), args.model, args.name, args.epochs, args.imgsz, args.device)
+            train(configured_data_yaml(args.data), args.model, args.name, args.epochs, args.imgsz, args.device, args.workers, args.batch)
         elif args.command == "predict":
             predict(args.weights.expanduser().resolve(), args.source, args.conf)
         elif args.command == "advise":

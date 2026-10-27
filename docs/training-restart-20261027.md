@@ -23,3 +23,18 @@
 ## 后续验收
 
 训练完成后对比新旧权重，尽量统一640分辨率与同一验证集；检查关键障碍召回、实际失败帧，而不是只看Precision或单局最高分。训练结束不等于实机托管稳定，也不自动覆盖现有默认权重。
+
+## 内存适配后重启
+
+默认8个train加载进程和验证加载进程导致16GB系统可用物理内存降至约155MB，首轮验证停滞。已停止精确匹配该训练及其子进程，不影响其他应用；保留第一次启动目录，无训练成果宣称。
+
+正式训练改用 workers=0、batch16，目录为 gpu-finetune-50e-w0-20261027。CLI增加 --workers/--batch，默认workers0避免Windows进程扇出；其余50轮、640、GPU、起始权重不变。仍运行中，待完成再更新。
+
+单进程首轮已完成并写入检查点：108.529秒，Precision .70664、Recall .49629、mAP50 .55458、mAP50-95 .40694；第二轮继续。释放加载进程后可用内存约1.84GB，避免了此前近乎耗尽的状态。新旧分辨率不同，此处仅报告训练进度，不声称受控对比胜出。当前速度50轮可能约一小时，实际以results.csv与进程结束状态为准。
+
+训练入口示例（项目根目录，旧权重不变）：
+```powershell
+$env:PYTHONPATH = Join-Path (Get-Location) 'src'
+.venv-gpu/Scripts/python.exe -X utf8 -u -m runner_agent.cli train --data datasets/subway-surfers/data.yaml --model datasets/subway-surfers/runs/benchmark-real/weights/best.pt --name gpu-finetune-50e-w0-20261027 --epochs 50 --imgsz 640 --device 0 --workers 0 --batch 16
+```
+该名称已存在，不应重复启动同名训练。
