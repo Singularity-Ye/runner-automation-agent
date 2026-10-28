@@ -8,8 +8,8 @@ from ultralytics import YOLO
 from .schema import ObstacleEntity
 
 LETHAL_CLASSES = {'train', 'boxtrain', 'wall'}
-JUMP_CLASSES = {'jump-barrier', 'jump-electric', 'jump-hedge', 'jump-trash'}
-ROLL_CLASSES = {'roll-barrier', 'jump-roll-barrier', 'undercover-barrier'}
+JUMP_CLASSES = {'jump-barrier', 'jump-electric', 'jump-hedge', 'jump-trash', 'jump-roll-barrier'}
+ROLL_CLASSES = {'roll-barrier', 'undercover-barrier'}
 
 class RunnerDetector:
     def __init__(self, weights_path: Path | str, conf_threshold: float = 0.22, imgsz: int | tuple[int,int] = 640,

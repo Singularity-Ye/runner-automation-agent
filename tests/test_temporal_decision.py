@@ -16,6 +16,17 @@ def barrier(y, name='roll-barrier', x=.5):
 
 
 class TemporalDecisionTests(unittest.TestCase):
+    def test_dual_barrier_never_rolls_even_with_legacy_schema_flags(self):
+        engine = SubwayDecisionEngine()
+        decision = engine.evaluate([barrier(.7, name='jump-roll-barrier')],
+                                   observed_lane=1, now=1)
+        self.assertEqual(decision.action, 'UP')
+
+    def test_regular_overhead_barrier_still_rolls(self):
+        engine = SubwayDecisionEngine()
+        decision = engine.evaluate([barrier(.7)], observed_lane=1, now=1)
+        self.assertEqual(decision.action, 'DOWN')
+
     def test_dual_barrier_acts_before_the_observed_collision_gap(self):
         engine=SubwayDecisionEngine()
         first=barrier(185/360,name='jump-roll-barrier')
@@ -23,7 +34,7 @@ class TemporalDecisionTests(unittest.TestCase):
         a=engine.evaluate([first],observed_lane=1,now=1,captured_at=1)
         self.assertEqual(a.action,'NOOP')
         b=engine.evaluate([second],observed_lane=1,now=1.266,captured_at=1.149)
-        self.assertEqual(b.action,'DOWN')
+        self.assertEqual(b.action,'UP')
 
     def ttc_scene(self,rate,include_missing=False):
         engine=SubwayDecisionEngine()
@@ -118,7 +129,7 @@ class TemporalDecisionTests(unittest.TestCase):
         self.assertEqual(d.action, 'NOOP')
         self.assertEqual(engine.current_lane, 0)
 
-    def test_recorded_barrier_gap_produces_roll_before_interruption(self):
+    def test_recorded_barrier_gap_produces_jump_before_interruption(self):
         case = json.loads((Path(__file__).parent / 'fixtures' /
                            'missed-barrier-sequence.json').read_text(encoding='utf-8'))
         # Isolate timing from lane fitting using the measured center-track geometry.
@@ -135,7 +146,7 @@ class TemporalDecisionTests(unittest.TestCase):
             if d.action != 'NOOP':
                 actions.append((now, d.action))
                 engine.acknowledge(d, True, now=now)
-        self.assertEqual([a for _, a in actions], ['DOWN'])
+        self.assertEqual([a for _, a in actions], ['UP'])
         self.assertLess(actions[0][0], case['interruption_seconds'])
 
     def test_recorded_side_train_exit_opens_real_escape_in_time(self):
@@ -225,7 +236,7 @@ class TemporalDecisionTests(unittest.TestCase):
                 engine.acknowledge(d, True, now=now)
         self.assertNotIn('LEFT', actions)
         self.assertNotIn('RIGHT', actions)
-        self.assertIn('DOWN', actions)
+        self.assertIn('UP', actions)
 
     def test_full_height_tunnel_side_wall_does_not_close_escape_track(self):
         wall = ObstacleEntity('wall', 0, .58, (0,0,294,360), 1, .23, 294/640,

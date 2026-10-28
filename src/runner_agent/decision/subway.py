@@ -286,7 +286,9 @@ class SubwayDecisionEngine:
                         and observed_jumping is False)
             if elevated:
                 return result("UP", "车顶过渡：跳越横栏", encounter=encounter)
-            return result("DOWN" if obs.is_roll else "UP",
+            # Recorded dual barriers have a lower board: DOWN intersects it.
+            # Keep this semantic guard for callers supplying older schema flags.
+            return result("DOWN" if obs.is_roll and obs.name != 'jump-roll-barrier' else "UP",
                           ("短暂漏检预测：" if encounter.ident in predicted else
                            "中路走廊保持：" if corridor else "") + f"处理近距障碍 {obs.name}",
                           encounter=encounter)
