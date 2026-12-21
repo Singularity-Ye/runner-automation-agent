@@ -88,6 +88,9 @@ class AdbTouchController:
                     self._send_swipe(arg)
                     time.sleep(0.11)
                     self._send_swipe(arg)
+                elif kind == "HOLD":
+                    nx, ny, ms = arg
+                    self._send_hold(nx, ny, ms)
             except Exception:
                 pass
             finally:
@@ -242,8 +245,7 @@ class AdbTouchController:
             if b"__TAP_OK__" in line:
                 break
 
-    def hold(self, norm_x: float, norm_y: float, duration_ms: int = 420) -> None:
-        """Press and hold a normalized coordinate [0..1, 0..1] via ADB swipe-in-place."""
+    def _send_hold(self, norm_x: float, norm_y: float, duration_ms: int = 420) -> None:
         if self._shell is None or self._shell.poll() is not None:
             self._open_shell()
         assert self._shell is not None and self._shell.stdin is not None and self._shell.stdout is not None
@@ -259,6 +261,17 @@ class AdbTouchController:
                 raise RuntimeError("ADB shell pipe closed unexpectedly")
             if b"__HOLD_OK__" in line:
                 break
+
+    def hold(self, norm_x: float, norm_y: float, duration_ms: int = 420) -> None:
+        """Press and hold a normalized coordinate [0..1, 0..1] via ADB swipe-in-place (async when worker active)."""
+        ms = max(80, int(duration_ms))
+        if self._queue is not None:
+            try:
+                self._queue.put_nowait(("HOLD", (norm_x, norm_y, ms)))
+                return
+            except Exception:
+                pass
+        self._send_hold(norm_x, norm_y, ms)
 
     def execute(self, action: str) -> bool:
         if action == "NOOP":

@@ -1594,6 +1594,33 @@ code, .mono {{ font-family: var(--mono); }}
 .clip-pill:hover {{ background: var(--pine); color: #ffffff; border-color: var(--pine); }}
 .clip-pill.full {{ width: 100%; justify-content: center; margin-top: 2px; padding: 4px 6px; font-size: 11px; }}
 
+.adb-deep-btn {{
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; padding: 8px 12px; background: var(--khaki); color: var(--ink);
+  border: 1.3px solid var(--ink); border-radius: 3px; cursor: pointer;
+  font-size: 12.5px; font-weight: 800; transition: background .12s, color .12s;
+}}
+.adb-deep-btn:hover {{ background: var(--pine); color: #ffffff; border-color: var(--pine); }}
+.adb-modal-grid {{
+  padding: 18px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch;
+}}
+.adb-card {{
+  background: var(--pure); border: 1.4px solid var(--ink); border-top: 4px solid var(--pine);
+  border-radius: 3px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+}}
+.adb-card.c-amber {{ border-top-color: var(--amber); }}
+.adb-card.c-ink {{ border-top-color: var(--ink); }}
+.adb-kicker {{ font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--pine); }}
+.adb-card.c-amber .adb-kicker {{ color: var(--amber); }}
+.adb-card.c-ink .adb-kicker {{ color: var(--sub); }}
+.adb-card h4 {{ font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.35; }}
+.adb-card p {{ font-size: 13px; color: var(--text); line-height: 1.62; }}
+.adb-code {{
+  margin-top: auto; padding: 7px 9px; background: var(--paper); border: 1px solid var(--rule);
+  border-radius: 2px; font-family: var(--mono); font-size: 11px; color: var(--ink); line-height: 1.45;
+  white-space: pre-wrap; word-break: break-all;
+}}
+
 /* VIDEO SHOWCASE MODAL */
 .video-modal {{
   position: fixed; inset: 0; z-index: 230;
@@ -1983,6 +2010,11 @@ code, .mono {{ font-family: var(--mono); }}
               <p id="archSpecIo">把干净无遮挡的实机画面同时送给 YOLO 识图与跑道/场景判断。</p>
             </div>
 
+            <button type="button" class="adb-deep-btn" id="openAdbModal">
+              <span>展开专题：ADB 后台调试原理 · 藤蔓异步解耦 · 跨设备扩展</span>
+              <span>↗</span>
+            </button>
+
             <div class="lat-wrap">
               <div class="lat-top">
                 <span>单帧耗时拆解（实测稳态 25–35 Hz）</span>
@@ -2268,6 +2300,42 @@ code, .mono {{ font-family: var(--mono); }}
   </div>
 </div>
 
+<!-- ADB DEEP-DIVE POPOVER MODAL -->
+<div class="route-modal" id="adbModal" role="dialog" aria-modal="true">
+  <div class="rm-card" style="width:min(1160px, 94vw)">
+    <div class="rm-head">
+      <div class="rm-head-l">
+        <span class="rm-badge">工程专题 · ADB 与后台通道</span>
+        <h3>从桌面截屏到后台直连：ADB 调试原理、长按解耦与跨设备想象</h3>
+      </div>
+      <button type="button" class="rm-close" id="adbClose">关闭 (Esc)</button>
+    </div>
+    <div class="adb-modal-grid">
+      <div class="adb-card">
+        <span class="adb-kicker">01 · 我们怎么用 ADB 做后台控制</span>
+        <h4>模拟器底层抓屏 + 常驻 ADB 管道</h4>
+        <p>早期方案只能截电脑前台窗口、模拟鼠标按键，一跑脚本电脑就干不了别的事。升级后，画面端直连 MuMu 模拟器底层显存接口后台抓屏（约 52 FPS），操作端维持一条<strong>常驻 <code>adb shell</code> 管道</strong>直接注入 <code>input swipe / tap</code>，省去每次重连的 200ms 开销，实现真正后台挂机与置顶悬浮实机演示。</p>
+        <div class="adb-code">adb -s 127.0.0.1:16384 shell<br/>input swipe 540 1190 238 1190 145</div>
+      </div>
+
+      <div class="adb-card c-amber">
+        <span class="adb-kicker">02 · 工程踩坑：为什么荡藤蔓曾短停？</span>
+        <h4>同步阻塞长按 → 异步队列 + 时长补偿</h4>
+        <p>峡谷荡藤蔓需要持续 578–925ms 的原地长按（<code>input swipe x y x y 925</code>）。如果主循环同步等待这条 ADB 命令执行完才继续读下一帧，预览窗和录屏就会在每根藤蔓上短暂定格近 1 秒。现已把长按迁入<strong>独立异步工作线程</strong>，并按实际按压时长推进下一拍时间戳，节拍精度不变、画面全程 30 FPS 流畅不卡顿。</p>
+        <div class="adb-code">worker_queue.put(("HOLD", x, y, 925ms))<br/>next_ref = now + 0.925 + 0.040  # 节拍无漂移</div>
+      </div>
+
+      <div class="adb-card c-ink">
+        <span class="adb-kicker">03 · 不止于跑酷：ADB 调试的通用未来</span>
+        <h4>一套协议打通手机、平板与闲置智能电视</h4>
+        <p>ADB 是整个 Android 生态的通用调试接口——不只是模拟器，<strong>家里吃灰的安卓智能电视、机顶盒、旧手机</strong>，只要在设置里打开网络 ADB，局域网一行命令即可让 AI 智能体接管屏幕与遥控器。</p>
+        <p><strong>落地方向：</strong>App 自动化 UI 回归测试、老年人无障碍代操作、自动跳过流氓开机广告，或把闲置客厅电视改造成语音驱动的 AI 信息看板与家庭控制屏。</p>
+        <div class="adb-code">adb connect 192.168.1.88:5555<br/>adb exec-out screencap -p | AI Agent</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- VIDEO SHOWCASE MODAL -->
 <div class="video-modal" id="videoModal" role="dialog" aria-modal="true">
   <div class="vm-card">
@@ -2375,6 +2443,10 @@ code, .mono {{ font-family: var(--mono); }}
   document.addEventListener("keydown", e => {{
     if (document.getElementById("lightbox").classList.contains("open")) {{
       if (e.key === "Escape") closeLightbox();
+      return;
+    }}
+    if (document.getElementById("adbModal").classList.contains("open")) {{
+      if (e.key === "Escape") closeAdbModal();
       return;
     }}
     if (document.getElementById("videoModal").classList.contains("open")) {{
@@ -2695,6 +2767,16 @@ code, .mono {{ font-family: var(--mono); }}
   document.addEventListener("click", e => {{
     const vbtn = e.target.closest("[data-video-src]");
     if (vbtn) openVideoModal(vbtn.dataset.videoSrc, vbtn.dataset.videoTitle, vbtn.dataset.videoCap);
+  }});
+
+  // 6d. ADB Deep-Dive Popover Modal on Slide 04
+  const adbModal = document.getElementById("adbModal");
+  function openAdbModal() {{ adbModal.classList.add("open"); }}
+  function closeAdbModal() {{ adbModal.classList.remove("open"); }}
+  document.getElementById("openAdbModal").addEventListener("click", openAdbModal);
+  document.getElementById("adbClose").addEventListener("click", closeAdbModal);
+  adbModal.addEventListener("click", e => {{
+    if (e.target === adbModal) closeAdbModal();
   }});
 
   // 7. P03 Architecture Mermaid + Step Trace

@@ -646,9 +646,13 @@ def run_bear_session(
                         wait_s = max(0.0, vine_start_delay_s - 0.04) if ai_vine_step_idx == 0 else max(0.14, vine_release_s - 0.04)
                         step_hold_ms = vine_hold_ms
                     ref_t = canyon_entered_at if ai_vine_step_idx == 0 else last_vine_at
-                    if (t0 - ref_t) >= wait_s:
+                    if t0 < last_vine_at:
+                        decision = BearDecision("VINE_HOLD", f"vine#{ai_vine_step_idx}_holding", 1, 1, [0.0, 0.0, 0.0])
+                    elif (t0 - ref_t) >= wait_s:
                         controller.hold(0.50, 0.55, duration_ms=step_hold_ms)
-                        last_vine_at = time.monotonic()
+                        # Async hold returns immediately without freezing preview/recorder; advance last_vine_at to exact release time.
+                        is_async = bool(getattr(controller, "async_swipe", False))
+                        last_vine_at = time.monotonic() + ((step_hold_ms / 1000.0) + 0.04 if is_async else 0.0)
                         ai_vine_step_idx += 1
                         decision = BearDecision(
                             "VINE_HOLD",
