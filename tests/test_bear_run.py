@@ -1388,6 +1388,24 @@ class BearRunUnitTests(unittest.TestCase):
         self.assertEqual(d_bt.action, "RIGHT")
         self.assertEqual(d_bt.reason, "dodge_tiger")
 
+        # 24. Exact 20261221_214423 (5,735m frame_08988) high-speed beach tiger->boulder regression:
+        #     Oncoming L0 tiger at by=0.375 vs static L1 boulder at by=0.350 MUST dodge RIGHT immediately at 0.375
+        #     (waiting until 0.40 leaves <300ms before face impact at 5,000m+ speed).
+        p_bt2 = BearRunPlanner()
+        p_bt2.ego_lane = 1
+        p_bt2.notify_executed("LEFT", now=239.2)
+        p_bt2.mapper.apply_lane(0)
+        d_bt2 = p_bt2.decide(
+            [
+                _ent("tiger", 0.46, 0.375, 0.11, conf=0.72),
+                _ent("block", 0.58, 0.350, 0.14, conf=0.90),
+                _ent("block", 0.72, 0.395, 0.12, conf=0.88),
+            ],
+            now=240.0,
+        )
+        self.assertEqual(d_bt2.action, "RIGHT")
+        self.assertEqual(d_bt2.reason, "dodge_tiger")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -699,8 +699,13 @@ class BearRunPlanner:
             all_blocked = all(dodge_threats[l] >= self.cfg.lookahead_y for l in (0, 1, 2))
 
             # 1. Immediate ego-lane lethal danger (highest emergency override; skip if already stepping on launch mushroom)
-            # Fast oncoming `tiger` closes distance ~1.8x faster than static blocks, so trigger emergency dodge earlier (0.40 vs 0.46).
-            emergency_y = min(self.cfg.lethal_danger_y, 0.40) if front.name == "tiger" else self.cfg.lethal_danger_y
+            # Fast oncoming `tiger` closes from y=0.36 to Bear's face in ~300ms at 5,000m+ speed (matching ADB + slide latency),
+            # so trigger emergency dodge at y=0.34 whenever an adjacent lane's obstacle is further away than the tiger!
+            emergency_y = (
+                min(self.cfg.lethal_danger_y, 0.40 if safe_rewards else 0.34)
+                if front.name == "tiger"
+                else self.cfg.lethal_danger_y
+            )
             if front.is_lethal and by >= emergency_y and not in_lateral and not ego_mushroom_ahead:
                 best_risk = _post_move_risk(best_adj)
                 # Never sidestep from outer clear side straight toward an excavator's body, or ping-pong back within 0.55s!
@@ -708,8 +713,9 @@ class BearRunPlanner:
                 just_left_adj = best_adj == self._prev_lane and (now - self._last_lateral_at) < 0.55
                 if just_left_adj and dodge_threats[best_adj] >= by - 0.06:
                     safe_to_adj = False
+                adj_margin = 0.01 if front.name == "tiger" else 0.03
                 # Post-action lookahead: avoid jumping straight into an un-clearable close obstacle if another option exists.
-                if safe_to_adj and (best_risk < 1.5 or all_blocked) and (dodge_threats[best_adj] < by - 0.03 or all_blocked):
+                if safe_to_adj and (best_risk < 1.5 or all_blocked) and (dodge_threats[best_adj] < by - adj_margin or all_blocked):
                     target = best_adj
                     if target != ego and (best_risk == 0.0 or dodge_threats[target] < by):
                         if front.name == "excavator":
