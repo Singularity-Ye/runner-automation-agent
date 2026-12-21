@@ -396,7 +396,7 @@ code, .mono { font-family: var(--mono); }
 }
 .route-modal.open { display: flex; }
 .rm-card {
-  width: min(980px, 92vw); max-height: 86vh; overflow: hidden;
+  width: min(1240px, 94vw); max-height: 90vh; overflow: hidden;
   background: var(--paper); border: 1.8px solid var(--ink); border-radius: 4px;
   box-shadow: 7px 7px 0 var(--ink); display: flex; flex-direction: column;
 }
@@ -416,11 +416,11 @@ code, .mono { font-family: var(--mono); }
 }
 .rm-close:hover { background: var(--ink); color: var(--pure); }
 .rm-body {
-  padding: 18px 20px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: stretch;
+  padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(0, 0.92fr); gap: 20px; align-items: stretch;
 }
-.rm-media { display: flex; flex-direction: column; gap: 8px; }
+.rm-media { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .rm-img-box {
-  flex: 1; min-height: 240px; max-height: 390px; background: #14161a; border: 1.4px solid var(--ink);
+  position: relative; flex: 1; min-height: 360px; height: min(500px, 56vh); background: #14161a; border: 1.4px solid var(--ink);
   border-radius: 2px; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: zoom-in;
 }
 .rm-img-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -830,14 +830,16 @@ code, .mono { font-family: var(--mono); }
   flex: 1; min-height: 0;
 }
 .ocean-shot {
-  display: flex; flex-direction: column; gap: 5px; min-height: 0; cursor: zoom-in;
+  display: flex; flex-direction: column; gap: 5px; min-height: 0;
 }
-.ocean-shot img {
-  width: 100%; flex: 1; min-height: 0; object-fit: contain;
+.ocean-img-wrap {
+  position: relative; flex: 1; min-height: 0; overflow: hidden;
   border: 1.4px solid var(--ink); border-radius: 2px; background: #14161a;
-  transition: transform .15s;
+  display: flex; align-items: center; justify-content: center; cursor: zoom-in;
 }
-.ocean-shot:hover img { transform: scale(1.02); }
+.ocean-img-wrap img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
 .ocean-shot span {
   font-family: var(--mono); font-size: 10.5px; color: var(--sub); text-align: center; line-height: 1.25;
 }
@@ -864,9 +866,33 @@ code, .mono { font-family: var(--mono); }
 }
 .thanks-line em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--pine); white-space: nowrap; }
 
+/* ==================== INLINE WHEEL-ZOOM HUD & LIGHTBOX ==================== */
+.iz-host { position: relative; overflow: hidden; user-select: none; }
+.iz-host img { transform-origin: center center; will-change: transform; -webkit-user-drag: none; }
+.iz-host.iz-zoomed { cursor: grab !important; }
+.iz-host.iz-dragging { cursor: grabbing !important; }
+.zoom-hud {
+  position: absolute; right: 8px; bottom: 8px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 7px; border-radius: 3px;
+  background: rgba(24, 26, 31, .84); color: #f7f6f2;
+  border: 1px solid rgba(255,255,255,.22);
+  font-family: var(--mono); font-size: 11px; line-height: 1.2;
+  opacity: 0; transition: opacity .14s ease; pointer-events: auto;
+}
+.iz-host:hover .zoom-hud, .iz-host.iz-zoomed .zoom-hud { opacity: 1; }
+.zoom-hud-btn {
+  padding: 1px 6px; border-radius: 2px; border: 1px solid rgba(255,255,255,.28);
+  background: rgba(255,255,255,.10); color: #ffffff;
+  font-family: var(--sans); font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+.zoom-hud-btn:hover { background: rgba(255,255,255,.26); }
+.zoom-hud-reset { display: none; }
+.iz-host.iz-zoomed .zoom-hud-reset { display: inline-block; }
+
 /* ==================== ZOOMABLE & DRAGGABLE LIGHTBOX ==================== */
 .lightbox {
-  position: fixed; inset: 0; z-index: 200;
+  position: fixed; inset: 0; z-index: 260;
   background: rgba(18, 20, 24, .90); backdrop-filter: blur(5px);
   display: none; flex-direction: column; align-items: center; justify-content: center;
   overflow: hidden; user-select: none;
@@ -879,13 +905,13 @@ code, .mono { font-family: var(--mono); }
 }
 .lb-viewport.dragging { cursor: grabbing; }
 .lightbox img {
-  max-width: 88vw; max-height: 82vh; object-fit: contain;
+  max-width: 90vw; max-height: 84vh; object-fit: contain;
   border: 2px solid #ffffff; background: #111; box-shadow: 0 20px 60px rgba(0,0,0,.55);
   transform-origin: center center; will-change: transform;
   pointer-events: none;
 }
 .lb-bar {
-  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 210;
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 270;
   display: inline-flex; align-items: center; gap: 12px;
   padding: 7px 14px; background: rgba(24, 26, 31, .92);
   border: 1px solid rgba(255,255,255,.28); color: #f7f6f2; font-size: 13px;
@@ -968,7 +994,7 @@ code, .mono { font-family: var(--mono); }
           </div>
           <div class="specimen-cap">
             <span id="coverCap">10,354 米 · 森林路段目标框与透视三道线</span>
-            <b>点击放大</b>
+            <b>滚轮缩放 · 点击全屏</b>
           </div>
         </aside>
       </div>
@@ -1017,8 +1043,8 @@ code, .mono { font-family: var(--mono); }
           </button>
 
           <button type="button" class="route-card" data-route="rl" data-rcol="3">
-            <div class="rc-thumb">
-              <img src="assets/route_rl_mario.webp" alt="Super Mario World MarI/O 神经网络试错实机画面" />
+            <div class="rc-thumb" style="background:#f7f6f2">
+              <img src="assets/route_rl_mario.webp" alt="Super Mario Bros. PPO 1000万步训练曲线与灰度状态张量" style="object-fit:contain" />
             </div>
             <div class="rc-body">
               <div class="rc-top">
@@ -1027,7 +1053,7 @@ code, .mono { font-family: var(--mono); }
               </div>
               <h3>端到端强化学习</h3>
               <p>依赖开源模拟器多开百倍加速；闭源手游 25 FPS 且稀有关卡极难收敛。</p>
-              <span class="rc-rep">代表：Super Mario MarI/O / PPO · Atari DQN</span>
+              <span class="rc-rep">代表：Super Mario PPO / DQN · Atari</span>
             </div>
           </button>
         </div>
@@ -1295,7 +1321,7 @@ code, .mono { font-family: var(--mono); }
               <button type="button" class="u-tab" data-p04="val0">验证集预测</button>
               <button type="button" class="u-tab" data-p04="gt">标注样图</button>
             </div>
-            <span style="font-size:11.5px;color:var(--sub);white-space:nowrap">点击放大</span>
+            <span style="font-size:11.5px;color:var(--sub);white-space:nowrap">滚轮缩放 · 点击全屏</span>
           </div>
 
           <div class="p04-pane" id="p04MediaPane">
@@ -1402,7 +1428,7 @@ code, .mono { font-family: var(--mono); }
               <div class="p05-photo-box" id="p05ImgBox" data-zoom-src="assets/run_7180_combo_ar.webp" data-zoom-cap="01 海滩老虎接挖掘机连环避让">
                 <img id="p05Img" src="assets/run_7180_combo_ar.webp" alt="实机局面图" />
               </div>
-              <span style="font-size:11.5px;color:var(--sub);text-align:center">点击截图放大</span>
+              <span style="font-size:11.5px;color:var(--sub);text-align:center">滚轮缩放 · 点击全屏</span>
             </div>
             <div class="p05-detail">
               <div class="p05-act" id="p05Action">提前右切连换两道（左道 → 右道）</div>
@@ -1466,9 +1492,11 @@ code, .mono { font-family: var(--mono); }
           </div>
 
           <div class="ocean-callout">
-            <div class="ocean-shot" data-zoom-src="assets/run_8613_ocean_ar.webp" data-zoom-cap="8,613 米浅海实机留影 · 水面无三道标线，木栅栏/飞鱼/浮木尚未入库训练（点击可放大）">
-              <img src="assets/run_8613_ocean_ar.webp" alt="8613米浅海实机画面" />
-              <span>8,613 m 浅海实拍<br>点击放大查看缺口</span>
+            <div class="ocean-shot">
+              <div class="ocean-img-wrap" data-zoom-src="assets/run_8613_ocean_ar.webp" data-zoom-cap="8,613 米浅海实机留影 · 水面无三道标线，木栅栏/飞鱼/浮木尚未入库训练">
+                <img src="assets/run_8613_ocean_ar.webp" alt="8613米浅海实机画面" />
+              </div>
+              <span>8,613 m 浅海实拍<br>滚轮缩放 · 点击全屏</span>
             </div>
             <div class="next-list">
               <div class="next-row">
@@ -2021,7 +2049,7 @@ window.AOSCasePicker = (function () {
 </script>
 <script>
 (function () {
-  const DATA = {"slides": [{"id": "p01", "group": "问题与成果", "label": "熊大快跑 · YOLO 与状态机控制", "tag": "概览"}, {"id": "p02", "group": "路线对照", "label": "三条常见路线，各自卡在哪道边界？", "tag": "路线对照"}, {"id": "p02b", "group": "路线对照", "label": "为什么放弃端到端强化学习？", "tag": "选型取舍"}, {"id": "p03", "group": "系统链路", "label": "实机运行与智能体排查循环", "tag": "运行循环"}, {"id": "p04", "group": "数据与评测", "label": "从 200 帧到 704 帧：标注与评测", "tag": "标注评测"}, {"id": "p05", "group": "决策逻辑", "label": "复杂局面如何拍板：五级状态机", "tag": "状态机"}, {"id": "p08", "group": "边界与开源", "label": "在 10,375 米处停下：局限与演示", "tag": "边界演示"}], "routeModals": {"template": {"colIdx": 1, "badge": "路线 01 · 传统 CV 工程流", "title": "模板匹配 + 有限状态机（FSM）", "rep": "典型代表：MAA / MaaFramework 生态（MaaDebugger + Pipeline 编辑器）、原神 BetterGI", "img": "assets/route_template_fsm.webp", "cap": "左：MaaDebugger 实机调试视图（右上角绿框为 ROI 裁剪区、红框为 TemplateMatch 命中坐标与分数）；右：MaaPipelineEditor 可视化状态机节点编排", "how": "预先截取固定大小与位置的图标模板，在实时截图中逐像素滑窗计算相似度（复杂目标辅以轻量检测/OCR），定位后驱动状态机按既定流程点击或按键。", "fit": "在固定 UI、日常刷图、大世界定时采集等场景中极其稳定：白盒可控、维护简单、不侵入游戏内存。", "gap": "纯模板匹配一旦进入高速 3D 跑酷，障碍持续近大远小缩放、金币高速旋转、地形剧烈切换就会迅速失效。我们继承了它的「状态机可控性」，并用单一轻量 YOLO 接管 3D 视觉感知。"}, "cnn": {"colIdx": 2, "badge": "路线 02 · 行为克隆监督流", "title": "整图模式识别（CNN 端到端按键分类）", "rep": "典型代表：B 站 2024 海绵宝宝版《地铁跑酷》启蒙原型（importMeaning）", "img": "assets/route_cnn_subway.webp", "cap": "启蒙原型实景：直接将整张游戏画面分为「跳跃(W) / 翻滚(S) / 左移(A) / 右移(D)」四类按键标签", "how": "人工先试玩采集大量「整张画面 → 当前按键」样本，直接训练图像分类网络（如 ResNet / MobileNet），推理时输入整帧画面并输出最高概率的按键。", "fit": "原型搭建极快，在单一背景、规则简单的固定赛道上可以迅速跑出可演示的效果。", "gap": "本质是按整图纹理做“刷题匹配”：一旦地形底色切换（森林→海滩→浅海）或出现复合障碍（河边蘑菇+旁道诱饵金币），分布漂移会导致误操作；且撞车后难以判断是没认出障碍还是算错车道。"}, "rl": {"colIdx": 3, "badge": "路线 03 · 试错进化 / 强化学习流", "title": "端到端强化学习 / 神经进化（PPO · DQN · NEAT）", "rep": "典型代表：Super Mario（MarI/O & PPO）、DeepMind Atari DQN", "img": "assets/route_rl_mario.webp", "cap": "经典马里奥实机画面（MarI/O）：左上角局部栅格输入经神经网络直接连线到右侧 A/B/Up/Right 等按键输出", "how": "不写人工避障规则，直接将画面或状态输入策略网络，依靠开源模拟器多开加速进行海量交互试错，通过存活加分与失败惩罚反向更新权重。", "fit": "在开源或可控模拟器（NES / SNES / Atari / 自建环境）中上限极高——可关闭渲染百倍加速、多进程并发，并直接读取游戏内存坐标与精确奖励。", "gap": "面对闭源商业安卓手游，帧率锁死在实机 25 FPS 且重开耗时数秒；4,000 米峡谷藤蔓与 8,000 米浅海属于极度稀疏事件，训练成本高且撞车后无法像规则系统那样定点修补。"}}, "archNodes": {"MUMU": {"layer": "内圈 · 后台抓帧", "title": "后台显存直读模拟器画面", "metric": "52.7 帧/秒", "metricSub": "约 18.9 ms / 帧 · 窗口切后台也能读图", "role": "直接从 MuMu 模拟器显存通道读取 540×960 竖屏画面，不抢电脑前台鼠标，窗口被遮挡也不影响运行。", "io": "把无遮挡原图同步送给 YOLO 识图与传统几何/场景识别。"}, "YOLO": {"layer": "内圈 · 唯一神经网络", "title": "YOLO26n 16 类目标与姿态识别", "metric": "2.0 ms", "metricSub": "5.22 MB 轻模型 · 验证集精度 92.6%", "role": "运行时唯一的深度学习模型：一次前向框出障碍物、强力道具、旋转金币，以及熊大奔跑、腾空、翻滚三种姿态。", "io": "输出画面中全部目标的位置、类别与置信度。"}, "GEO": {"layer": "内圈 · 传统视觉几何", "title": "透视三车道标定 + 关卡颜色判别", "metric": "1.0 ms", "metricSub": "零额外神经网络 · 经典 CV 算法", "role": "靠木板接缝与海滩青蓝护栏实时画出左中右三条跑道；同时靠画面色域占比一眼认出森林、峡谷藤蔓、浅海或结算弹窗。", "io": "把 2D 像素框翻译成「物体在第几条道、当前处于什么关卡」。"}, "FSM": {"layer": "实机运行 · 状态机决策", "title": "五级优先级状态机", "metric": "0.1 ms", "metricSub": "确定性规则 · 每帧动作可追溯", "role": "结合动作时间窗过滤误判后，按「特殊场景 > 近距避险 > 战略道具 > 远距预判 > 顺路吃币」逐级输出动作。", "io": "输出具体操控指令（左/右/跳/滚/长按或保持）与决策原因。"}, "ADB": {"layer": "内圈 · 触控执行", "title": "常驻 ADB 触控管道下发操作", "metric": "4.0 ms", "metricSub": "低延迟滑动 + 四连藤蔓精准长按", "role": "保持常驻触控通道发送滑动；遇到峡谷深谷时自动回放 4 根藤蔓的精准按压与松手节拍（925/578/868/780 ms）。", "io": "将决策转为游戏内真实手势；一旦撞车立刻触发外圈黑匣子。"}, "BBOX": {"layer": "外圈 · 事故黑匣子", "title": "撞车自动留存死前 140 帧与决策日志", "metric": "前 140 帧", "metricSub": "原图 + 感知叠加图 + 逐帧决策日志", "role": "程序在内存中滚动缓存最近约 5 秒画面；一旦判定撞车结束，立刻落盘保存死前全过程证据，不靠人肉盯屏复现。", "io": "把完整事故现场交给后台 AI 智能体做根因排查。"}, "AGENT": {"layer": "外圈 · 智能体定时巡检与自修", "title": "AI 智能体定闹钟排查日志并修补单测", "metric": "21 项全绿", "metricSub": "定时唤醒 → 看死前图改逻辑 → 跑通单测", "role": "智能体在后台挂好闹钟定时巡检：一旦发现翻车，直接读日志看死前截图定位根因，精准修补逻辑并写进 21 项边界回归测试防复发。", "io": "全部测试通过后，通知沙箱停旧启新，进入下一轮自动长跑验证。"}, "LAUNCH": {"layer": "外圈 · 沙箱自动启停", "title": "AI 智能体在沙箱内自动停旧启新", "metric": "全自动闭环", "metricSub": "启动 → 实机长跑 → 排查 → 修复 → 热重启", "role": "智能体直接在沙箱内启动、监控与关闭自动机脚本，无需人肉守在电脑前反复重开，持续自循环打磨出 10,375 米纪录。", "io": "拉起内圈后台抓帧与实时跑酷链路。"}}, "archTrace": [{"visited": [], "cur": "LAUNCH", "edge": null, "caption": "第 1 步：AI 智能体在沙箱内自动启动跑酷脚本，开启无人值守长跑。"}, {"visited": ["LAUNCH"], "cur": "MUMU", "edge": {"src": "LAUNCH", "dst": "MUMU"}, "caption": "第 2 步：后台以 52.7 FPS 无遮挡直读模拟器画面，不抢电脑前台。"}, {"visited": ["LAUNCH", "MUMU"], "cur": "YOLO", "edge": {"src": "MUMU", "dst": "YOLO"}, "caption": "第 3 步：唯一神经网络 YOLO26n 用 2.0 ms 框出 16 类目标与熊大三态。"}, {"visited": ["LAUNCH", "MUMU", "YOLO"], "cur": "GEO", "edge": {"src": "MUMU", "dst": "GEO"}, "caption": "第 4 步：传统几何标出青色三道边界，颜色特征判别森林/峡谷/浅海。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO"], "cur": "FSM", "edge": {"src": "YOLO", "dst": "FSM"}, "caption": "第 5 步：五级状态机 0.1 ms 内按「保命 > 道具 > 预判 > 吃币」拍板。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM"], "cur": "ADB", "edge": {"src": "FSM", "dst": "ADB"}, "caption": "第 6 步：常驻触控管道下发滑动或四连藤蔓长按，全链路约 26 ms。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB"], "cur": "BBOX", "edge": {"src": "FSM", "dst": "BBOX"}, "caption": "第 7 步：实机一旦撞车，黑匣子自动存下死前 140 帧与完整决策日志。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB", "BBOX"], "cur": "AGENT", "edge": {"src": "BBOX", "dst": "AGENT"}, "caption": "第 8 步：AI 智能体按闹钟自动醒来，看死前截图改逻辑、补 21 项单测并通知沙箱热重启！"}], "hitlNodes": {"S1": {"title": "1. 冷启动种子集", "metric": "~200 帧起手", "desc": "先从基础跑酷视频采集约 200 帧核心画面，覆盖最致命的木障、挖掘机、滚木、土坑与基础道具，跑通第一版识别。"}, "S2": {"title": "2. 多模态大模型预筛与初标", "metric": "智能化冷启动", "desc": "借助多模态理解能力强的模型筛选高质量截图、剔除无效过场帧，并自动给出初步标注框，大幅减轻纯手画负担。"}, "S3": {"title": "3. 人工审核与精修", "metric": "确立金标准", "desc": "人工快速核对初标，修齐紧贴轮廓、补全侧面旋转金币与熊大跑/跳/滚三态，并删掉撞倒大笑等干扰废帧。"}, "S4": {"title": "4. 本地小模型批标 + 人工复核", "metric": "省去 80% 重复画框", "desc": "把人工精修的金标准喂给本地小模型自动批量预标剩余几百帧素材，人工只需抽检复核是否吻合心意，再将高置信样本并入训练集。"}, "S6": {"title": "5. 渐进微调（v1 → v6）", "metric": "704 帧 16 类 · mAP 92.6%", "desc": "数据不是一蹴而就，而是从两百余帧滚动扩充到 704 帧、6 个版本持续微调，最终达到 92.6% 平均精度与 2.0 ms 推理速度。"}, "S7": {"title": "6. 实机长跑捕获新场景新道具", "metric": "持续发现盲区", "desc": "模型跑得越远，越会撞见阳光沙滩、跨道巨石、新道具和弯曲林荫道；新画面自动回流进下一轮多模态初筛与增量微调。"}}, "decisionScenarios": [{"id": "boost_excavator", "label": "01 海滩老虎接挖掘机连环避让", "tier": "第四级 · 远距提前换道", "action": "提前右切连换两道（左道 → 右道）", "img": "assets/run_7180_combo_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2"], "cur": "T2_ACT", "edge": {"src": "T2", "dst": "T2_ACT"}, "scene": "7,180 米海滩木栈道：刚从左道错开右侧老虎，正前方一二道又迎面冲来宽体挖掘机。", "naive": "如果只按单个中心点映射障碍，容易把占住两道的宽体挖掘机误算成只挡一条道；且加速俯冲若被当成翻滚锁死换道，就会来不及连续右切两道。", "ours": "采用边缘侵占跨道判定 + 1 秒翻滚动作时间窗校验：确认宽体挖掘机横压一二道后立刻触发连续右移，从右道安全缝隙稳健穿行。"}, {"id": "river_mushroom", "label": "02 河边大蘑菇与金币陷阱", "tier": "第三级 · 战略道具保护", "action": "稳住左道不偏航（必踩大蘑菇）", "img": "assets/case_river_mushroom.webp", "visited": ["IN", "T0", "T1", "T15"], "cur": "T15_ACT", "edge": {"src": "T15", "dst": "T15_ACT"}, "scene": "前方是跳不过去的深河，左道近处是必踩的弹跳大蘑菇，关卡故意在旁边中道放了一串诱饵金币。", "naive": "如果在道具层发现角色已在蘑菇道上就直接放行给后面的吃币层，低优先级的旁道金币就会在最后一刻把角色拉偏，直接坠河。", "ours": "在第三级设置「蘑菇近距护道锁」：只要当前车道近处有大蘑菇，直接锁定保持当前车道并屏蔽吃币层，确保稳稳弹跃深河。"}, {"id": "jump_corridor_coin", "label": "03 障碍群前保命优先兼收金币", "tier": "第五级 · 安全走廊吃币", "action": "避险优先，顺路收入整串金币", "img": "assets/run_5156_coin_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2", "T4"], "cur": "T4_ACT", "edge": {"src": "T4", "dst": "T4_ACT"}, "scene": "5,156 米海滩段：前方三道分布着老虎与木箱，中道与右道排着一长串闪亮金币。", "naive": "若把吃币权重抬得过高，程序极易冲进前方死胡同；反之若一刀切禁止吃币，又会白白错过安全通道里的成串金币。", "ours": "吃币永远处于最低优先级：必须先确认目标道在安全距离内无致死障碍，再优先选择金币更密的安全道，避障与收币兼得。"}, {"id": "tiger_mount", "label": "04 吃到老虎蛋稳居中道", "tier": "第一级 · 特殊状态保护锁", "action": "开启 2.2 秒无敌稳态巡航", "img": "assets/run_6002_beach_ar.webp", "visited": ["IN", "T0"], "cur": "T0_LOCK", "edge": {"src": "T0", "dst": "T0_LOCK"}, "scene": "熊大在中道捡起老虎蛋，瞬间变身骑虎冲锋状态，一路可直接撞飞路障。", "naive": "变身瞬间脚下会多出一只老虎模型，如果缺乏状态记忆，检测器很容易把它误判成迎面扑来的野虎，导致角色吃完道具反而左右乱闪。", "ours": "记录拾取老虎蛋的时间戳，自动激活 2.2 秒无敌保护锁并忽略脚下坐骑框，让角色稳居中道一路清场。"}, {"id": "canyon_vine", "label": "05 峡谷藤蔓四连穿环过崖", "tier": "第一级 · 峡谷四段序列摆荡", "action": "四连精确序列（925 / 578 / 868 / 780 ms）", "img": "assets/run_4411_vine_ar.webp", "visited": ["IN", "T0"], "cur": "T0_VINE", "edge": {"src": "T0", "dst": "T0_VINE"}, "scene": "跑出森林踏入无路可走的悬崖深谷，必须连续抓 4 根藤蔓穿金币环荡到对岸石拱门。", "naive": "深谷里没有三条跑道也没有常规路障，固定短脉宽容易擦墙落地，且第 4 根藤靠近对岸绿坡时画面色域变化易短暂切出峡谷状态。", "ours": "颜色特征识别进入峡谷后自动回放实机校准的 4 根藤蔓按压与间隔序列，并在第 4 根藤前加入 1.35 秒状态桥接，稳穿前 3 个金币环落回对岸拱门。"}], "decisionNodes": {"IN": {"title": "感知融合输入", "detail": "汇总 16 类目标框、三条跑道边界与当前地形，筛除身后的过期框，算出每条道离最近危险的距离。"}, "T0": {"title": "第一级 · 特殊场景接管", "detail": "优先处理脱离普通三道跑酷规律的状态：峡谷藤蔓、骑虎无敌、大蘑菇高空飞跃。"}, "T0_VINE": {"title": "四连藤蔓精确摆荡", "detail": "回放实机校准的 4 段长按与松手序列（925/578/868/780 ms）加对岸石拱门桥接，稳定穿过前 3 个金币环并平稳着陆。"}, "T0_LOCK": {"title": "坐骑与腾空保护锁", "detail": "吃老虎蛋后 2.2 秒禁乱换道；踩蘑菇升空防止树叶挡视野时乱滑，看到熊大落地奔跑立即提前解锁。"}, "T1": {"title": "第二级 · 贴脸保命避障", "detail": "判断当前跑道是否马上要撞墙、撞挖掘机、撞跨道巨石，或已到达起跳与翻滚触发点。"}, "T1_ACT": {"title": "立即避险动作", "detail": "优先切向安全邻道；从左道跨到右道前先检查中道是否挡路，土坑起跳时机经人工数据校准杜绝早跳。"}, "T15": {"title": "第三级 · 战略道具抢吃", "detail": "按保命收益排序：断崖滑翔翼 > 全屏变金币宝箱 > 无敌老虎蛋 > 高跳大蘑菇，仅在路径安全时去吃。"}, "T15_ACT": {"title": "安全切道与蘑菇护道", "detail": "已对准近距大蘑菇时直接锁道，防止被旁道诱饵金币勾走而掉进深河。"}, "T2": {"title": "第四级 · 远距提前换道", "detail": "在挖掘机和扑面野虎还离得较远时就提前避开，留出充裕反应时间。"}, "T2_ACT": {"title": "同等安全优先吃币道", "detail": "当左右两边一样安全时，不再机械固定往左躲，而是自动挑选金币更多的一侧。"}, "T4": {"title": "第五级 · 安全走廊吃币", "detail": "最低优先级收益层：只要目标道没有致死障碍，主动对齐整串金币。"}, "T4_ACT": {"title": "边避障边连吃金币", "detail": "在保命优先级不变的前提下，实现单局最高 1,811 枚金币的顺路收益。"}, "STAY": {"title": "保持当前车道", "detail": "脚下安全且没有更划算的选择，减少多余滑动，让画面与定位更稳。"}}};
+  const DATA = {"slides": [{"id": "p01", "group": "问题与成果", "label": "熊大快跑 · YOLO 与状态机控制", "tag": "概览"}, {"id": "p02", "group": "路线对照", "label": "三条常见路线，各自卡在哪道边界？", "tag": "路线对照"}, {"id": "p02b", "group": "路线对照", "label": "为什么放弃端到端强化学习？", "tag": "选型取舍"}, {"id": "p03", "group": "系统链路", "label": "实机运行与智能体排查循环", "tag": "运行循环"}, {"id": "p04", "group": "数据与评测", "label": "从 200 帧到 704 帧：标注与评测", "tag": "标注评测"}, {"id": "p05", "group": "决策逻辑", "label": "复杂局面如何拍板：五级状态机", "tag": "状态机"}, {"id": "p08", "group": "边界与开源", "label": "在 10,375 米处停下：局限与演示", "tag": "边界演示"}], "routeModals": {"template": {"colIdx": 1, "badge": "路线 01 · 传统 CV 工程流", "title": "模板匹配 + 有限状态机（FSM）", "rep": "典型代表：MAA / MaaFramework 生态（MaaDebugger + Pipeline 编辑器）、原神 BetterGI", "img": "assets/route_template_fsm.webp", "cap": "左：MaaDebugger 实机调试视图（右上角绿框为 ROI 裁剪区、红框为 TemplateMatch 命中坐标与分数）；右：MaaPipelineEditor 可视化状态机节点编排", "how": "预先截取固定大小与位置的图标模板，在实时截图中逐像素滑窗计算相似度（复杂目标辅以轻量检测/OCR），定位后驱动状态机按既定流程点击或按键。", "fit": "在固定 UI、日常刷图、大世界定时采集等场景中极其稳定：白盒可控、维护简单、不侵入游戏内存。", "gap": "纯模板匹配一旦进入高速 3D 跑酷，障碍持续近大远小缩放、金币高速旋转、地形剧烈切换就会迅速失效。我们继承了它的「状态机可控性」，并用单一轻量 YOLO 接管 3D 视觉感知。"}, "cnn": {"colIdx": 2, "badge": "路线 02 · 行为克隆监督流", "title": "整图模式识别（CNN 端到端按键分类）", "rep": "典型代表：B 站 2024 海绵宝宝版《地铁跑酷》启蒙原型（importMeaning）", "img": "assets/route_cnn_subway.webp", "cap": "启蒙原型实景：直接将整张游戏画面分为「跳跃(W) / 翻滚(S) / 左移(A) / 右移(D)」四类按键标签", "how": "人工先试玩采集大量「整张画面 → 当前按键」样本，直接训练图像分类网络（如 ResNet / MobileNet），推理时输入整帧画面并输出最高概率的按键。", "fit": "原型搭建极快，在单一背景、规则简单的固定赛道上可以迅速跑出可演示的效果。", "gap": "本质是按整图纹理做“刷题匹配”：一旦地形底色切换（森林→海滩→浅海）或出现复合障碍（河边蘑菇+旁道诱饵金币），分布漂移会导致误操作；且撞车后难以判断是没认出障碍还是算错车道。"}, "rl": {"colIdx": 3, "badge": "路线 03 · 端到端强化学习流", "title": "端到端强化学习（PPO / DQN）", "rep": "典型代表：Super Mario Bros.（gym-super-mario-bros + PPO / DQN）、Atari DQN", "img": "assets/route_rl_mario.webp", "cap": "左上：NES 马里奥开源模拟器环境；左下：PyTorch 4×84×84 灰度帧堆叠像素张量输入；右：Stable-Baselines3 PPO 在 1-1 关卡实测需 1,000 万步（1e7）剧烈震荡才趋于稳定", "how": "不写人工避障规则，直接将连续 4 帧 84×84 灰度画面输入策略网络，依靠开源模拟器多开百倍加速进行千万步交互试错，通过通关加分与死亡惩罚反向更新权重。", "fit": "在开源或可控模拟器（NES / Atari / MuJoCo 自建环境）中上限极高——可关闭渲染百倍加速、多进程并发，并直接读取游戏内存坐标与精确奖励。", "gap": "面对闭源商业安卓手游，帧率锁死在实机 25 FPS 且重开耗时数秒；单看右侧 2D 马里奥 1-1 就需一千万步，更别提 4,000 米峡谷藤蔓与 8,000 米浅海这类稀疏关卡。"}}, "archNodes": {"MUMU": {"layer": "内圈 · 后台抓帧", "title": "后台显存直读模拟器画面", "metric": "52.7 帧/秒", "metricSub": "约 18.9 ms / 帧 · 窗口切后台也能读图", "role": "直接从 MuMu 模拟器显存通道读取 540×960 竖屏画面，不抢电脑前台鼠标，窗口被遮挡也不影响运行。", "io": "把无遮挡原图同步送给 YOLO 识图与传统几何/场景识别。"}, "YOLO": {"layer": "内圈 · 唯一神经网络", "title": "YOLO26n 16 类目标与姿态识别", "metric": "2.0 ms", "metricSub": "5.22 MB 轻模型 · 验证集精度 92.6%", "role": "运行时唯一的深度学习模型：一次前向框出障碍物、强力道具、旋转金币，以及熊大奔跑、腾空、翻滚三种姿态。", "io": "输出画面中全部目标的位置、类别与置信度。"}, "GEO": {"layer": "内圈 · 传统视觉几何", "title": "透视三车道标定 + 关卡颜色判别", "metric": "1.0 ms", "metricSub": "零额外神经网络 · 经典 CV 算法", "role": "靠木板接缝与海滩青蓝护栏实时画出左中右三条跑道；同时靠画面色域占比一眼认出森林、峡谷藤蔓、浅海或结算弹窗。", "io": "把 2D 像素框翻译成「物体在第几条道、当前处于什么关卡」。"}, "FSM": {"layer": "实机运行 · 状态机决策", "title": "五级优先级状态机", "metric": "0.1 ms", "metricSub": "确定性规则 · 每帧动作可追溯", "role": "结合动作时间窗过滤误判后，按「特殊场景 > 近距避险 > 战略道具 > 远距预判 > 顺路吃币」逐级输出动作。", "io": "输出具体操控指令（左/右/跳/滚/长按或保持）与决策原因。"}, "ADB": {"layer": "内圈 · 触控执行", "title": "常驻 ADB 触控管道下发操作", "metric": "4.0 ms", "metricSub": "低延迟滑动 + 四连藤蔓精准长按", "role": "保持常驻触控通道发送滑动；遇到峡谷深谷时自动回放 4 根藤蔓的精准按压与松手节拍（925/578/868/780 ms）。", "io": "将决策转为游戏内真实手势；一旦撞车立刻触发外圈黑匣子。"}, "BBOX": {"layer": "外圈 · 事故黑匣子", "title": "撞车自动留存死前 140 帧与决策日志", "metric": "前 140 帧", "metricSub": "原图 + 感知叠加图 + 逐帧决策日志", "role": "程序在内存中滚动缓存最近约 5 秒画面；一旦判定撞车结束，立刻落盘保存死前全过程证据，不靠人肉盯屏复现。", "io": "把完整事故现场交给后台 AI 智能体做根因排查。"}, "AGENT": {"layer": "外圈 · 智能体定时巡检与自修", "title": "AI 智能体定闹钟排查日志并修补单测", "metric": "21 项全绿", "metricSub": "定时唤醒 → 看死前图改逻辑 → 跑通单测", "role": "智能体在后台挂好闹钟定时巡检：一旦发现翻车，直接读日志看死前截图定位根因，精准修补逻辑并写进 21 项边界回归测试防复发。", "io": "全部测试通过后，通知沙箱停旧启新，进入下一轮自动长跑验证。"}, "LAUNCH": {"layer": "外圈 · 沙箱自动启停", "title": "AI 智能体在沙箱内自动停旧启新", "metric": "全自动闭环", "metricSub": "启动 → 实机长跑 → 排查 → 修复 → 热重启", "role": "智能体直接在沙箱内启动、监控与关闭自动机脚本，无需人肉守在电脑前反复重开，持续自循环打磨出 10,375 米纪录。", "io": "拉起内圈后台抓帧与实时跑酷链路。"}}, "archTrace": [{"visited": [], "cur": "LAUNCH", "edge": null, "caption": "第 1 步：AI 智能体在沙箱内自动启动跑酷脚本，开启无人值守长跑。"}, {"visited": ["LAUNCH"], "cur": "MUMU", "edge": {"src": "LAUNCH", "dst": "MUMU"}, "caption": "第 2 步：后台以 52.7 FPS 无遮挡直读模拟器画面，不抢电脑前台。"}, {"visited": ["LAUNCH", "MUMU"], "cur": "YOLO", "edge": {"src": "MUMU", "dst": "YOLO"}, "caption": "第 3 步：唯一神经网络 YOLO26n 用 2.0 ms 框出 16 类目标与熊大三态。"}, {"visited": ["LAUNCH", "MUMU", "YOLO"], "cur": "GEO", "edge": {"src": "MUMU", "dst": "GEO"}, "caption": "第 4 步：传统几何标出青色三道边界，颜色特征判别森林/峡谷/浅海。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO"], "cur": "FSM", "edge": {"src": "YOLO", "dst": "FSM"}, "caption": "第 5 步：五级状态机 0.1 ms 内按「保命 > 道具 > 预判 > 吃币」拍板。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM"], "cur": "ADB", "edge": {"src": "FSM", "dst": "ADB"}, "caption": "第 6 步：常驻触控管道下发滑动或四连藤蔓长按，全链路约 26 ms。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB"], "cur": "BBOX", "edge": {"src": "FSM", "dst": "BBOX"}, "caption": "第 7 步：实机一旦撞车，黑匣子自动存下死前 140 帧与完整决策日志。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB", "BBOX"], "cur": "AGENT", "edge": {"src": "BBOX", "dst": "AGENT"}, "caption": "第 8 步：AI 智能体按闹钟自动醒来，看死前截图改逻辑、补 21 项单测并通知沙箱热重启！"}], "hitlNodes": {"S1": {"title": "1. 冷启动种子集", "metric": "~200 帧起手", "desc": "先从基础跑酷视频采集约 200 帧核心画面，覆盖最致命的木障、挖掘机、滚木、土坑与基础道具，跑通第一版识别。"}, "S2": {"title": "2. 多模态大模型预筛与初标", "metric": "智能化冷启动", "desc": "借助多模态理解能力强的模型筛选高质量截图、剔除无效过场帧，并自动给出初步标注框，大幅减轻纯手画负担。"}, "S3": {"title": "3. 人工审核与精修", "metric": "确立金标准", "desc": "人工快速核对初标，修齐紧贴轮廓、补全侧面旋转金币与熊大跑/跳/滚三态，并删掉撞倒大笑等干扰废帧。"}, "S4": {"title": "4. 本地小模型批标 + 人工复核", "metric": "省去 80% 重复画框", "desc": "把人工精修的金标准喂给本地小模型自动批量预标剩余几百帧素材，人工只需抽检复核是否吻合心意，再将高置信样本并入训练集。"}, "S6": {"title": "5. 渐进微调（v1 → v6）", "metric": "704 帧 16 类 · mAP 92.6%", "desc": "数据不是一蹴而就，而是从两百余帧滚动扩充到 704 帧、6 个版本持续微调，最终达到 92.6% 平均精度与 2.0 ms 推理速度。"}, "S7": {"title": "6. 实机长跑捕获新场景新道具", "metric": "持续发现盲区", "desc": "模型跑得越远，越会撞见阳光沙滩、跨道巨石、新道具和弯曲林荫道；新画面自动回流进下一轮多模态初筛与增量微调。"}}, "decisionScenarios": [{"id": "boost_excavator", "label": "01 海滩老虎接挖掘机连环避让", "tier": "第四级 · 远距提前换道", "action": "提前右切连换两道（左道 → 右道）", "img": "assets/run_7180_combo_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2"], "cur": "T2_ACT", "edge": {"src": "T2", "dst": "T2_ACT"}, "scene": "7,180 米海滩木栈道：刚从左道错开右侧老虎，正前方一二道又迎面冲来宽体挖掘机。", "naive": "如果只按单个中心点映射障碍，容易把占住两道的宽体挖掘机误算成只挡一条道；且加速俯冲若被当成翻滚锁死换道，就会来不及连续右切两道。", "ours": "采用边缘侵占跨道判定 + 1 秒翻滚动作时间窗校验：确认宽体挖掘机横压一二道后立刻触发连续右移，从右道安全缝隙稳健穿行。"}, {"id": "river_mushroom", "label": "02 河边大蘑菇与金币陷阱", "tier": "第三级 · 战略道具保护", "action": "稳住左道不偏航（必踩大蘑菇）", "img": "assets/case_river_mushroom.webp", "visited": ["IN", "T0", "T1", "T15"], "cur": "T15_ACT", "edge": {"src": "T15", "dst": "T15_ACT"}, "scene": "前方是跳不过去的深河，左道近处是必踩的弹跳大蘑菇，关卡故意在旁边中道放了一串诱饵金币。", "naive": "如果在道具层发现角色已在蘑菇道上就直接放行给后面的吃币层，低优先级的旁道金币就会在最后一刻把角色拉偏，直接坠河。", "ours": "在第三级设置「蘑菇近距护道锁」：只要当前车道近处有大蘑菇，直接锁定保持当前车道并屏蔽吃币层，确保稳稳弹跃深河。"}, {"id": "jump_corridor_coin", "label": "03 障碍群前保命优先兼收金币", "tier": "第五级 · 安全走廊吃币", "action": "避险优先，顺路收入整串金币", "img": "assets/run_5156_coin_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2", "T4"], "cur": "T4_ACT", "edge": {"src": "T4", "dst": "T4_ACT"}, "scene": "5,156 米海滩段：前方三道分布着老虎与木箱，中道与右道排着一长串闪亮金币。", "naive": "若把吃币权重抬得过高，程序极易冲进前方死胡同；反之若一刀切禁止吃币，又会白白错过安全通道里的成串金币。", "ours": "吃币永远处于最低优先级：必须先确认目标道在安全距离内无致死障碍，再优先选择金币更密的安全道，避障与收币兼得。"}, {"id": "tiger_mount", "label": "04 吃到老虎蛋稳居中道", "tier": "第一级 · 特殊状态保护锁", "action": "开启 2.2 秒无敌稳态巡航", "img": "assets/run_6002_beach_ar.webp", "visited": ["IN", "T0"], "cur": "T0_LOCK", "edge": {"src": "T0", "dst": "T0_LOCK"}, "scene": "熊大在中道捡起老虎蛋，瞬间变身骑虎冲锋状态，一路可直接撞飞路障。", "naive": "变身瞬间脚下会多出一只老虎模型，如果缺乏状态记忆，检测器很容易把它误判成迎面扑来的野虎，导致角色吃完道具反而左右乱闪。", "ours": "记录拾取老虎蛋的时间戳，自动激活 2.2 秒无敌保护锁并忽略脚下坐骑框，让角色稳居中道一路清场。"}, {"id": "canyon_vine", "label": "05 峡谷藤蔓四连穿环过崖", "tier": "第一级 · 峡谷四段序列摆荡", "action": "四连精确序列（925 / 578 / 868 / 780 ms）", "img": "assets/run_4411_vine_ar.webp", "visited": ["IN", "T0"], "cur": "T0_VINE", "edge": {"src": "T0", "dst": "T0_VINE"}, "scene": "跑出森林踏入无路可走的悬崖深谷，必须连续抓 4 根藤蔓穿金币环荡到对岸石拱门。", "naive": "深谷里没有三条跑道也没有常规路障，固定短脉宽容易擦墙落地，且第 4 根藤靠近对岸绿坡时画面色域变化易短暂切出峡谷状态。", "ours": "颜色特征识别进入峡谷后自动回放实机校准的 4 根藤蔓按压与间隔序列，并在第 4 根藤前加入 1.35 秒状态桥接，稳穿前 3 个金币环落回对岸拱门。"}], "decisionNodes": {"IN": {"title": "感知融合输入", "detail": "汇总 16 类目标框、三条跑道边界与当前地形，筛除身后的过期框，算出每条道离最近危险的距离。"}, "T0": {"title": "第一级 · 特殊场景接管", "detail": "优先处理脱离普通三道跑酷规律的状态：峡谷藤蔓、骑虎无敌、大蘑菇高空飞跃。"}, "T0_VINE": {"title": "四连藤蔓精确摆荡", "detail": "回放实机校准的 4 段长按与松手序列（925/578/868/780 ms）加对岸石拱门桥接，稳定穿过前 3 个金币环并平稳着陆。"}, "T0_LOCK": {"title": "坐骑与腾空保护锁", "detail": "吃老虎蛋后 2.2 秒禁乱换道；踩蘑菇升空防止树叶挡视野时乱滑，看到熊大落地奔跑立即提前解锁。"}, "T1": {"title": "第二级 · 贴脸保命避障", "detail": "判断当前跑道是否马上要撞墙、撞挖掘机、撞跨道巨石，或已到达起跳与翻滚触发点。"}, "T1_ACT": {"title": "立即避险动作", "detail": "优先切向安全邻道；从左道跨到右道前先检查中道是否挡路，土坑起跳时机经人工数据校准杜绝早跳。"}, "T15": {"title": "第三级 · 战略道具抢吃", "detail": "按保命收益排序：断崖滑翔翼 > 全屏变金币宝箱 > 无敌老虎蛋 > 高跳大蘑菇，仅在路径安全时去吃。"}, "T15_ACT": {"title": "安全切道与蘑菇护道", "detail": "已对准近距大蘑菇时直接锁道，防止被旁道诱饵金币勾走而掉进深河。"}, "T2": {"title": "第四级 · 远距提前换道", "detail": "在挖掘机和扑面野虎还离得较远时就提前避开，留出充裕反应时间。"}, "T2_ACT": {"title": "同等安全优先吃币道", "detail": "当左右两边一样安全时，不再机械固定往左躲，而是自动挑选金币更多的一侧。"}, "T4": {"title": "第五级 · 安全走廊吃币", "detail": "最低优先级收益层：只要目标道没有致死障碍，主动对齐整串金币。"}, "T4_ACT": {"title": "边避障边连吃金币", "detail": "在保命优先级不变的前提下，实现单局最高 1,811 枚金币的顺路收益。"}, "STAY": {"title": "保持当前车道", "detail": "脚下安全且没有更划算的选择，减少多余滑动，让画面与定位更稳。"}}};
   const slides = DATA.slides;
   const slideEls = slides.map(s => document.getElementById("slide-" + s.id));
   const tbSlideNo = document.getElementById("tbSlideNo");
@@ -2186,9 +2214,102 @@ window.AOSCasePicker = (function () {
     if (!inside || lbScale <= 1.02) closeLightbox();
   });
 
+  // 5b. Universal Inline Wheel-Zoom + Left-Drag Pan on ALL image previews
+  const inlineZoomControllers = new WeakMap();
+  function mountInlineZoom(box) {
+    const img = box.querySelector("img");
+    if (!img) return;
+    box.classList.add("iz-host");
+
+    const hud = document.createElement("div");
+    hud.className = "zoom-hud";
+    hud.innerHTML = `<span class="zoom-hud-lbl">滚轮缩放</span><button type="button" class="zoom-hud-btn zoom-hud-reset">重置</button><button type="button" class="zoom-hud-btn zoom-hud-full">全屏</button>`;
+    box.appendChild(hud);
+
+    const lbl = hud.querySelector(".zoom-hud-lbl");
+    const resetBtn = hud.querySelector(".zoom-hud-reset");
+    const fullBtn = hud.querySelector(".zoom-hud-full");
+
+    let sc = 1, tx = 0, ty = 0;
+    let dragging = false, moved = 0, lx = 0, ly = 0;
+
+    function apply() {
+      img.style.transform = sc <= 1.001
+        ? ""
+        : `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${sc.toFixed(3)})`;
+      box.classList.toggle("iz-zoomed", sc > 1.01);
+      lbl.textContent = sc > 1.01 ? `${Math.round(sc * 100)}%` : "滚轮缩放";
+    }
+    function reset() { sc = 1; tx = 0; ty = 0; apply(); }
+
+    box.addEventListener("wheel", e => {
+      if (!box.getAttribute("data-zoom-src") || img.style.display === "none") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = box.getBoundingClientRect();
+      const factor = e.deltaY < 0 ? 1.18 : 0.85;
+      const next = Math.max(1.0, Math.min(4.5, sc * factor));
+      if (next <= 1.01) { reset(); return; }
+      const ratio = next / sc;
+      const cx = e.clientX - (rect.left + rect.width / 2);
+      const cy = e.clientY - (rect.top + rect.height / 2);
+      tx = cx - (cx - tx) * ratio;
+      ty = cy - (cy - ty) * ratio;
+      sc = next;
+      apply();
+    }, { passive: false });
+
+    box.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || e.target.closest(".zoom-hud")) return;
+      if (sc <= 1.01) return;
+      dragging = true; moved = 0; lx = e.clientX; ly = e.clientY;
+      box.classList.add("iz-dragging");
+      e.preventDefault();
+    });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+      moved += Math.hypot(dx, dy);
+      tx += dx; ty += dy;
+      apply();
+    });
+    window.addEventListener("pointerup", () => {
+      if (!dragging) return;
+      dragging = false;
+      box.classList.remove("iz-dragging");
+      if (moved > 5) {
+        box.dataset.izJustDragged = "1";
+        setTimeout(() => delete box.dataset.izJustDragged, 60);
+      }
+    });
+    box.addEventListener("dblclick", e => {
+      if (e.target.closest(".zoom-hud")) return;
+      if (sc > 1.01) { e.preventDefault(); e.stopPropagation(); reset(); }
+    });
+    resetBtn.addEventListener("click", e => { e.stopPropagation(); reset(); });
+    fullBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      const src = box.getAttribute("data-zoom-src");
+      if (src) openLightbox(src, box.getAttribute("data-zoom-cap"));
+    });
+    hud.addEventListener("click", e => e.stopPropagation());
+
+    inlineZoomControllers.set(box, { reset });
+  }
+
+  function resetInlineZoom(el) {
+    const c = el && inlineZoomControllers.get(el);
+    if (c) c.reset();
+  }
+
+  document.querySelectorAll("[data-zoom-src]").forEach(mountInlineZoom);
+
   document.addEventListener("click", e => {
+    if (e.target.closest(".zoom-hud")) return;
     const box = e.target.closest("[data-zoom-src]");
-    if (box) openLightbox(box.getAttribute("data-zoom-src"), box.getAttribute("data-zoom-cap"));
+    if (!box || box.dataset.izJustDragged || box.classList.contains("iz-zoomed")) return;
+    openLightbox(box.getAttribute("data-zoom-src"), box.getAttribute("data-zoom-cap"));
   });
 
   // 6. P01 Cover Specimen Switcher (+ silent optional short demo video)
@@ -2212,6 +2333,7 @@ window.AOSCasePicker = (function () {
     if (btn.dataset.cvideo) {
       coverImg.style.display = "none";
       coverVideo.style.display = "block";
+      resetInlineZoom(coverStage);
       coverStage.removeAttribute("data-zoom-src");
       coverStage.style.cursor = "default";
     } else {
@@ -2219,6 +2341,7 @@ window.AOSCasePicker = (function () {
       coverImg.style.display = "block";
       const src = btn.dataset.cimg;
       coverImg.src = src;
+      resetInlineZoom(coverStage);
       coverStage.setAttribute("data-zoom-src", src);
       coverStage.setAttribute("data-zoom-cap", txt);
       coverStage.style.cursor = "zoom-in";
@@ -2247,8 +2370,10 @@ window.AOSCasePicker = (function () {
     document.getElementById("rmTitle").textContent = d.title;
     document.getElementById("rmRep").textContent = d.rep;
     document.getElementById("rmImg").src = d.img;
-    document.getElementById("rmImgBox").setAttribute("data-zoom-src", d.img);
-    document.getElementById("rmImgBox").setAttribute("data-zoom-cap", `${d.title} · ${d.cap}`);
+    const rmBox = document.getElementById("rmImgBox");
+    resetInlineZoom(rmBox);
+    rmBox.setAttribute("data-zoom-src", d.img);
+    rmBox.setAttribute("data-zoom-cap", `${d.title} · ${d.cap}`);
     document.getElementById("rmCap").textContent = d.cap;
     document.getElementById("rmHow").textContent = d.how;
     document.getElementById("rmFit").textContent = d.fit;
@@ -2262,8 +2387,9 @@ window.AOSCasePicker = (function () {
   }
 
   document.getElementById("rmClose").addEventListener("click", closeRouteModal);
-  document.getElementById("rmCard").addEventListener("click", e => e.stopPropagation());
-  routeModal.addEventListener("click", closeRouteModal);
+  routeModal.addEventListener("click", e => {
+    if (e.target === routeModal) closeRouteModal();
+  });
 
   if (p02Rail && p02Table) {
     p02Rail.querySelectorAll(".route-card").forEach(card => {
@@ -2387,6 +2513,7 @@ window.AOSCasePicker = (function () {
       p04MediaPane.style.display = "flex";
       const m = P04_MEDIA[key];
       p04Img.src = m.src;
+      resetInlineZoom(p04ImgBox);
       p04ImgBox.setAttribute("data-zoom-src", m.src);
       p04ImgBox.setAttribute("data-zoom-cap", m.cap);
       p04Note.innerHTML = m.note;
@@ -2415,8 +2542,10 @@ window.AOSCasePicker = (function () {
 
     document.getElementById("p05TierTitle").textContent = sc.tier;
     document.getElementById("p05Img").src = sc.img;
-    document.getElementById("p05ImgBox").setAttribute("data-zoom-src", sc.img);
-    document.getElementById("p05ImgBox").setAttribute("data-zoom-cap", `${sc.label} · ${sc.action}`);
+    const p05Box = document.getElementById("p05ImgBox");
+    resetInlineZoom(p05Box);
+    p05Box.setAttribute("data-zoom-src", sc.img);
+    p05Box.setAttribute("data-zoom-cap", `${sc.label} · ${sc.action}`);
     document.getElementById("p05Action").textContent = sc.action;
     document.getElementById("p05Scene").textContent = sc.scene;
     document.getElementById("p05Naive").textContent = sc.naive;

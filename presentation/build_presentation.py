@@ -600,14 +600,14 @@ ROUTE_MODALS = {
     },
     "rl": {
         "colIdx": 3,
-        "badge": "路线 03 · 试错进化 / 强化学习流",
-        "title": "端到端强化学习 / 神经进化（PPO · DQN · NEAT）",
-        "rep": "典型代表：Super Mario（MarI/O & PPO）、DeepMind Atari DQN",
+        "badge": "路线 03 · 端到端强化学习流",
+        "title": "端到端强化学习（PPO / DQN）",
+        "rep": "典型代表：Super Mario Bros.（gym-super-mario-bros + PPO / DQN）、Atari DQN",
         "img": "assets/route_rl_mario.webp",
-        "cap": "经典马里奥实机画面（MarI/O）：左上角局部栅格输入经神经网络直接连线到右侧 A/B/Up/Right 等按键输出",
-        "how": "不写人工避障规则，直接将画面或状态输入策略网络，依靠开源模拟器多开加速进行海量交互试错，通过存活加分与失败惩罚反向更新权重。",
-        "fit": "在开源或可控模拟器（NES / SNES / Atari / 自建环境）中上限极高——可关闭渲染百倍加速、多进程并发，并直接读取游戏内存坐标与精确奖励。",
-        "gap": "面对闭源商业安卓手游，帧率锁死在实机 25 FPS 且重开耗时数秒；4,000 米峡谷藤蔓与 8,000 米浅海属于极度稀疏事件，训练成本高且撞车后无法像规则系统那样定点修补。",
+        "cap": "左上：NES 马里奥开源模拟器环境；左下：PyTorch 4×84×84 灰度帧堆叠像素张量输入；右：Stable-Baselines3 PPO 在 1-1 关卡实测需 1,000 万步（1e7）剧烈震荡才趋于稳定",
+        "how": "不写人工避障规则，直接将连续 4 帧 84×84 灰度画面输入策略网络，依靠开源模拟器多开百倍加速进行千万步交互试错，通过通关加分与死亡惩罚反向更新权重。",
+        "fit": "在开源或可控模拟器（NES / Atari / MuJoCo 自建环境）中上限极高——可关闭渲染百倍加速、多进程并发，并直接读取游戏内存坐标与精确奖励。",
+        "gap": "面对闭源商业安卓手游，帧率锁死在实机 25 FPS 且重开耗时数秒；单看右侧 2D 马里奥 1-1 就需一千万步，更别提 4,000 米峡谷藤蔓与 8,000 米浅海这类稀疏关卡。",
     },
 }
 
@@ -1087,7 +1087,7 @@ code, .mono {{ font-family: var(--mono); }}
 }}
 .route-modal.open {{ display: flex; }}
 .rm-card {{
-  width: min(980px, 92vw); max-height: 86vh; overflow: hidden;
+  width: min(1240px, 94vw); max-height: 90vh; overflow: hidden;
   background: var(--paper); border: 1.8px solid var(--ink); border-radius: 4px;
   box-shadow: 7px 7px 0 var(--ink); display: flex; flex-direction: column;
 }}
@@ -1107,11 +1107,11 @@ code, .mono {{ font-family: var(--mono); }}
 }}
 .rm-close:hover {{ background: var(--ink); color: var(--pure); }}
 .rm-body {{
-  padding: 18px 20px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: stretch;
+  padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(0, 0.92fr); gap: 20px; align-items: stretch;
 }}
-.rm-media {{ display: flex; flex-direction: column; gap: 8px; }}
+.rm-media {{ display: flex; flex-direction: column; gap: 8px; min-width: 0; }}
 .rm-img-box {{
-  flex: 1; min-height: 240px; max-height: 390px; background: #14161a; border: 1.4px solid var(--ink);
+  position: relative; flex: 1; min-height: 360px; height: min(500px, 56vh); background: #14161a; border: 1.4px solid var(--ink);
   border-radius: 2px; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: zoom-in;
 }}
 .rm-img-box img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
@@ -1521,14 +1521,16 @@ code, .mono {{ font-family: var(--mono); }}
   flex: 1; min-height: 0;
 }}
 .ocean-shot {{
-  display: flex; flex-direction: column; gap: 5px; min-height: 0; cursor: zoom-in;
+  display: flex; flex-direction: column; gap: 5px; min-height: 0;
 }}
-.ocean-shot img {{
-  width: 100%; flex: 1; min-height: 0; object-fit: contain;
+.ocean-img-wrap {{
+  position: relative; flex: 1; min-height: 0; overflow: hidden;
   border: 1.4px solid var(--ink); border-radius: 2px; background: #14161a;
-  transition: transform .15s;
+  display: flex; align-items: center; justify-content: center; cursor: zoom-in;
 }}
-.ocean-shot:hover img {{ transform: scale(1.02); }}
+.ocean-img-wrap img {{
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}}
 .ocean-shot span {{
   font-family: var(--mono); font-size: 10.5px; color: var(--sub); text-align: center; line-height: 1.25;
 }}
@@ -1555,9 +1557,33 @@ code, .mono {{ font-family: var(--mono); }}
 }}
 .thanks-line em {{ font-style: normal; font-size: 12px; font-weight: 700; color: var(--pine); white-space: nowrap; }}
 
+/* ==================== INLINE WHEEL-ZOOM HUD & LIGHTBOX ==================== */
+.iz-host {{ position: relative; overflow: hidden; user-select: none; }}
+.iz-host img {{ transform-origin: center center; will-change: transform; -webkit-user-drag: none; }}
+.iz-host.iz-zoomed {{ cursor: grab !important; }}
+.iz-host.iz-dragging {{ cursor: grabbing !important; }}
+.zoom-hud {{
+  position: absolute; right: 8px; bottom: 8px; z-index: 6;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 7px; border-radius: 3px;
+  background: rgba(24, 26, 31, .84); color: #f7f6f2;
+  border: 1px solid rgba(255,255,255,.22);
+  font-family: var(--mono); font-size: 11px; line-height: 1.2;
+  opacity: 0; transition: opacity .14s ease; pointer-events: auto;
+}}
+.iz-host:hover .zoom-hud, .iz-host.iz-zoomed .zoom-hud {{ opacity: 1; }}
+.zoom-hud-btn {{
+  padding: 1px 6px; border-radius: 2px; border: 1px solid rgba(255,255,255,.28);
+  background: rgba(255,255,255,.10); color: #ffffff;
+  font-family: var(--sans); font-size: 10.5px; font-weight: 700; cursor: pointer;
+}}
+.zoom-hud-btn:hover {{ background: rgba(255,255,255,.26); }}
+.zoom-hud-reset {{ display: none; }}
+.iz-host.iz-zoomed .zoom-hud-reset {{ display: inline-block; }}
+
 /* ==================== ZOOMABLE & DRAGGABLE LIGHTBOX ==================== */
 .lightbox {{
-  position: fixed; inset: 0; z-index: 200;
+  position: fixed; inset: 0; z-index: 260;
   background: rgba(18, 20, 24, .90); backdrop-filter: blur(5px);
   display: none; flex-direction: column; align-items: center; justify-content: center;
   overflow: hidden; user-select: none;
@@ -1570,13 +1596,13 @@ code, .mono {{ font-family: var(--mono); }}
 }}
 .lb-viewport.dragging {{ cursor: grabbing; }}
 .lightbox img {{
-  max-width: 88vw; max-height: 82vh; object-fit: contain;
+  max-width: 90vw; max-height: 84vh; object-fit: contain;
   border: 2px solid #ffffff; background: #111; box-shadow: 0 20px 60px rgba(0,0,0,.55);
   transform-origin: center center; will-change: transform;
   pointer-events: none;
 }}
 .lb-bar {{
-  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 210;
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 270;
   display: inline-flex; align-items: center; gap: 12px;
   padding: 7px 14px; background: rgba(24, 26, 31, .92);
   border: 1px solid rgba(255,255,255,.28); color: #f7f6f2; font-size: 13px;
@@ -1659,7 +1685,7 @@ code, .mono {{ font-family: var(--mono); }}
           </div>
           <div class="specimen-cap">
             <span id="coverCap">10,354 米 · 森林路段目标框与透视三道线</span>
-            <b>点击放大</b>
+            <b>滚轮缩放 · 点击全屏</b>
           </div>
         </aside>
       </div>
@@ -1708,8 +1734,8 @@ code, .mono {{ font-family: var(--mono); }}
           </button>
 
           <button type="button" class="route-card" data-route="rl" data-rcol="3">
-            <div class="rc-thumb">
-              <img src="assets/route_rl_mario.webp" alt="Super Mario World MarI/O 神经网络试错实机画面" />
+            <div class="rc-thumb" style="background:#f7f6f2">
+              <img src="assets/route_rl_mario.webp" alt="Super Mario Bros. PPO 1000万步训练曲线与灰度状态张量" style="object-fit:contain" />
             </div>
             <div class="rc-body">
               <div class="rc-top">
@@ -1718,7 +1744,7 @@ code, .mono {{ font-family: var(--mono); }}
               </div>
               <h3>端到端强化学习</h3>
               <p>依赖开源模拟器多开百倍加速；闭源手游 25 FPS 且稀有关卡极难收敛。</p>
-              <span class="rc-rep">代表：Super Mario MarI/O / PPO · Atari DQN</span>
+              <span class="rc-rep">代表：Super Mario PPO / DQN · Atari</span>
             </div>
           </button>
         </div>
@@ -1986,7 +2012,7 @@ code, .mono {{ font-family: var(--mono); }}
               <button type="button" class="u-tab" data-p04="val0">验证集预测</button>
               <button type="button" class="u-tab" data-p04="gt">标注样图</button>
             </div>
-            <span style="font-size:11.5px;color:var(--sub);white-space:nowrap">点击放大</span>
+            <span style="font-size:11.5px;color:var(--sub);white-space:nowrap">滚轮缩放 · 点击全屏</span>
           </div>
 
           <div class="p04-pane" id="p04MediaPane">
@@ -2054,7 +2080,7 @@ code, .mono {{ font-family: var(--mono); }}
               <div class="p05-photo-box" id="p05ImgBox" data-zoom-src="assets/run_7180_combo_ar.webp" data-zoom-cap="01 海滩老虎接挖掘机连环避让">
                 <img id="p05Img" src="assets/run_7180_combo_ar.webp" alt="实机局面图" />
               </div>
-              <span style="font-size:11.5px;color:var(--sub);text-align:center">点击截图放大</span>
+              <span style="font-size:11.5px;color:var(--sub);text-align:center">滚轮缩放 · 点击全屏</span>
             </div>
             <div class="p05-detail">
               <div class="p05-act" id="p05Action">提前右切连换两道（左道 → 右道）</div>
@@ -2118,9 +2144,11 @@ code, .mono {{ font-family: var(--mono); }}
           </div>
 
           <div class="ocean-callout">
-            <div class="ocean-shot" data-zoom-src="assets/run_8613_ocean_ar.webp" data-zoom-cap="8,613 米浅海实机留影 · 水面无三道标线，木栅栏/飞鱼/浮木尚未入库训练（点击可放大）">
-              <img src="assets/run_8613_ocean_ar.webp" alt="8613米浅海实机画面" />
-              <span>8,613 m 浅海实拍<br>点击放大查看缺口</span>
+            <div class="ocean-shot">
+              <div class="ocean-img-wrap" data-zoom-src="assets/run_8613_ocean_ar.webp" data-zoom-cap="8,613 米浅海实机留影 · 水面无三道标线，木栅栏/飞鱼/浮木尚未入库训练">
+                <img src="assets/run_8613_ocean_ar.webp" alt="8613米浅海实机画面" />
+              </div>
+              <span>8,613 m 浅海实拍<br>滚轮缩放 · 点击全屏</span>
             </div>
             <div class="next-list">
               <div class="next-row">
@@ -2388,9 +2416,102 @@ code, .mono {{ font-family: var(--mono); }}
     if (!inside || lbScale <= 1.02) closeLightbox();
   }});
 
+  // 5b. Universal Inline Wheel-Zoom + Left-Drag Pan on ALL image previews
+  const inlineZoomControllers = new WeakMap();
+  function mountInlineZoom(box) {{
+    const img = box.querySelector("img");
+    if (!img) return;
+    box.classList.add("iz-host");
+
+    const hud = document.createElement("div");
+    hud.className = "zoom-hud";
+    hud.innerHTML = `<span class="zoom-hud-lbl">滚轮缩放</span><button type="button" class="zoom-hud-btn zoom-hud-reset">重置</button><button type="button" class="zoom-hud-btn zoom-hud-full">全屏</button>`;
+    box.appendChild(hud);
+
+    const lbl = hud.querySelector(".zoom-hud-lbl");
+    const resetBtn = hud.querySelector(".zoom-hud-reset");
+    const fullBtn = hud.querySelector(".zoom-hud-full");
+
+    let sc = 1, tx = 0, ty = 0;
+    let dragging = false, moved = 0, lx = 0, ly = 0;
+
+    function apply() {{
+      img.style.transform = sc <= 1.001
+        ? ""
+        : `translate(${{tx.toFixed(1)}}px, ${{ty.toFixed(1)}}px) scale(${{sc.toFixed(3)}})`;
+      box.classList.toggle("iz-zoomed", sc > 1.01);
+      lbl.textContent = sc > 1.01 ? `${{Math.round(sc * 100)}}%` : "滚轮缩放";
+    }}
+    function reset() {{ sc = 1; tx = 0; ty = 0; apply(); }}
+
+    box.addEventListener("wheel", e => {{
+      if (!box.getAttribute("data-zoom-src") || img.style.display === "none") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = box.getBoundingClientRect();
+      const factor = e.deltaY < 0 ? 1.18 : 0.85;
+      const next = Math.max(1.0, Math.min(4.5, sc * factor));
+      if (next <= 1.01) {{ reset(); return; }}
+      const ratio = next / sc;
+      const cx = e.clientX - (rect.left + rect.width / 2);
+      const cy = e.clientY - (rect.top + rect.height / 2);
+      tx = cx - (cx - tx) * ratio;
+      ty = cy - (cy - ty) * ratio;
+      sc = next;
+      apply();
+    }}, {{ passive: false }});
+
+    box.addEventListener("pointerdown", e => {{
+      if (e.button !== 0 || e.target.closest(".zoom-hud")) return;
+      if (sc <= 1.01) return;
+      dragging = true; moved = 0; lx = e.clientX; ly = e.clientY;
+      box.classList.add("iz-dragging");
+      e.preventDefault();
+    }});
+    window.addEventListener("pointermove", e => {{
+      if (!dragging) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      lx = e.clientX; ly = e.clientY;
+      moved += Math.hypot(dx, dy);
+      tx += dx; ty += dy;
+      apply();
+    }});
+    window.addEventListener("pointerup", () => {{
+      if (!dragging) return;
+      dragging = false;
+      box.classList.remove("iz-dragging");
+      if (moved > 5) {{
+        box.dataset.izJustDragged = "1";
+        setTimeout(() => delete box.dataset.izJustDragged, 60);
+      }}
+    }});
+    box.addEventListener("dblclick", e => {{
+      if (e.target.closest(".zoom-hud")) return;
+      if (sc > 1.01) {{ e.preventDefault(); e.stopPropagation(); reset(); }}
+    }});
+    resetBtn.addEventListener("click", e => {{ e.stopPropagation(); reset(); }});
+    fullBtn.addEventListener("click", e => {{
+      e.stopPropagation();
+      const src = box.getAttribute("data-zoom-src");
+      if (src) openLightbox(src, box.getAttribute("data-zoom-cap"));
+    }});
+    hud.addEventListener("click", e => e.stopPropagation());
+
+    inlineZoomControllers.set(box, {{ reset }});
+  }}
+
+  function resetInlineZoom(el) {{
+    const c = el && inlineZoomControllers.get(el);
+    if (c) c.reset();
+  }}
+
+  document.querySelectorAll("[data-zoom-src]").forEach(mountInlineZoom);
+
   document.addEventListener("click", e => {{
+    if (e.target.closest(".zoom-hud")) return;
     const box = e.target.closest("[data-zoom-src]");
-    if (box) openLightbox(box.getAttribute("data-zoom-src"), box.getAttribute("data-zoom-cap"));
+    if (!box || box.dataset.izJustDragged || box.classList.contains("iz-zoomed")) return;
+    openLightbox(box.getAttribute("data-zoom-src"), box.getAttribute("data-zoom-cap"));
   }});
 
   // 6. P01 Cover Specimen Switcher (+ silent optional short demo video)
@@ -2414,6 +2535,7 @@ code, .mono {{ font-family: var(--mono); }}
     if (btn.dataset.cvideo) {{
       coverImg.style.display = "none";
       coverVideo.style.display = "block";
+      resetInlineZoom(coverStage);
       coverStage.removeAttribute("data-zoom-src");
       coverStage.style.cursor = "default";
     }} else {{
@@ -2421,6 +2543,7 @@ code, .mono {{ font-family: var(--mono); }}
       coverImg.style.display = "block";
       const src = btn.dataset.cimg;
       coverImg.src = src;
+      resetInlineZoom(coverStage);
       coverStage.setAttribute("data-zoom-src", src);
       coverStage.setAttribute("data-zoom-cap", txt);
       coverStage.style.cursor = "zoom-in";
@@ -2449,8 +2572,10 @@ code, .mono {{ font-family: var(--mono); }}
     document.getElementById("rmTitle").textContent = d.title;
     document.getElementById("rmRep").textContent = d.rep;
     document.getElementById("rmImg").src = d.img;
-    document.getElementById("rmImgBox").setAttribute("data-zoom-src", d.img);
-    document.getElementById("rmImgBox").setAttribute("data-zoom-cap", `${{d.title}} · ${{d.cap}}`);
+    const rmBox = document.getElementById("rmImgBox");
+    resetInlineZoom(rmBox);
+    rmBox.setAttribute("data-zoom-src", d.img);
+    rmBox.setAttribute("data-zoom-cap", `${{d.title}} · ${{d.cap}}`);
     document.getElementById("rmCap").textContent = d.cap;
     document.getElementById("rmHow").textContent = d.how;
     document.getElementById("rmFit").textContent = d.fit;
@@ -2464,8 +2589,9 @@ code, .mono {{ font-family: var(--mono); }}
   }}
 
   document.getElementById("rmClose").addEventListener("click", closeRouteModal);
-  document.getElementById("rmCard").addEventListener("click", e => e.stopPropagation());
-  routeModal.addEventListener("click", closeRouteModal);
+  routeModal.addEventListener("click", e => {{
+    if (e.target === routeModal) closeRouteModal();
+  }});
 
   if (p02Rail && p02Table) {{
     p02Rail.querySelectorAll(".route-card").forEach(card => {{
@@ -2589,6 +2715,7 @@ code, .mono {{ font-family: var(--mono); }}
       p04MediaPane.style.display = "flex";
       const m = P04_MEDIA[key];
       p04Img.src = m.src;
+      resetInlineZoom(p04ImgBox);
       p04ImgBox.setAttribute("data-zoom-src", m.src);
       p04ImgBox.setAttribute("data-zoom-cap", m.cap);
       p04Note.innerHTML = m.note;
@@ -2617,8 +2744,10 @@ code, .mono {{ font-family: var(--mono); }}
 
     document.getElementById("p05TierTitle").textContent = sc.tier;
     document.getElementById("p05Img").src = sc.img;
-    document.getElementById("p05ImgBox").setAttribute("data-zoom-src", sc.img);
-    document.getElementById("p05ImgBox").setAttribute("data-zoom-cap", `${{sc.label}} · ${{sc.action}}`);
+    const p05Box = document.getElementById("p05ImgBox");
+    resetInlineZoom(p05Box);
+    p05Box.setAttribute("data-zoom-src", sc.img);
+    p05Box.setAttribute("data-zoom-cap", `${{sc.label}} · ${{sc.action}}`);
     document.getElementById("p05Action").textContent = sc.action;
     document.getElementById("p05Scene").textContent = sc.scene;
     document.getElementById("p05Naive").textContent = sc.naive;
