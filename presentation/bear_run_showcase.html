@@ -889,10 +889,12 @@ code, .mono { font-family: var(--mono); }
               <button type="button" class="u-tab on" data-cimg="assets/run_10375_ar.webp" data-ctext="10,354 米 · 破万米实时识别框与透视赛道线">10,375m 破万</button>
               <button type="button" class="u-tab" data-cimg="assets/run_8613_ocean_ar.webp" data-ctext="8,613 米 · 自主闯入浅海关卡（1,010 金币）">8,613m 浅海</button>
               <button type="button" class="u-tab" data-cimg="assets/run_7619_curve_ar.webp" data-ctext="7,619 米 · 穿越弯曲森林林荫跑道">7,619m 弯道</button>
+              <button type="button" class="u-tab" id="coverVideoTab" data-cvideo="assets/demo_split.mp4" data-ctext="实机双屏短片示意（点击播放/暂停）" hidden>实机短片</button>
             </div>
           </div>
           <div class="specimen-stage" id="coverStage" data-zoom-src="assets/run_10375_ar.webp" data-zoom-cap="10,354 米 · 破万米实时识别框与透视赛道线">
             <img id="coverImg" src="assets/run_10375_ar.webp" alt="熊大快跑破万米实机视觉画面" />
+            <video id="coverVideo" controls playsinline preload="metadata" src="assets/demo_split.mp4" style="display:none;width:100%;height:100%;object-fit:contain;background:#0f1115"></video>
           </div>
           <div class="specimen-cap">
             <span id="coverCap">10,354 米 · 破万米实时识别框与透视赛道线</span>
@@ -1086,15 +1088,15 @@ code, .mono { font-family: var(--mono); }
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">04</span>
-          <h2>四层实时控制链路与单帧耗时拆解</h2>
+          <h2>双闭环系统：26ms 实机跑酷 × AI 智能体沙箱自巡检修补</h2>
         </div>
-        <div class="sh-sub">点击图中任意模块查看职责与耗时 · 滚轮缩放拖拽 · 可逐步回放单帧流向</div>
+        <div class="sh-sub">内圈靠视觉与状态机实时跑酷，外圈靠 AI 智能体定时看死前截图改逻辑并热重启 · 点击模块或逐步回放</div>
       </div>
 
       <div class="draft-split p03">
         <div class="draft-panel">
           <div class="draft-head">
-            <span class="draft-title">实时闭环架构（从抓帧到触控约 26 ms）</span>
+            <span class="draft-title">实机运行（内圈）与智能体自进化（外圈）全链路</span>
             <div class="draft-tools">
               <button type="button" class="d-btn accent" id="archPlayBtn">逐步回放</button>
               <button type="button" class="d-btn" id="archFit">重置视图</button>
@@ -1102,7 +1104,7 @@ code, .mono { font-family: var(--mono); }
             </div>
           </div>
           <div class="mmd-viewport" id="archMmdWrap">
-            <svg xmlns="http://www.w3.org/2000/svg" id="mmd_arch_pipeline" class="mermaid mermaid-flowchart aos-mmd-svg" viewBox="-6 -6 1098 345" role="img" aria-roledescription="flowchart" data-mermaid-version="13.0.0" style="--_ff:var(--mermaid-fontFamily,&quot;Microsoft YaHei UI&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, &quot;Segoe UI&quot;, sans-serif);--_fs:var(--mermaid-fontSize,15px);--_mb:var(--mermaid-mainBkg,#ffffff);--_nb:var(--mermaid-nodeBorder,#141619);--_nt:var(--mermaid-nodeTextColor,#141619);--_sw:var(--mermaid-strokeWidth,1.45px);--_l:var(--mermaid-lineColor,#141619);--_ah:var(--mermaid-arrowheadColor,#141619);--_feb:var(--mermaid-flowchartEdgeLabelBackground,#ffffff);--_fel:var(--mermaid-flowchartEdgeLabelColor,#141619)" font-family="var(--_ff)" font-size="var(--_fs)" data-orig-vb="-6 -6 1098 345"><g class="edgePaths" fill="none" stroke="var(--_l)" stroke-width="var(--_sw)" stroke-linecap="round"><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_MUMU_YOLO_0" data-ast="e:MUMU&gt;YOLO" data-medge-id="L_MUMU_YOLO_0" data-msrc="MUMU" data-mdst="YOLO"><path d="M188,150.5C197.75,150.5 197.75,57.5 207.5,57.5L303,57.5" fill="none"></path><path class="marker" d="M310,57.5L302,61.5L302,53.5Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_MUMU_HOUGH_0" data-ast="e:MUMU&gt;HOUGH" data-medge-id="L_MUMU_HOUGH_0" data-msrc="MUMU" data-mdst="HOUGH"><path d="M188,166.5L303,166.5" fill="none"></path><path class="marker" d="M310,166.5L302,170.5L302,162.5Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_MUMU_HSV_0" data-ast="e:MUMU&gt;HSV" data-medge-id="L_MUMU_HSV_0" data-msrc="MUMU" data-mdst="HSV"><path d="M188,182.5C197.75,182.5 197.75,275.5 207.5,275.5L303,275.5" fill="none"></path><path class="marker" d="M310,275.5L302,279.5L302,271.5Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_YOLO_BRAIN_0" data-ast="e:YOLO&gt;BRAIN" data-medge-id="L_YOLO_BRAIN_0" data-msrc="YOLO" data-mdst="BRAIN"><path d="M482,57.5L577.5,57.5C584.81,57.5 584.81,150.5 592.13,150.5L597,150.5" fill="none"></path><path class="marker" d="M604,150.5L596,154.5L596,146.5Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_HOUGH_BRAIN_0" data-ast="e:HOUGH&gt;BRAIN" data-medge-id="L_HOUGH_BRAIN_0" data-msrc="HOUGH" data-mdst="BRAIN"><path d="M482,166.5L597,166.5" fill="none"></path><path class="marker" d="M604,166.5L596,170.5L596,162.5Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_HSV_BRAIN_0" data-ast="e:HSV&gt;BRAIN" data-medge-id="L_HSV_BRAIN_0" data-msrc="HSV" data-mdst="BRAIN"><path d="M482,275.5L577.5,275.5C584.81,275.5 584.81,182.5 592.13,182.5L597,182.5" fill="none"></path><path class="marker" d="M604,182.5L596,186.5L596,178.5Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_BRAIN_ADB_0" data-ast="e:BRAIN&gt;ADB" data-medge-id="L_BRAIN_ADB_0" data-msrc="BRAIN" data-mdst="ADB"><path d="M776,158.5C785.75,158.5 785.75,112 795.5,112L891,112" fill="none"></path><path class="marker" d="M898,112L890,116L890,108Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-dotted mmd-edge" data-id="L_BRAIN_BBOX_0" data-ast="e:BRAIN&gt;BBOX" data-medge-id="L_BRAIN_BBOX_0" data-msrc="BRAIN" data-mdst="BBOX"><path d="M776,174.5C785.75,174.5 785.75,221 795.5,221L891,221" stroke-dasharray="2" stroke-linecap="butt" fill="none"></path><path class="marker" d="M898,221L890,225L890,217Z" fill="var(--_ah)" stroke="none"></path></g></g><g class="edgeLabels"><g class="edgeLabel mmd-elbl" data-id="L_MUMU_YOLO_0" data-medge-id="L_MUMU_YOLO_0" data-msrc="MUMU" data-mdst="YOLO"><rect x="207.5" y="44" width="76" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="245.5" y="63" text-anchor="middle">实时画面</text></g><g class="edgeLabel mmd-elbl" data-id="L_MUMU_HOUGH_0" data-medge-id="L_MUMU_HOUGH_0" data-msrc="MUMU" data-mdst="HOUGH"><rect x="207.5" y="153" width="76" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="245.5" y="172" text-anchor="middle">地面透视</text></g><g class="edgeLabel mmd-elbl" data-id="L_MUMU_HSV_0" data-medge-id="L_MUMU_HSV_0" data-msrc="MUMU" data-mdst="HSV"><rect x="207.5" y="262" width="76" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="245.5" y="281" text-anchor="middle">色域特征</text></g><g class="edgeLabel mmd-elbl" data-id="L_YOLO_BRAIN_0" data-medge-id="L_YOLO_BRAIN_0" data-msrc="YOLO" data-mdst="BRAIN"><rect x="509" y="44" width="61" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="539.5" y="63" text-anchor="middle">目标框</text></g><g class="edgeLabel mmd-elbl" data-id="L_HOUGH_BRAIN_0" data-medge-id="L_HOUGH_BRAIN_0" data-msrc="HOUGH" data-mdst="BRAIN"><rect x="501.5" y="153" width="76" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="539.5" y="172" text-anchor="middle">三道边界</text></g><g class="edgeLabel mmd-elbl" data-id="L_HSV_BRAIN_0" data-medge-id="L_HSV_BRAIN_0" data-msrc="HSV" data-mdst="BRAIN"><rect x="509" y="262" width="61" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="539.5" y="281" text-anchor="middle">场景态</text></g><g class="edgeLabel mmd-elbl" data-id="L_BRAIN_ADB_0" data-medge-id="L_BRAIN_ADB_0" data-msrc="BRAIN" data-mdst="ADB"><rect x="795.5" y="98.5" width="76" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="833.5" y="117.5" text-anchor="middle">触控指令</text></g><g class="edgeLabel mmd-elbl" data-id="L_BRAIN_BBOX_0" data-medge-id="L_BRAIN_BBOX_0" data-msrc="BRAIN" data-mdst="BBOX"><rect x="795.5" y="207.5" width="76" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="833.5" y="226.5" text-anchor="middle">事故留痕</text></g></g><g class="nodes" fill="var(--_nt)"><g class="node default mmd-node" data-id="MUMU" data-ast="n:MUMU" transform="translate(102,166.5)" data-mnode="MUMU"><rect x="-86" y="-41.5" width="172" height="83" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.5">后台直读抓帧</tspan><tspan x="0" y="5.5">52.7 帧/秒 · 不占</tspan><tspan x="0" y="24.5">桌面</tspan></text></g><g class="node default mmd-node" data-id="YOLO" data-ast="n:YOLO" transform="translate(396,57.5)" data-mnode="YOLO"><rect x="-86" y="-41.5" width="172" height="83" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.5">目标与姿态识别</tspan><tspan x="0" y="5.5">YOLO26n · 16 类</tspan><tspan x="0" y="24.5">· 2.0 ms</tspan></text></g><g class="node default mmd-node" data-id="HOUGH" data-ast="n:HOUGH" transform="translate(396,166.5)" data-mnode="HOUGH"><rect x="-86" y="-41.5" width="172" height="83" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.5">透视赛道标定</tspan><tspan x="0" y="5.5">木板接缝与海滩护</tspan><tspan x="0" y="24.5">栏</tspan></text></g><g class="node default mmd-node" data-id="HSV" data-ast="n:HSV" transform="translate(396,275.5)" data-mnode="HSV"><rect x="-86" y="-41.5" width="172" height="83" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.5">场景与界面识别</tspan><tspan x="0" y="5.5">森林 / 峡谷 / 浅</tspan><tspan x="0" y="24.5">海 / 结算</tspan></text></g><g class="node default mmd-node" data-id="BRAIN" data-ast="n:BRAIN" transform="translate(690,166.5)" data-mnode="BRAIN"><rect x="-86" y="-51" width="172" height="102" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-23">状态融合与五级决</tspan><tspan x="0" y="-4">策脑</tspan><tspan x="0" y="15">校验车道 · 动作门</tspan><tspan x="0" y="34">控 · 0.1 ms</tspan></text></g><g class="node default mmd-node" data-id="ADB" data-ast="n:ADB" transform="translate(984,112)" data-mnode="ADB"><rect x="-86" y="-41.5" width="172" height="83" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.5">常驻触控管道</tspan><tspan x="0" y="5.5">滑动 / 560ms 长</tspan><tspan x="0" y="24.5">按摆荡</tspan></text></g><g class="node default mmd-node" data-id="BBOX" data-ast="n:BBOX" transform="translate(984,221)" data-mnode="BBOX"><rect x="-86" y="-41.5" width="172" height="83" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.5">撞车回放与测试</tspan><tspan x="0" y="5.5">自动留前140帧 ·</tspan><tspan x="0" y="24.5">21项单测</tspan></text></g></g></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" id="mmd_arch_pipeline" class="mermaid mermaid-flowchart aos-mmd-svg" viewBox="-6 -6 1506 321" role="img" aria-roledescription="flowchart" data-mermaid-version="13.0.0" style="--_ff:var(--mermaid-fontFamily,&quot;Microsoft YaHei UI&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, &quot;Segoe UI&quot;, sans-serif);--_fs:var(--mermaid-fontSize,15px);--_mb:var(--mermaid-mainBkg,#ffffff);--_nb:var(--mermaid-nodeBorder,#141619);--_nt:var(--mermaid-nodeTextColor,#141619);--_sw:var(--mermaid-strokeWidth,1.45px);--_l:var(--mermaid-lineColor,#141619);--_ah:var(--mermaid-arrowheadColor,#141619);--_feb:var(--mermaid-flowchartEdgeLabelBackground,#ffffff);--_fel:var(--mermaid-flowchartEdgeLabelColor,#141619)" font-family="var(--_ff)" font-size="var(--_fs)" data-orig-vb="-6 -6 1506 321"><g class="edgePaths" fill="none" stroke="var(--_l)" stroke-width="var(--_sw)" stroke-linecap="round"><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_LAUNCH_MUMU_0" data-ast="e:LAUNCH&gt;MUMU" data-medge-id="L_LAUNCH_MUMU_0" data-msrc="LAUNCH" data-mdst="MUMU"><path d="M188,168.25C195.75,168.25 195.75,132 203.5,132L295,132" fill="none"></path><path class="marker" d="M302,132L294,136L294,128Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_MUMU_YOLO_0" data-ast="e:MUMU&gt;YOLO" data-medge-id="L_MUMU_YOLO_0" data-msrc="MUMU" data-mdst="YOLO"><path d="M474,124C486.5,124 486.5,67 499,67L505,67" fill="none"></path><path class="marker" d="M512,67L504,71L504,63Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_YOLO_FSM_0" data-ast="e:YOLO&gt;FSM" data-medge-id="L_YOLO_FSM_0" data-msrc="YOLO" data-mdst="FSM"><path d="M684,67C696.5,67 696.5,124 709,124L715,124" fill="none"></path><path class="marker" d="M722,124L714,128L714,120Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_MUMU_GEO_0" data-ast="e:MUMU&gt;GEO" data-medge-id="L_MUMU_GEO_0" data-msrc="MUMU" data-mdst="GEO"><path d="M474,140C486.5,140 486.5,197 499,197L505,197" fill="none"></path><path class="marker" d="M512,197L504,201L504,193Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_GEO_FSM_0" data-ast="e:GEO&gt;FSM" data-medge-id="L_GEO_FSM_0" data-msrc="GEO" data-mdst="FSM"><path d="M684,197C696.5,197 696.5,140 709,140L715,140" fill="none"></path><path class="marker" d="M722,140L714,144L714,136Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_FSM_ADB_0" data-ast="e:FSM&gt;ADB" data-medge-id="L_FSM_ADB_0" data-msrc="FSM" data-mdst="ADB"><path d="M894,124C901.75,124 901.75,76.5 909.5,76.5L1001,76.5" fill="none"></path><path class="marker" d="M1008,76.5L1000,80.5L1000,72.5Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-dotted mmd-edge" data-id="L_FSM_BBOX_0" data-ast="e:FSM&gt;BBOX" data-medge-id="L_FSM_BBOX_0" data-msrc="FSM" data-mdst="BBOX"><path d="M894,140C901.75,140 901.75,201.75 909.5,201.75L1001,201.75" stroke-dasharray="2" stroke-linecap="butt" fill="none"></path><path class="marker" d="M1008,201.75L1000,205.75L1000,197.75Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_BBOX_AGENT_0" data-ast="e:BBOX&gt;AGENT" data-medge-id="L_BBOX_AGENT_0" data-msrc="BBOX" data-mdst="AGENT"><path d="M1180,201.75L1282.63,201.75C1288.44,201.75 1288.44,242 1294.25,242L1298.13,242" fill="none"></path><path class="marker" d="M1305.13,242L1297.13,246L1297.13,238Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-dotted mmd-edge" data-id="L_AGENT_LAUNCH_0" data-ast="e:AGENT&gt;LAUNCH" data-medge-id="L_AGENT_LAUNCH_0" data-msrc="AGENT" data-mdst="LAUNCH"><path d="M1305.13,272L302,272C251.5,272 251.5,184.25 201,184.25L195,184.25" stroke-dasharray="2" stroke-linecap="butt" fill="none"></path><path class="marker" d="M188,184.25L196,180.25L196,188.25Z" fill="var(--_ah)" stroke="none"></path></g></g><g class="edgeLabels"><g class="edgeLabel mmd-elbl" data-id="L_LAUNCH_MUMU_0" data-medge-id="L_LAUNCH_MUMU_0" data-msrc="LAUNCH" data-mdst="MUMU"><rect x="203.5" y="118.5" width="76" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="241.5" y="137.5" text-anchor="middle">拉起运行</text></g><g class="edgeLabel mmd-elbl" data-id="L_FSM_ADB_0" data-medge-id="L_FSM_ADB_0" data-msrc="FSM" data-mdst="ADB"><rect x="909.5" y="63" width="76" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="947.5" y="82" text-anchor="middle">下发指令</text></g><g class="edgeLabel mmd-elbl" data-id="L_FSM_BBOX_0" data-medge-id="L_FSM_BBOX_0" data-msrc="FSM" data-mdst="BBOX"><rect x="909.5" y="188.25" width="76" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="947.5" y="207.25" text-anchor="middle">失败留痕</text></g><g class="edgeLabel mmd-elbl" data-id="L_BBOX_AGENT_0" data-medge-id="L_BBOX_AGENT_0" data-msrc="BBOX" data-mdst="AGENT"><rect x="1195.5" y="188.25" width="87.13" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="1239.06" y="207.25" text-anchor="middle">日志+截图</text></g><g class="edgeLabel mmd-elbl" data-id="L_AGENT_LAUNCH_0" data-medge-id="L_AGENT_LAUNCH_0" data-msrc="AGENT" data-mdst="LAUNCH"><rect x="740" y="258.5" width="136" height="27" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="808" y="277.5" text-anchor="middle">修完单测自动重启</text></g></g><g class="nodes" fill="var(--_nt)"><g class="node default mmd-node" data-id="LAUNCH" data-ast="n:LAUNCH" transform="translate(102,176.25)" data-mnode="LAUNCH"><rect x="-86" y="-51" width="172" height="102" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-23">1. AI 沙箱启停控</tspan><tspan x="0" y="-4">制</tspan><tspan x="0" y="15">自动启动与热重启</tspan><tspan x="0" y="34">脚本</tspan></text></g><g class="node default mmd-node" data-id="MUMU" data-ast="n:MUMU" transform="translate(388,132)" data-mnode="MUMU"><rect x="-86" y="-41.5" width="172" height="83" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.5">2. 后台直读抓帧</tspan><tspan x="0" y="5.5">52.7 FPS · 不占桌</tspan><tspan x="0" y="24.5">面</tspan></text></g><g class="node default mmd-node" data-id="YOLO" data-ast="n:YOLO" transform="translate(598,67)" data-mnode="YOLO"><rect x="-86" y="-51" width="172" height="102" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-23">3a. YOLO26n 识</tspan><tspan x="0" y="-4">图</tspan><tspan x="0" y="15">16类物体与熊大</tspan><tspan x="0" y="34">三态</tspan></text></g><g class="node default mmd-node" data-id="GEO" data-ast="n:GEO" transform="translate(598,197)" data-mnode="GEO"><rect x="-86" y="-51" width="172" height="102" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-23">3b. 透视三道 +</tspan><tspan x="0" y="-4">场景</tspan><tspan x="0" y="15">青线定道 · 颜色判</tspan><tspan x="0" y="34">关卡</tspan></text></g><g class="node default mmd-node" data-id="FSM" data-ast="n:FSM" transform="translate(808,132)" data-mnode="FSM"><rect x="-86" y="-51" width="172" height="102" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-23">4. 五级状态机决</tspan><tspan x="0" y="-4">策</tspan><tspan x="0" y="15">保命&gt;道具&gt;预判</tspan><tspan x="0" y="34">&gt;吃币</tspan></text></g><g class="node default mmd-node" data-id="ADB" data-ast="n:ADB" transform="translate(1094,76.5)" data-mnode="ADB"><rect x="-86" y="-41.5" width="172" height="83" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.5">5. 常驻触控执行</tspan><tspan x="0" y="5.5">滑动 / 四连藤蔓</tspan><tspan x="0" y="24.5">长按</tspan></text></g><g class="node default mmd-node" data-id="BBOX" data-ast="n:BBOX" transform="translate(1094,201.75)" data-mnode="BBOX"><rect x="-86" y="-41.5" width="172" height="83" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-13.5">6. 撞车自动留证</tspan><tspan x="0" y="5.5">存死前140帧与日</tspan><tspan x="0" y="24.5">志</tspan></text></g><g class="node default mmd-node" data-id="AGENT" data-ast="n:AGENT" transform="translate(1391.13,242)" data-mnode="AGENT"><rect x="-86" y="-51" width="172" height="102" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-23">7. 智能体定闹钟</tspan><tspan x="0" y="-4">自修</tspan><tspan x="0" y="15">看截图改逻辑 ·</tspan><tspan x="0" y="34">21项单测</tspan></text></g></g></svg>
           </div>
           <div class="draft-foot">
             <span id="archTraceText">点击任意模块查看上下游分工，或点右上角「逐步回放」追踪单帧走向。</span>
@@ -1161,31 +1163,31 @@ code, .mono { font-family: var(--mono); }
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">05</span>
-          <h2>只靠人工精修 114 帧，怎么滚出 704 帧 16 类视觉模型？</h2>
+          <h2>渐进式人机协同标注飞轮：如何从 200 帧滚出 704 帧 16 类模型？</h2>
         </div>
-        <div class="sh-sub">小模型先预标、人工只改错漏、高置信样本自动扩增 · 右侧查看训练评测与真值样图</div>
+        <div class="sh-sub">多模态初筛 → 人工精修 → 本地小模型批标 → 实机遇新场景持续扩增微调 · 右侧三图直观验效果</div>
       </div>
 
       <div class="draft-split p04">
         <div class="draft-panel">
           <div class="draft-head">
-            <span class="draft-title">半自动标注与难例回流闭环</span>
+            <span class="draft-title">渐进式智能标注与持续微调闭环（v1 → v6）</span>
             <div class="draft-tools">
               <button type="button" class="d-btn" id="hitlFit">重置视图</button>
               <button type="button" class="d-btn" data-focus-slide="slide-p04">展宽画布</button>
             </div>
           </div>
           <div class="mmd-viewport" id="hitlMmdWrap">
-            <svg xmlns="http://www.w3.org/2000/svg" id="mmd_hitl_flywheel" class="mermaid mermaid-flowchart aos-mmd-svg" viewBox="-8 -8 1188 252" role="img" aria-roledescription="flowchart" data-mermaid-version="13.0.0" style="--_ff:var(--mermaid-fontFamily,&quot;Microsoft YaHei UI&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, &quot;Segoe UI&quot;, sans-serif);--_fs:var(--mermaid-fontSize,15.5px);--_mb:var(--mermaid-mainBkg,#ffffff);--_nb:var(--mermaid-nodeBorder,#141619);--_nt:var(--mermaid-nodeTextColor,#141619);--_sw:var(--mermaid-strokeWidth,1.45px);--_l:var(--mermaid-lineColor,#141619);--_ah:var(--mermaid-arrowheadColor,#141619);--_feb:var(--mermaid-flowchartEdgeLabelBackground,#ffffff);--_fel:var(--mermaid-flowchartEdgeLabelColor,#141619)" font-family="var(--_ff)" font-size="var(--_fs)" data-orig-vb="-8 -8 1188 252"><g class="edgePaths" fill="none" stroke="var(--_l)" stroke-width="var(--_sw)" stroke-linecap="round"><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_SEED_HUMAN_0" data-ast="e:SEED&gt;HUMAN" data-medge-id="L_SEED_HUMAN_0" data-msrc="SEED" data-mdst="HUMAN"><path d="M186,57L294,57C299.44,57 299.44,110 304.88,110L308.5,110" fill="none"></path><path class="marker" d="M315.5,110L307.5,114L307.5,106Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_HELPER_HUMAN_0" data-ast="e:HELPER&gt;HUMAN" data-medge-id="L_HELPER_HUMAN_0" data-msrc="HELPER" data-mdst="HUMAN"><path d="M186,179L294,179C299.44,179 299.44,126 304.88,126L308.5,126" fill="none"></path><path class="marker" d="M315.5,126L307.5,130L307.5,122Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_HUMAN_V6_0" data-ast="e:HUMAN&gt;V6" data-medge-id="L_HUMAN_V6_0" data-msrc="HUMAN" data-mdst="V6"><path d="M487.5,110C494.75,110 494.75,70.5 502,70.5L661.67,70.5" fill="none"></path><path class="marker" d="M668.67,70.5L660.67,74.5L660.67,66.5Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_V6_LIVE_0" data-ast="e:V6&gt;LIVE" data-medge-id="L_V6_LIVE_0" data-msrc="V6" data-mdst="LIVE"><path d="M840.67,70.5L964.17,70.5C969.61,70.5 969.61,110 975.04,110L978.67,110" fill="none"></path><path class="marker" d="M985.67,110L977.67,114L977.67,106Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-dotted mmd-edge" data-id="L_LIVE_HUMAN_0" data-ast="e:LIVE&gt;HUMAN" data-medge-id="L_LIVE_HUMAN_0" data-msrc="LIVE" data-mdst="HUMAN"><path d="M985.67,126C913.17,126 913.17,165.5 840.67,165.5L668.67,165.5C584.58,165.5 584.58,126 500.5,126L494.5,126" stroke-dasharray="2" stroke-linecap="butt" fill="none"></path><path class="marker" d="M487.5,126L495.5,122L495.5,130Z" fill="var(--_ah)" stroke="none"></path></g></g><g class="edgeLabels"><g class="edgeLabel mmd-elbl" data-id="L_SEED_HUMAN_0" data-medge-id="L_SEED_HUMAN_0" data-msrc="SEED" data-mdst="HUMAN"><rect x="208.25" y="43" width="78" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="247.25" y="63" text-anchor="middle">首批真值</text></g><g class="edgeLabel mmd-elbl" data-id="L_HELPER_HUMAN_0" data-medge-id="L_HELPER_HUMAN_0" data-msrc="HELPER" data-mdst="HUMAN"><rect x="200.5" y="165" width="93.5" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="247.25" y="185" text-anchor="middle">批量预检框</text></g><g class="edgeLabel mmd-elbl" data-id="L_HUMAN_V6_0" data-medge-id="L_HUMAN_V6_0" data-msrc="HUMAN" data-mdst="V6"><rect x="502" y="56.5" width="145.17" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="574.58" y="76.5" text-anchor="middle">精修 + 伪标签合并</text></g><g class="edgeLabel mmd-elbl" data-id="L_V6_LIVE_0" data-medge-id="L_V6_LIVE_0" data-msrc="V6" data-mdst="LIVE"><rect x="855.17" y="56.5" width="109" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="909.67" y="76.5" text-anchor="middle">部署实机长跑</text></g><g class="edgeLabel mmd-elbl" data-id="L_LIVE_HUMAN_0" data-medge-id="L_LIVE_HUMAN_0" data-msrc="LIVE" data-mdst="HUMAN"><rect x="692.42" y="151.5" width="124.5" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="754.67" y="171.5" text-anchor="middle">崩前帧定向回流</text></g></g><g class="nodes" fill="var(--_nt)"><g class="node default mmd-node" data-id="SEED" data-ast="n:SEED" transform="translate(100,57)" data-mnode="SEED"><rect x="-86" y="-43" width="172" height="86" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-14">1. 种子样本</tspan><tspan x="0" y="6">手工初标核心障</tspan><tspan x="0" y="26">碍</tspan></text></g><g class="node default mmd-node" data-id="HELPER" data-ast="n:HELPER" transform="translate(100,179)" data-mnode="HELPER"><rect x="-86" y="-43" width="172" height="86" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-14">2. 小模型预标</tspan><tspan x="0" y="6">自动框出熊大与</tspan><tspan x="0" y="26">金币</tspan></text></g><g class="node default mmd-node" data-id="HUMAN" data-ast="n:HUMAN" transform="translate(401.5,118)" data-mnode="HUMAN"><rect x="-86" y="-53" width="172" height="106" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-24">3. 人工精修 114</tspan><tspan x="0" y="-4">帧</tspan><tspan x="0" y="16">只删错框与补漏</tspan><tspan x="0" y="36">框</tspan></text></g><g class="node default mmd-node" data-id="V6" data-ast="n:V6" transform="translate(754.67,70.5)" data-mnode="V6"><rect x="-86" y="-53" width="172" height="106" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-24">4. 扩增至 704 帧</tspan><tspan x="0" y="-4">训练</tspan><tspan x="0" y="16">+590 伪标签 ·</tspan><tspan x="0" y="36">mAP50 92.6%</tspan></text></g><g class="node default mmd-node" data-id="LIVE" data-ast="n:LIVE" transform="translate(1071.67,118)" data-mnode="LIVE"><rect x="-86" y="-43" width="172" height="86" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-14">5. 实机长跑回流</tspan><tspan x="0" y="6">10,375m 挖掘崩</tspan><tspan x="0" y="26">前难例</tspan></text></g></g></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" id="mmd_hitl_flywheel" class="mermaid mermaid-flowchart aos-mmd-svg" viewBox="-8 -8 1360 296" role="img" aria-roledescription="flowchart" data-mermaid-version="13.0.0" style="--_ff:var(--mermaid-fontFamily,&quot;Microsoft YaHei UI&quot;, &quot;PingFang SC&quot;, &quot;Noto Sans SC&quot;, &quot;Segoe UI&quot;, sans-serif);--_fs:var(--mermaid-fontSize,15.5px);--_mb:var(--mermaid-mainBkg,#ffffff);--_nb:var(--mermaid-nodeBorder,#141619);--_nt:var(--mermaid-nodeTextColor,#141619);--_sw:var(--mermaid-strokeWidth,1.45px);--_l:var(--mermaid-lineColor,#141619);--_ah:var(--mermaid-arrowheadColor,#141619);--_feb:var(--mermaid-flowchartEdgeLabelBackground,#ffffff);--_fel:var(--mermaid-flowchartEdgeLabelColor,#141619)" font-family="var(--_ff)" font-size="var(--_fs)" data-orig-vb="-8 -8 1360 296"><g class="edgePaths" fill="none" stroke="var(--_l)" stroke-width="var(--_sw)" stroke-linecap="round"><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_S1_S3_0" data-ast="e:S1&gt;S3" data-medge-id="L_S1_S3_0" data-msrc="S1" data-mdst="S3"><path d="M186,97L276.5,97C281.19,97 281.19,151 285.88,151L289,151" fill="none"></path><path class="marker" d="M296,151L288,155L288,147Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_S2_S3_0" data-ast="e:S2&gt;S3" data-medge-id="L_S2_S3_0" data-msrc="S2" data-mdst="S3"><path d="M186,213L276.5,213C281.19,213 281.19,167 285.88,167L289,167" fill="none"></path><path class="marker" d="M296,167L288,171L288,163Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_S3_S4_0" data-ast="e:S3&gt;S4" data-medge-id="L_S3_S4_0" data-msrc="S3" data-mdst="S4"><path d="M468,143C474.25,143 474.25,67 480.5,67L586.5,67" fill="none"></path><path class="marker" d="M593.5,67L585.5,71L585.5,63Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_S3_S6_0" data-ast="e:S3&gt;S6" data-medge-id="L_S3_S6_0" data-msrc="S3" data-mdst="S6"><path d="M468,159L765.5,159C814,159 814,121 862.5,121L868.5,121" fill="none"></path><path class="marker" d="M875.5,121L867.5,125L867.5,117Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_S4_S6_0" data-ast="e:S4&gt;S6" data-medge-id="L_S4_S6_0" data-msrc="S4" data-mdst="S6"><path d="M765.5,67L856,67C860.69,67 860.69,105 865.38,105L868.5,105" fill="none"></path><path class="marker" d="M875.5,105L867.5,109L867.5,101Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-solid mmd-edge" data-id="L_S6_S7_0" data-ast="e:S6&gt;S7" data-medge-id="L_S6_S7_0" data-msrc="S6" data-mdst="S7"><path d="M1047.5,113L1138,113C1142.69,113 1142.69,151 1147.38,151L1150.5,151" fill="none"></path><path class="marker" d="M1157.5,151L1149.5,155L1149.5,147Z" fill="var(--_ah)" stroke="none"></path></g><g class="edge flowchart-link edge-thickness-normal edge-pattern-dotted mmd-edge" data-id="L_S7_S3_0" data-ast="e:S7&gt;S3" data-medge-id="L_S7_S3_0" data-msrc="S7" data-mdst="S3"><path d="M1157.5,167C1102.5,167 1102.5,205 1047.5,205L593.5,205C537.25,205 537.25,175 481,175L475,175" stroke-dasharray="2" stroke-linecap="butt" fill="none"></path><path class="marker" d="M468,175L476,171L476,179Z" fill="var(--_ah)" stroke="none"></path></g></g><g class="edgeLabels"><g class="edgeLabel mmd-elbl" data-id="L_S1_S3_0" data-medge-id="L_S1_S3_0" data-msrc="S1" data-mdst="S3"><rect x="198.5" y="83" width="78" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="237.5" y="103" text-anchor="middle">初标真值</text></g><g class="edgeLabel mmd-elbl" data-id="L_S2_S3_0" data-medge-id="L_S2_S3_0" data-msrc="S2" data-mdst="S3"><rect x="198.5" y="199" width="78" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="237.5" y="219" text-anchor="middle">智能预标</text></g><g class="edgeLabel mmd-elbl" data-id="L_S3_S4_0" data-medge-id="L_S3_S4_0" data-msrc="S3" data-mdst="S4"><rect x="480.5" y="53" width="93.5" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="527.25" y="73" text-anchor="middle">喂给小模型</text></g><g class="edgeLabel mmd-elbl" data-id="L_S3_S6_0" data-medge-id="L_S3_S6_0" data-msrc="S3" data-mdst="S6"><rect x="632.75" y="145" width="93.5" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="679.5" y="165" text-anchor="middle">金标准入库</text></g><g class="edgeLabel mmd-elbl" data-id="L_S4_S6_0" data-medge-id="L_S4_S6_0" data-msrc="S4" data-mdst="S6"><rect x="778" y="53" width="78" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="817" y="73" text-anchor="middle">复核扩增</text></g><g class="edgeLabel mmd-elbl" data-id="L_S6_S7_0" data-medge-id="L_S6_S7_0" data-msrc="S6" data-mdst="S7"><rect x="1060" y="99" width="78" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="1099" y="119" text-anchor="middle">部署长跑</text></g><g class="edgeLabel mmd-elbl" data-id="L_S7_S3_0" data-medge-id="L_S7_S3_0" data-msrc="S7" data-mdst="S3"><rect x="883.75" y="191" width="155.5" height="28" rx="6" fill="var(--_feb)" stroke="var(--_l)" stroke-width="1"></rect><text fill="var(--_fel)" x="961.5" y="211" text-anchor="middle">新场景持续回流扩标</text></g></g><g class="nodes" fill="var(--_nt)"><g class="node default mmd-node" data-id="S1" data-ast="n:S1" transform="translate(100,97)" data-mnode="S1"><rect x="-86" y="-33" width="172" height="66" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-4">1. 冷启动种子</tspan><tspan x="0" y="16">~200帧基础障碍</tspan></text></g><g class="node default mmd-node" data-id="S2" data-ast="n:S2" transform="translate(100,213)" data-mnode="S2"><rect x="-86" y="-53" width="172" height="106" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-24">2. 多模态大模型</tspan><tspan x="0" y="-4">预筛</tspan><tspan x="0" y="16">挑图并生成初版</tspan><tspan x="0" y="36">标注</tspan></text></g><g class="node default mmd-node" data-id="S3" data-ast="n:S3" transform="translate(382,159)" data-mnode="S3"><rect x="-86" y="-43" width="172" height="86" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-14">3. 人工审核精修</tspan><tspan x="0" y="6">修齐错漏定下金</tspan><tspan x="0" y="26">标准</tspan></text></g><g class="node default mmd-node" data-id="S4" data-ast="n:S4" transform="translate(679.5,67)" data-mnode="S4"><rect x="-86" y="-53" width="172" height="106" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-24">4. 本地小模型批</tspan><tspan x="0" y="-4">标</tspan><tspan x="0" y="16">自动框剩余帧+抽</tspan><tspan x="0" y="36">检</tspan></text></g><g class="node default mmd-node" data-id="S6" data-ast="n:S6" transform="translate(961.5,113)" data-mnode="S6"><rect x="-86" y="-53" width="172" height="106" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-24">5. 渐进微调</tspan><tspan x="0" y="-4">v1→v6</tspan><tspan x="0" y="16">704帧16类 ·</tspan><tspan x="0" y="36">mAP 92.6%</tspan></text></g><g class="node default mmd-node" data-id="S7" data-ast="n:S7" transform="translate(1243.5,159)" data-mnode="S7"><rect x="-86" y="-53" width="172" height="106" fill="var(--_mb)" stroke="var(--_nb)" stroke-width="var(--_sw)"></rect><text text-anchor="middle" xml:space="preserve"><tspan x="0" y="-24">6. 实机遇新场景</tspan><tspan x="0" y="-4">道具</tspan><tspan x="0" y="16">海滩/藤蔓/金币</tspan><tspan x="0" y="36">新难例</tspan></text></g></g></svg>
           </div>
           <div class="draft-foot">
-            <span id="hitlNodeDesc"><strong>点击任意步骤</strong>，查看从手工冷启动到 704 帧终版模型的迭代过程。</span>
+            <span id="hitlNodeDesc"><strong>点击任意步骤</strong>，查看多模态预筛、人工审核、小模型批标与实机增量微调的完整链路。</span>
           </div>
           <div class="metric-strip">
             <div class="ms-cell"><b>704</b><span>总训练帧</span></div>
             <div class="ms-cell"><b>16</b><span>识别类别</span></div>
             <div class="ms-cell hi"><b>92.6%</b><span>mAP50</span></div>
-            <div class="ms-cell"><b>72.8%</b><span>mAP50-95</span></div>
+            <div class="ms-cell"><b>66.4%</b><span>mAP50-95</span></div>
             <div class="ms-cell"><b>94.6%</b><span>查准率</span></div>
             <div class="ms-cell"><b>87.2%</b><span>召回率</span></div>
           </div>
@@ -1194,8 +1196,8 @@ code, .mono { font-family: var(--mono); }
         <div class="draft-panel">
           <div class="draft-head">
             <div class="u-tabs" id="p04Tabs">
-              <button type="button" class="u-tab on" data-p04="results">训练曲线</button>
-              <button type="button" class="u-tab" data-p04="pr">PR 曲线</button>
+              <button type="button" class="u-tab on" data-p04="results">整体训练曲线</button>
+              <button type="button" class="u-tab" data-p04="pr">各类别 PR 曲线</button>
               <button type="button" class="u-tab" data-p04="cm">混淆矩阵</button>
               <button type="button" class="u-tab" data-p04="val0">验证集预测</button>
               <button type="button" class="u-tab" data-p04="gt">标注样图</button>
@@ -1204,11 +1206,11 @@ code, .mono { font-family: var(--mono); }
           </div>
 
           <div class="p04-pane" id="p04MediaPane">
-            <div class="metric-stage" id="p04ImgBox" data-zoom-src="assets/metric_v6_results.webp" data-zoom-cap="YOLO26n 16 类训练与验证曲线">
-              <img id="p04Img" src="assets/metric_v6_results.webp" alt="训练曲线" />
+            <div class="metric-stage" id="p04ImgBox" data-zoom-src="assets/metric_v6_results.webp" data-zoom-cap="整体训练收敛曲线（看学习过程稳不稳）">
+              <img id="p04Img" src="assets/metric_v6_results.webp" alt="整体训练曲线" />
             </div>
             <div class="metric-note" id="p04Note">
-              <strong>训练收敛平稳：</strong>定位误差与分类误差单调下降，验证集 mAP50 在 704 帧 16 类上稳定达到 92.6%，查准率 94.6%。
+              <strong>看整体学得稳不稳：</strong>横轴是训练轮数（1→73 轮），训练集和验证集误差同步平滑下降、mAP50 在第 58 轮达峰 0.931，说明模型学得很稳，没有死记硬背过拟合。
             </div>
           </div>
 
@@ -1310,18 +1312,18 @@ code, .mono { font-family: var(--mono); }
               <span style="font-size:11.5px;color:var(--sub);text-align:center">点击截图放大</span>
             </div>
             <div class="p05-detail">
-              <div class="p05-act" id="p05Action">提前右移避让（中道 → 右道）</div>
+              <div class="p05-act" id="p05Action">提前右切连换两道（左道 → 右道）</div>
               <div class="p05-box">
                 <b>现场局面</b>
-                <span id="p05Scene">熊大在中道踩上加速带俯冲，左侧挖掘机正高速横切过来，右道有一串安全金币。</span>
+                <span id="p05Scene">7,180 米海滩木栈道：刚从左道错开右侧老虎，正前方一二道又迎面冲来宽体挖掘机。</span>
               </div>
               <div class="p05-box">
-                <b>简单规则为什么会撞车？</b>
-                <span id="p05Naive">旧版看到熊大加速俯冲的姿势，误以为他正在翻滚，直接锁死了换道功能，眼睁睁撞上挖掘机。</span>
+                <b>直觉规则容易踩什么坑？</b>
+                <span id="p05Naive">如果只按单个中心点映射障碍，容易把占住两道的宽体挖掘机误算成只挡一条道；且加速俯冲若被当成翻滚锁死换道，就会来不及连续右切两道。</span>
               </div>
               <div class="p05-box ours">
-                <b>现在的处理方式</b>
-                <span id="p05Ours">加上动作时间窗校验：只有程序刚发出「下滑」指令的 1 秒内才相信翻滚姿态。解除误锁后立刻提前右切，躲开挖掘机同时收走整串金币。</span>
+                <b>本系统的处理方式</b>
+                <span id="p05Ours">采用边缘侵占跨道判定 + 1 秒翻滚动作时间窗校验：确认宽体挖掘机横压一二道后立刻触发连续右移，从右道安全缝隙稳健穿行。</span>
               </div>
             </div>
           </div>
@@ -1329,255 +1331,14 @@ code, .mono { font-family: var(--mono); }
       </div>
     </section>
 
-    <!-- ==================== P06 SINGLE-SCREEN CRASH CASE STAGE ==================== -->
-    <section class="slide" id="slide-p06" data-idx="6">
+    <!-- ==================== P08 CLOSING ==================== -->
+    <section class="slide" id="slide-p08" data-idx="6">
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">07</span>
-          <h2>撞车回放与定点排错：5 次真实翻车怎么变成稳定里程？</h2>
-        </div>
-        <div class="sh-sub">每次撞车自动保留前 140 帧原图与叠加图 · 点击左侧切换 5 个代表案例（快捷键 1–5）</div>
-      </div>
-
-      <div class="p06-stage">
-        <nav class="case-rail" id="p06Rail" aria-label="撞车复盘案例">
-          
-        <button type="button" class="case-rail-btn on" data-cidx="0">
-          <span class="cr-no">01</span>
-          <span class="cr-main">
-            <b>老虎接挖掘机连环夹击</b>
-            <em>深侧侵占与防误锁</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="case-rail-btn" data-cidx="1">
-          <span class="cr-no">02</span>
-          <span class="cr-main">
-            <b>河边蘑菇被金币勾偏</b>
-            <em>优先级冲突</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="case-rail-btn" data-cidx="2">
-          <span class="cr-no">03</span>
-          <span class="cr-main">
-            <b>沙滩蓝护栏与跨道巨石</b>
-            <em>跨地形适配</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="case-rail-btn" data-cidx="3">
-          <span class="cr-no">04</span>
-          <span class="cr-main">
-            <b>边道透视偏差与破万米</b>
-            <em>透视校准</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="case-rail-btn" data-cidx="4">
-          <span class="cr-no">05</span>
-          <span class="cr-main">
-            <b>峡谷藤蔓四连穿环着陆</b>
-            <em>序列校准</em>
-          </span>
-        </button>
-        
-          <div class="rail-foot">
-            <b>21 / 21 边界测试全通过</b>
-            每修完一次实机翻车，都固化成自动化测试，确保改新功能不撞回旧坑。
-          </div>
-        </nav>
-
-        <article class="p06-viewer">
-          <div class="p06-media">
-            <div class="p06-img-box" id="p06ImgBox" data-zoom-src="assets/run_7180_combo_ar.webp" data-zoom-cap="7,180 米海滩实机留影">
-              <img id="p06Img" src="assets/run_7180_combo_ar.webp" alt="撞车案例截图" />
-            </div>
-            <div class="p06-cap" id="p06Cap">崩前实机留影 · 加速俯冲特效被标为翻滚（0.93），左侧挖掘机正高速横切</div>
-          </div>
-
-          <div class="p06-copy">
-            <div>
-              <div class="p06-badges">
-                <span class="p06-no" id="p06No">案例 01</span>
-                <span class="p06-tag" id="p06Tag">姿态误锁</span>
-              </div>
-              <h3 id="p06Title" style="margin-top:8px">踩加速带压低身姿被当成翻滚，眼睁睁撞上挖掘机</h3>
-            </div>
-
-            <div class="p06-steps">
-              <div class="p06-step">
-                <b>1. 当时发生了什么</b>
-                <p id="p06What">接连两局死在完全相同的画面：熊大在中道踩中地面加速带往前俯冲，左侧挖掘机高速切入，程序直到撞上都没换道。</p>
-              </div>
-              <div class="p06-step s-why">
-                <b>2. 为什么会撞上</b>
-                <p id="p06Why">踩加速带时熊大会自动压低身体，识别模型以为他在做翻滚动作，旧逻辑直接锁死了换道功能，把提前避险挡在了门外。</p>
-              </div>
-              <div class="p06-step s-fix">
-                <b>3. 怎么修改</b>
-                <p id="p06Fix">给翻滚姿态加上时间窗校验：只有程序刚发出「下滑」指令的 1 秒内，才相信画面里的翻滚框；否则立刻解除误锁，提前切去右道避险吃币。</p>
-              </div>
-              <div class="p06-step s-res">
-                <b>4. 验证结果</b>
-                <p id="p06Res">已写入自动化边界测试，加速带遇突进挖掘机稳定提前绕行。</p>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ==================== P07 SINGLE-SCREEN GALLERY + FILMSTRIP ==================== -->
-    <section class="slide" id="slide-p07" data-idx="7">
-      <div class="slide-head">
-        <div class="sh-lead">
-          <span class="sh-num">08</span>
-          <h2>实机高光实录：双屏同步对照与 8 组关键里程碑</h2>
-        </div>
-        <div class="sh-sub">点击底部胶片缩略图切换不同关卡瞬间 · 支持「实机原图 / 感知叠加」即时对照</div>
-      </div>
-
-      <div class="p07-wrap">
-        <div class="p07-main">
-          <!-- Mode A: Split Screen View (auto-switches to native video silently if assets/demo_split.mp4 exists) -->
-          <div class="native-video-stage" id="p07VideoStage">
-            <video id="demoVideo" controls playsinline preload="metadata" src="assets/demo_split.mp4"></video>
-          </div>
-
-          <div class="p07-split-view" id="p07SplitView">
-            <div class="split-frame" data-zoom-src="assets/run_10375_raw.webp" data-zoom-cap="左屏 · 模拟器原始奔跑画面（10,354 米 · 1,543 币）">
-              <img src="assets/run_10375_raw.webp" alt="模拟器原始画面" />
-              <span class="split-lbl">模拟器原始画面（10,354 米 · 1,543 币）</span>
-            </div>
-            <div class="split-frame" data-zoom-src="assets/run_10375_ar.webp" data-zoom-cap="右屏 · 实时目标框、透视赛道线与决策状态（10,354 米）">
-              <img src="assets/run_10375_ar.webp" alt="实时视觉感知画面" />
-              <span class="split-lbl">实时目标识别 + 透视三道线</span>
-            </div>
-            <div class="split-copy">
-              <div>
-                <span class="p06-tag" style="display:inline-block">破万米双屏对照</span>
-                <h3 style="margin-top:8px">10,375 米 · 1,543 金币：左侧原生画面，右侧实时感知与决策</h3>
-              </div>
-              <p>左边是模拟器原始奔跑画面，右上角破万里程与金币 100% 清晰无遮挡；右边同步叠出识别框、严丝合缝的青色透视三道线与顶栏动作状态，每一帧看见了什么、为什么这么动一目了然。</p>
-              <div class="split-pts">
-                <div class="split-pt">后台显存直读 52.7 帧/秒，模拟器放到后台也不影响识别</div>
-                <div class="split-pt">状态栏外置在游戏画面上方，右上角破万分数 100% 无遮挡</div>
-                <div class="split-pt">点击下方 7 个里程碑缩略图，可逐个查看不同地形的完整无遮挡定格</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mode B: Single Milestone View -->
-          <div class="p07-single-view" id="p07SingleView" hidden>
-            <div class="p07-single-img" id="p07SingleBox" data-zoom-src="" data-zoom-cap="">
-              <img id="p07SingleImg" alt="里程碑画面" />
-            </div>
-            <div class="p07-single-copy">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
-                <span class="p06-tag" id="p07SingleBadge">单局里程峰值</span>
-                <div class="u-tabs" id="p07SingleTabs">
-                  <button type="button" class="u-tab on" data-smode="primary" id="p07TabA">实机原图</button>
-                  <button type="button" class="u-tab" data-smode="alt" id="p07TabB">感知叠加</button>
-                </div>
-              </div>
-              <div class="p07-mile-big" id="p07SingleMile">10,375 m</div>
-              <h3 id="p07SingleTitle">跨过森林、峡谷、海滩与弯道，一举冲破 10,375 米</h3>
-              <p id="p07SingleDesc"></p>
-              <div style="font-size:12.5px;color:var(--sub)">点击左侧实机画面可全屏放大核验右上角分数与识别框。</div>
-            </div>
-          </div>
-        </div>
-
-        <nav class="filmstrip" id="p07Strip" aria-label="里程碑胶片切换">
-          
-        <button type="button" class="film-btn on" data-gidx="0">
-          <img src="assets/run_10375_ar.webp" alt="双屏破万实录" loading="lazy" />
-          <span class="fb-meta">
-            <b>10,375 m</b>
-            <em>双屏破万实录</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="film-btn" data-gidx="1">
-          <img src="assets/run_8613_ocean_raw.webp" alt="浅海关卡突破" loading="lazy" />
-          <span class="fb-meta">
-            <b>8,613 m</b>
-            <em>浅海关卡突破</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="film-btn" data-gidx="2">
-          <img src="assets/run_7619_curve_raw.webp" alt="弯道林荫新图" loading="lazy" />
-          <span class="fb-meta">
-            <b>7,619 m</b>
-            <em>弯道林荫新图</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="film-btn" data-gidx="3">
-          <img src="assets/run_6748_beach_ar.webp" alt="海滩蓝护栏实战" loading="lazy" />
-          <span class="fb-meta">
-            <b>6,748 m</b>
-            <em>海滩蓝护栏实战</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="film-btn" data-gidx="4">
-          <img src="assets/run_6002_beach_ar.webp" alt="三道精准贴线" loading="lazy" />
-          <span class="fb-meta">
-            <b>6,002 m</b>
-            <em>三道精准贴线</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="film-btn" data-gidx="5">
-          <img src="assets/run_7180_combo_ar.webp" alt="海滩老虎挖掘机连环" loading="lazy" />
-          <span class="fb-meta">
-            <b>7,180 m</b>
-            <em>海滩老虎挖掘机连环</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="film-btn" data-gidx="6">
-          <img src="assets/run_4467_boulder_ar.webp" alt="跨道巨石双左移" loading="lazy" />
-          <span class="fb-meta">
-            <b>4,467 m</b>
-            <em>跨道巨石双左移</em>
-          </span>
-        </button>
-        
-
-        <button type="button" class="film-btn" data-gidx="7">
-          <img src="assets/run_4411_vine_raw.webp" alt="峡谷藤蔓通关" loading="lazy" />
-          <span class="fb-meta">
-            <b>4,411 m</b>
-            <em>峡谷藤蔓通关</em>
-          </span>
-        </button>
-        
-        </nav>
-      </div>
-    </section>
-
-    <!-- ==================== P08 CLOSING ==================== -->
-    <section class="slide" id="slide-p08" data-idx="8">
-      <div class="slide-head">
-        <div class="sh-lead">
-          <span class="sh-num">09</span>
           <h2>实践收获、已知局限与开源共建方向</h2>
         </div>
-        <div class="sh-sub">坦诚呈现当前版本的边界与缺口，欢迎开源社区一起把浅海与更远赛道补全</div>
+        <div class="sh-sub">坦诚呈现当前版本的边界与缺口，欢迎开源社区一起把浅海与更远赛道补全 · 随后进入现场实机演示</div>
       </div>
 
       <div class="p08-grid">
@@ -1652,7 +1413,7 @@ code, .mono { font-family: var(--mono); }
     <span>熊大快跑 · 实时解耦视觉自动机</span>
     <div class="foot-nav">
       <button type="button" class="nav-btn" id="prevBtn">← 上一页</button>
-      <span id="footCounter" style="min-width:58px;text-align:center">01 / 09</span>
+      <span id="footCounter" style="min-width:58px;text-align:center">01 / 07</span>
       <button type="button" class="nav-btn" id="nextBtn">下一页 →</button>
     </div>
     <span id="footHint">← / → 翻页 · 悬停右上角或按 M 展开目录</span>
@@ -2131,7 +1892,7 @@ window.AOSCasePicker = (function () {
 </script>
 <script>
 (function () {
-  const DATA = {"slides": [{"id": "p01", "group": "项目缘起", "label": "熊大快跑 · 实时视觉自动机", "tag": "概览"}, {"id": "p02", "group": "项目缘起", "label": "四大流派与视觉解耦状态机", "tag": "路线对比"}, {"id": "p02b", "group": "项目缘起", "label": "工程选型心法：为什么不走 RL？", "tag": "务实心法"}, {"id": "p03", "group": "系统拆解", "label": "四层实时链路与耗时拆解", "tag": "系统架构"}, {"id": "p04", "group": "系统拆解", "label": "704 帧如何练出 16 类视觉模型", "tag": "感知评测"}, {"id": "p05", "group": "系统拆解", "label": "五级决策大脑实战推演", "tag": "决策推演"}, {"id": "p06", "group": "实战复盘", "label": "5 次真实撞车与定点排错", "tag": "5 个案例"}, {"id": "p07", "group": "高光实录", "label": "双屏对照与 8 组实机里程碑", "tag": "8 组实录"}, {"id": "p08", "group": "总结展望", "label": "工程收获、局限与开源共建", "tag": "总结"}], "archNodes": {"MUMU": {"layer": "采集层", "title": "后台直读模拟器画面", "metric": "52.7 帧/秒", "metricSub": "约 18.9 ms / 帧 · 窗口被挡住也能正常读图", "role": "直接从模拟器显存通道读取 540×960 竖屏画面，不用截桌面，也不受窗口遮挡或分辨率拉伸影响。", "io": "输出原始彩色画面，同步送给目标识别、赛道标定与场景识别三个视觉模块。"}, "YOLO": {"layer": "深度感知", "title": "YOLO26n 16 类目标与姿态识别", "metric": "2.0 ms", "metricSub": "单帧 GPU 耗时 · 平均精度 92.6%", "role": "一个轻量模型同时认出 9 种障碍物、4 种强力道具（滑翔翼、宝箱、老虎蛋、大蘑菇）、金币，以及熊大自己的奔跑、腾空、翻滚三种姿态。", "io": "输出画面里每个物体的位置、类别和置信度。"}, "HOUGH": {"layer": "几何标定", "title": "透视赛道线与沙滩护栏定位", "metric": "0.6 ms", "metricSub": "传统视觉几何 · 逐帧自适应校准", "role": "靠木栈道上的两条木板接缝（以及海滩段的青蓝色护栏）实时标出左、中、右三条跑道；遇到没有木板接缝的高空吊桥时，自动回退中心锚点防止漂移。", "io": "把像素坐标换算成「物体在第几条跑道、离熊大还有多近」。"}, "HSV": {"layer": "场景识别", "title": "颜色特征识别地形与结算画面", "metric": "0.4 ms", "metricSub": "零额外深度学习开销", "role": "通过画面色域分布区分普通跑酷、峡谷瀑布藤蔓、复活倒计时与结算重开界面，让程序能自己识别关卡切换并自动续跑。", "io": "输出当前所处阶段，决定交给常规决策脑还是藤蔓定时摆荡器。"}, "BRAIN": {"layer": "状态融合与决策", "title": "五级优先级决策大脑", "metric": "0.1 ms", "metricSub": "纯确定性规则 · 每一步都有据可查", "role": "先结合熊大位置和动作时间窗过滤掉误判动作，再按「特殊场景 > 贴脸保命 > 抢强力道具 > 远距预判 > 顺路吃币」逐级拍板。", "io": "输出最终动作指令（左、右、跳、滚、长按或保持）以及决策原因。"}, "ADB": {"layer": "触控执行", "title": "常驻触控管道下发操作", "metric": "4.0 ms", "metricSub": "省去反复重连开销 · 支持精准长按", "role": "保持一条常驻通信通道直接往模拟器发送滑动手势；到了峡谷藤蔓段，自动切换成「按住 560 毫秒、松手 380 毫秒」的定时摆荡节拍。", "io": "把决策指令转化为游戏里的真实触控动作。"}, "BBOX": {"layer": "复盘闭环", "title": "撞车回放与 21 项边界回归测试", "metric": "140 帧 + 21 测", "metricSub": "每次撞车自动留影 · 0.08 秒全绿验收", "role": "程序在内存中持续滚动保存最近 140 帧原图和感知叠加图。一旦撞车立刻打包留证，查明原因修好后写成自动化边界测试，保证改新逻辑不撞回旧坑。", "io": "把实机长跑暴露出的边界问题，持续转化为稳定的规则与增量训练样本。"}}, "archTrace": [{"visited": [], "cur": "MUMU", "edge": null, "caption": "第 1 步：后台以 52.7 帧/秒无遮挡读取 540×960 游戏画面。"}, {"visited": ["MUMU"], "cur": "YOLO", "edge": {"src": "MUMU", "dst": "YOLO"}, "caption": "第 2 步：YOLO26n 用 2.0 ms 找出画面中全部障碍、道具、金币和熊大姿态。"}, {"visited": ["MUMU", "YOLO"], "cur": "HOUGH", "edge": {"src": "MUMU", "dst": "HOUGH"}, "caption": "第 3 步：透视赛道线实时标定左、中、右三道边界，知道每个障碍挡在哪条道。"}, {"visited": ["MUMU", "YOLO", "HOUGH"], "cur": "BRAIN", "edge": {"src": "YOLO", "dst": "BRAIN"}, "caption": "第 4 步：决策大脑融合目标与车道信息，0.1 ms 内按五级优先级选出最优动作。"}, {"visited": ["MUMU", "YOLO", "HOUGH", "BRAIN"], "cur": "ADB", "edge": {"src": "BRAIN", "dst": "ADB"}, "caption": "第 5 步：常驻触控管道 4 ms 送出滑动或长按指令，全链路延迟约 26 ms。"}, {"visited": ["MUMU", "YOLO", "HOUGH", "BRAIN", "ADB"], "cur": "BBOX", "edge": {"src": "BRAIN", "dst": "BBOX"}, "caption": "第 6 步：撞车自动保留前 140 帧双轨回放，问题修好即写入 21 项回归测试。"}], "hitlNodes": {"SEED": {"title": "1. 种子冷启动", "metric": "首批基础障碍", "desc": "先手工标出最致命的木障、挖掘机、滚木、土坑与基础道具，快速跑通第一版自动避障。"}, "HELPER": {"title": "2. 小模型辅助预标", "metric": "省去 80% 重复画框", "desc": "用少量样本先训一个轻量预标模型，专门给历史素材自动框出熊大的三种姿态和密密麻麻的金币。"}, "HUMAN": {"title": "3. 人工只精修 114 帧", "metric": "114 帧高质量真值", "desc": "人不再从零画框，只需用快捷键工具快速删错框、补漏掉的侧面旋转金币、剔除熊大倒地废帧。"}, "PSEUDO": {"title": "4. 高置信自动扩增", "metric": "+590 帧历史画面", "desc": "用精修后的模型去跑 590 帧历史素材，筛出高置信预测框合并进训练集，凑齐 704 帧全量数据。"}, "V6": {"title": "5. 终版 16 类感知模型", "metric": "mAP50 = 0.926", "desc": "在本地显卡上收敛至平均精度 92.6%、查准率 94.6%，单帧推理仅 2.0 毫秒。"}, "LIVE": {"title": "6. 实机长跑发现新场景", "metric": "最远 10,375 米", "desc": "让模型自己长跑冲进海滩、弯道林荫、悬索桥和浅海，把实验室静态数据里没见过的疑难帧带回下一轮补标。"}}, "decisionScenarios": [{"id": "boost_excavator", "label": "01 海滩老虎接挖掘机连环避让", "tier": "第四级 · 远距提前换道", "action": "提前右切连换两道（左道 → 右道）", "img": "assets/run_7180_combo_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2"], "cur": "T2_ACT", "edge": {"src": "T2", "dst": "T2_ACT"}, "scene": "7,180 米海滩木栈道：中右道刚错开老虎，正前方一二道又迎面冲来宽体挖掘机。", "naive": "旧版把占住一二道的宽体挖掘机误算成只挡中道，且踩加速带俯冲时容易被误锁翻滚态，来不及连续右切两道。", "ours": "加入深侧侵占判定与翻滚动作时间窗校验，识别到宽体挖掘机横跨一二道后立刻触发连续右移，从右道安全缝隙稳健穿行。"}, {"id": "river_mushroom", "label": "02 河边大蘑菇与金币陷阱", "tier": "第三级 · 战略道具保护", "action": "稳住左道不偏航（必踩大蘑菇）", "img": "assets/case_river_mushroom.webp", "visited": ["IN", "T0", "T1", "T15"], "cur": "T15_ACT", "edge": {"src": "T15", "dst": "T15_ACT"}, "scene": "前方是跳不过去的深河，左道近处是必踩的弹跳大蘑菇，关卡故意在旁边中道放了一串诱饵金币。", "naive": "旧版发现熊大已经在蘑菇道上了，就继续往下走吃币逻辑，结果最后一刻被旁边金币勾走，直接掉进河里。", "ours": "只要当前车道近处有大蘑菇，第三级直接锁定车道，屏蔽后面的吃币动作，确保稳稳踩上蘑菇飞跃深河。"}, {"id": "jump_corridor_coin", "label": "03 障碍群前保命优先兼收金币", "tier": "第五级 · 安全走廊吃币", "action": "避险优先，顺路收入整串金币", "img": "assets/run_5156_coin_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2", "T4"], "cur": "T4_ACT", "edge": {"src": "T4", "dst": "T4_ACT"}, "scene": "5,156 米海滩段：前方三道分别出现老虎与木箱，中道与右道排着一长串闪亮金币。", "naive": "如果贪心把吃币优先级抬得太高，极易冲进前方死胡同；反之若一刀切禁吃币，又会错过安全通道里的连串金币。", "ours": "吃币逻辑永远排在保命层之后，先确认目标道在安全距离内无致死墙，再优先选金币更密的安全道，避障与收币两不误。"}, {"id": "tiger_mount", "label": "04 吃到老虎蛋稳居中道", "tier": "第一级 · 特殊状态保护锁", "action": "开启 2.2 秒无敌稳态巡航", "img": "assets/run_6002_beach_ar.webp", "visited": ["IN", "T0"], "cur": "T0_LOCK", "edge": {"src": "T0", "dst": "T0_LOCK"}, "scene": "熊大刚在中道捡起老虎蛋，瞬间变身骑虎冲锋状态，一路可直接撞飞路障。", "naive": "变身瞬间脚下多出一只老虎模型，旧版把它误认成迎面扑来的野虎，导致每次吃完老虎蛋都莫名其妙往左右乱闪。", "ours": "记住刚吃老虎蛋的时间，立刻进入 2.2 秒无敌保护锁并优先识别脚下坐骑态，让熊大稳居中道一路清场。"}, {"id": "canyon_vine", "label": "05 峡谷藤蔓四连穿环过崖", "tier": "第一级 · 峡谷四段序列摆荡", "action": "四连精确序列（925 / 578 / 868 / 780 ms）", "img": "assets/run_4411_vine_ar.webp", "visited": ["IN", "T0"], "cur": "T0_VINE", "edge": {"src": "T0", "dst": "T0_VINE"}, "scene": "跑出森林踏入无路可走的悬崖深谷，必须连续抓 4 根藤蔓穿金币环荡到对岸石拱门。", "naive": "深谷里没有三条跑道也没有常规路障，固定短脉宽容易在最后撞上对岸崖壁，且第 4 根藤前画面易跳出峡谷态。", "ours": "颜色特征认出峡谷后自动回放 4 根藤蔓的精准按压与间隔序列，并在第 4 根藤前加入短暂状态桥接，实机稳定穿前 3 个金币环并稳稳落回对岸拱门。"}], "decisionNodes": {"IN": {"title": "感知融合输入", "detail": "汇总 16 类目标框、三条跑道边界与当前地形，筛除身后的过期框，算出每条道离最近危险的距离。"}, "T0": {"title": "第一级 · 特殊场景接管", "detail": "优先处理脱离普通三道跑酷规律的状态：峡谷藤蔓、骑虎无敌、大蘑菇高空飞跃。"}, "T0_VINE": {"title": "藤蔓定时摆荡", "detail": "不靠人工示教，固定按住 560 毫秒、松手 380 毫秒连续摆荡，实机完整越过深谷。"}, "T0_LOCK": {"title": "坐骑与腾空保护锁", "detail": "吃老虎蛋后 2.2 秒禁乱换道；踩蘑菇升空防止树叶挡视野时乱滑，看到熊大落地奔跑立即提前解锁。"}, "T1": {"title": "第二级 · 贴脸保命避障", "detail": "判断当前跑道是否马上要撞墙、撞挖掘机、撞跨道巨石，或已到达起跳与翻滚触发点。"}, "T1_ACT": {"title": "立即避险动作", "detail": "优先切向安全邻道；从左道跨到右道前先检查中道是否挡路，土坑起跳时机经过实机微调杜绝早跳。"}, "T15": {"title": "第三级 · 战略道具抢吃", "detail": "按保命收益排序：断崖滑翔翼 > 全屏变金币宝箱 > 无敌老虎蛋 > 高跳大蘑菇，仅在路径安全时去吃。"}, "T15_ACT": {"title": "安全切道与蘑菇护道", "detail": "已对准近距大蘑菇时直接锁道，防止被旁道诱饵金币勾走而掉进深河。"}, "T2": {"title": "第四级 · 远距提前换道", "detail": "在挖掘机和扑面野虎还离得较远时就提前避开，留出充裕反应时间。"}, "T2_ACT": {"title": "同等安全优先吃币道", "detail": "当左右两边一样安全时，不再机械固定往左躲，而是自动挑选金币更多的一侧。"}, "T4": {"title": "第五级 · 安全走廊吃币", "detail": "最低优先级收益层：只要目标道没有致死障碍，主动对齐整串金币。"}, "T4_ACT": {"title": "边避障边连吃金币", "detail": "把单局实机金币从早期百来枚提升到 1,811 枚，同时没有增加撞车风险。"}, "STAY": {"title": "保持当前车道", "detail": "脚下安全且没有更划算的选择，减少多余滑动，让画面与定位更稳。"}}, "crashCases": [{"no": "01", "short": "老虎接挖掘机连环夹击", "tag": "深侧侵占与防误锁", "title": "7,180 米躲过中右道老虎后，宽体挖掘机横压一二道未能及时双右切", "img": "assets/run_7180_combo_ar.webp", "cap": "7,180 米海滩实机留影 · 刚避开右侧老虎（0.82），前方一二道迎面冲来大型挖掘机（0.89）", "what": "接连几局倒在同一类连环组合上：熊大先切入左道避开老虎，随后迎面冲来的宽体挖掘机横跨一二两道，旧版没及时连续右滑两道而撞上。", "why": "一方面按中心点算车道容易把深侵左道的挖掘机误标为单占中道；另一方面加速俯冲偶发误判翻滚态，也会锁死提前换道。", "fix": "新增挖掘机深侧侵占阈值与翻滚时间窗校验（仅在下滑指令后 1 秒内生效），一二道同时受阻时果断触发连续右移。", "result": "已写入 21 项回归测试，老虎与宽体挖掘机连环组合稳定提前切道避险。"}, {"no": "02", "short": "河边蘑菇被金币勾偏", "tag": "优先级冲突", "title": "深河断崖前贪吃旁道诱饵金币，错失必踩大蘑菇坠河", "img": "assets/case_river_mushroom.webp", "cap": "崩前实机留影 · 左道近处大蘑菇 vs 中道诱饵金币串，前方为不可跨越深河", "what": "前方是一条跳不过去的宽河，熊大原本已经正对左道的大蘑菇，却在最后一刻突然往中道滑了一下，直接坠河结束。", "why": "旧逻辑发现熊大已经站在蘑菇道上时，没有明确「保持不动」，而是把控制权交给了后面的吃币层，结果低优先级的金币把熊大拉偏了。", "fix": "在第三级道具层新增「蘑菇护道」规则：只要当前道近处有大蘑菇，直接锁定当前车道，屏蔽后面的吃币动作。", "result": "已写入回归测试，河边大蘑菇场景不再被旁道金币诱拐。"}, {"no": "03", "short": "沙滩蓝护栏与跨道巨石", "tag": "跨地形适配", "title": "进入阳光沙滩后跑道定位跳变，4,467 米遭遇跨两道巨石触发双左移", "img": "assets/run_4467_boulder_ar.webp", "cap": "4,467 米海滩实机留影 · 青蓝色木栈道侧护栏 + 占满两道宽度的巨石（0.90），顶栏果断执行 L2→0 双左移", "what": "跑出森林进入海滩后，贴边奔跑时偶尔分不清左右道；遇到占画面 40% 宽度的海滩巨石时，旧版以为它只挡了一条道而侧撞上去。", "why": "原来的赛道标定只认森林里的木板缝，没考虑海滩特有的青蓝色护栏；同时用单个中心点映射障碍，把超宽巨石只算在了 1 条道上。", "fix": "补充海滩青蓝护栏颜色识别来辅助定道；凡是宽度超过画面 30% 的巨石或挖掘机，按左右边缘同时占满受侵占的两条道。", "result": "修补后巨石场景直接触发双换道脱险，一路跑穿海滩并在 8,613 米自主闯入浅海关卡。"}, {"no": "04", "short": "边道透视偏差与破万米", "tag": "透视校准", "title": "三道视角下二道木箱被误判到一道，校准边道透视宽后冲破 10,375 米", "img": "assets/run_10375_ar.webp", "cap": "10,354 米实机破万留影 · 透视青线严丝合缝贴齐木板接缝，稳健错身大型挖掘机", "what": "在三道躲开二道大木箱后，偶尔看到远处三道老虎却莫名左滑撞回二道木箱；此外高空吊桥无木板接缝时旧赛道线易残留。", "why": "熊大在三道时，旁边二道的透视底边宽度推算偏窄，左青线斜穿二道木箱把它误判到了一道，算法以为二道是空的。", "fix": "把边道透视宽度从 0.40 校准到 0.52–0.62 贴齐真实木板缝，并把刚避让车道的防回跳窗拉长至 1.05 秒。", "result": "修补后三道看二道木箱 100% 定位准确，紧接着跑出 10,375 米 · 1,543 金币破万米新纪录。"}, {"no": "05", "short": "峡谷藤蔓四连穿环着陆", "tag": "序列校准", "title": "记录人工长按与松手节奏，四连摆荡稳定穿前 3 金币环落回石拱门", "img": "assets/run_4411_vine_ar.webp", "cap": "4,411 米峡谷着陆留影 · 4 根藤蔓精确序列回放 + 对岸石拱门状态桥接", "what": "早期固定短脉宽虽能过崖但容易擦着对岸山壁落地；且第 4 根藤靠近对岸绿崖时场景识别短暂掉出峡谷态，漏掉最后一荡。", "why": "第 1 根藤需要长蓄力（约 925ms）才能拉高弧线穿环，而第 4 根藤前对岸草坡入镜导致颜色分类短暂切为未知态。", "fix": "新增鼠标长按节拍记录器锁定 4 根藤的精准按压与间隔序列，并在 1.35 秒内桥接未知态完成最后一荡。", "result": "连续多局稳定 100% 吃满前三个金币环并稳稳落回对岸石拱门继续冲刺。"}], "galleryItems": [{"id": "split10375", "kind": "split", "mile": "10,375 m", "short": "双屏破万实录", "badge": "破万米双屏对照", "title": "10,375 米 · 1,543 金币：左侧原生画面，右侧实时感知与决策", "desc": "左边是模拟器原始奔跑画面，右上角破万里程与金币 100% 清晰无遮挡；右边同步叠出 YOLO26n 识别框、严丝合缝的青色透视三道线与顶栏动作状态，每一帧看见了什么、为什么这么走一目了然。", "leftImg": "assets/run_10375_raw.webp", "rightImg": "assets/run_10375_ar.webp", "thumb": "assets/run_10375_ar.webp", "highlights": ["后台显存直读 52.7 帧/秒，模拟器放到后台也不影响识别", "状态栏外置在游戏画面上方，右上角破万分数 100% 无遮挡", "单局连续 81 次有效避障与道具决策，最终创下 10,375 米纪录"]}, {"id": "g8613", "kind": "single", "mile": "8,613 m", "short": "浅海关卡突破", "badge": "跨地形泛化", "title": "浅海素材尚未入库训练，自主冲进 8,613 米海洋赛道", "desc": "浅海关卡此前仅采了少量原始截帧、尚未纳入 704 帧训练集中。得益于把「认物体」与「定跑道」做了解耦，即便脚下从木栈道变成蓝色海浪，依然自动识别 ocean 场景并推进至 8,613 米 / 1,010 金币。", "primary": "assets/run_8613_ocean_raw.webp", "alt": "assets/run_8613_ocean_ar.webp", "primaryLbl": "实机原图", "altLbl": "感知叠加", "thumb": "assets/run_8613_ocean_raw.webp"}, {"id": "g7619", "kind": "single", "mile": "7,619 m", "short": "弯道林荫新图", "badge": "远端地形解锁", "title": "7,619 米 · 1,422 金币，稳定穿越首次解锁的弯曲森林跑道", "desc": "长跑突破 7,500 米后进入曲率明显变化的林荫弯道，透视标定与目标检测依然稳定锁定路障与沿弯道排布的金币串，稳步迈向万米大关。", "primary": "assets/run_7619_curve_raw.webp", "alt": "assets/run_7619_curve_ar.webp", "primaryLbl": "实机原图", "altLbl": "感知叠加", "thumb": "assets/run_7619_curve_raw.webp"}, {"id": "g6748", "kind": "single", "mile": "6,748 m", "short": "海滩蓝护栏实战", "badge": "地形适配", "title": "精准适配海滩青蓝护栏，应对「二道老虎 + 挖掘机」复合模板", "desc": "针对阳光沙滩高亮度木栈道补充青蓝护栏辅助定道，并修复大型挖掘机跨道侵入判定，稳定通过高频复合关卡模板。", "primary": "assets/run_6748_beach_ar.webp", "alt": "assets/run_6748_beach_raw.webp", "primaryLbl": "感知叠加", "altLbl": "实机原图", "thumb": "assets/run_6748_beach_ar.webp"}, {"id": "g6002", "kind": "single", "mile": "6,002 m", "short": "三道精准贴线", "badge": "边道透视校准", "title": "6,002 米 · 1,141 金币，三道透视青线严丝合缝卡齐木板缝", "desc": "校准边道透视宽度后，熊大贴着右侧海滩蓝护栏飞奔时，左侧两条青线与真实木板接缝完全重合，彻底根治三道误判二道障碍的问题。", "primary": "assets/run_6002_beach_ar.webp", "alt": "assets/run_6002_beach_raw.webp", "primaryLbl": "感知叠加", "altLbl": "实机原图", "thumb": "assets/run_6002_beach_ar.webp"}, {"id": "g5573", "kind": "single", "mile": "7,180 m", "short": "海滩老虎挖掘机连环", "badge": "复杂组合避让", "title": "7,180 米海滩木栈道，老虎与宽体挖掘机同屏精准定位", "desc": "将 38px 监控栏外置于画面顶部，完整保留右上角里程与金币数字，同屏呈现老虎（0.82）、挖掘机（0.89）与青色透视赛道线。", "primary": "assets/run_7180_combo_ar.webp", "alt": "assets/run_7180_combo_raw.webp", "primaryLbl": "感知叠加", "altLbl": "实机原图", "thumb": "assets/run_7180_combo_ar.webp"}, {"id": "g4467", "kind": "single", "mile": "4,467 m", "short": "跨道巨石双左移", "badge": "宽障碍跨道判定", "title": "4,467 米 · 1,161 币，识别跨两道海滩巨石果断执行双左移", "desc": "顶部实时状态栏清晰记录 L2→0 双左移决策，跨道宽度判定把超大圆石同时映射到中右两道，瞬间脱险并保持高金币收益。", "primary": "assets/run_4467_boulder_ar.webp", "alt": "assets/run_4467_boulder_raw.webp", "primaryLbl": "感知叠加", "altLbl": "实机原图", "thumb": "assets/run_4467_boulder_ar.webp"}, {"id": "g4411", "kind": "single", "mile": "4,411 m", "short": "峡谷藤蔓通关", "badge": "四连穿环着陆", "title": "记录人工黄金节拍，四连摆荡稳稳落回对岸石拱门", "desc": "采用 4 根藤蔓精确序列（925 / 578 / 868 / 780 ms）搭配对岸石拱门状态桥接，实机稳定吃满前 3 个金币环并平稳落回跑道。", "primary": "assets/run_4411_vine_raw.webp", "alt": "assets/run_4411_vine_ar.webp", "primaryLbl": "实机原图", "altLbl": "感知叠加", "thumb": "assets/run_4411_vine_raw.webp"}]};
+  const DATA = {"slides": [{"id": "p01", "group": "开篇成果", "label": "熊大快跑 · 实时视觉自动机", "tag": "破万成果"}, {"id": "p02", "group": "路线取舍", "label": "四大流派与视觉解耦状态机", "tag": "流派对比"}, {"id": "p02b", "group": "路线取舍", "label": "工程选型心法：为什么不走 RL？", "tag": "务实心法"}, {"id": "p03", "group": "核心闭环", "label": "实机跑酷 × 智能体自修双闭环", "tag": "双闭环"}, {"id": "p04", "group": "核心闭环", "label": "渐进式人机协同标注与评测", "tag": "数据飞轮"}, {"id": "p05", "group": "核心闭环", "label": "五级决策大脑实战推演", "tag": "决策树"}, {"id": "p08", "group": "局限与开源", "label": "实践收获、局限与现场演示", "tag": "开源演示"}], "archNodes": {"MUMU": {"layer": "内圈 · 后台抓帧", "title": "后台显存直读模拟器画面", "metric": "52.7 帧/秒", "metricSub": "约 18.9 ms / 帧 · 窗口切后台也能读图", "role": "直接从 MuMu 模拟器显存通道读取 540×960 竖屏画面，不抢电脑前台鼠标，窗口被遮挡也不影响运行。", "io": "把无遮挡原图同步送给 YOLO 识图与传统几何/场景识别。"}, "YOLO": {"layer": "内圈 · 唯一神经网络", "title": "YOLO26n 16 类目标与姿态识别", "metric": "2.0 ms", "metricSub": "5.22 MB 轻模型 · 验证集精度 92.6%", "role": "运行时唯一的深度学习模型：一次前向框出障碍物、强力道具、旋转金币，以及熊大奔跑、腾空、翻滚三种姿态。", "io": "输出画面中全部目标的位置、类别与置信度。"}, "GEO": {"layer": "内圈 · 传统视觉几何", "title": "透视三车道标定 + 关卡颜色判别", "metric": "1.0 ms", "metricSub": "零额外神经网络 · 经典 CV 算法", "role": "靠木板接缝与海滩青蓝护栏实时画出左中右三条跑道；同时靠画面色域占比一眼认出森林、峡谷藤蔓、浅海或结算弹窗。", "io": "把 2D 像素框翻译成「物体在第几条道、当前处于什么关卡」。"}, "FSM": {"layer": "内圈 · 状态机决策", "title": "五级优先级状态机大脑", "metric": "0.1 ms", "metricSub": "白盒确定性逻辑 · 每帧有据可查", "role": "结合动作时间窗过滤误判后，严格按「特殊场景 > 贴脸保命 > 战略道具 > 远距预判 > 顺路吃币」逐级拍板。", "io": "输出具体操控指令（左/右/跳/滚/长按或保持）与决策理由。"}, "ADB": {"layer": "内圈 · 触控执行", "title": "常驻 ADB 触控管道下发操作", "metric": "4.0 ms", "metricSub": "低延迟滑动 + 四连藤蔓精准长按", "role": "保持常驻触控通道发送滑动；遇到峡谷深谷时自动回放 4 根藤蔓的精准按压与松手节拍（925/578/868/780 ms）。", "io": "将决策转为游戏内真实手势；一旦撞车立刻触发外圈黑匣子。"}, "BBOX": {"layer": "外圈 · 事故黑匣子", "title": "撞车自动留存死前 140 帧与决策日志", "metric": "前 140 帧", "metricSub": "原图 + 感知叠加图 + 逐帧决策日志", "role": "程序在内存中滚动缓存最近约 5 秒画面；一旦判定撞车结束，立刻落盘保存死前全过程证据，不靠人肉盯屏复现。", "io": "把完整事故现场交给后台 AI 智能体做根因排查。"}, "AGENT": {"layer": "外圈 · 智能体定时巡检与自修", "title": "AI 智能体定闹钟排查日志并修补单测", "metric": "21 项全绿", "metricSub": "定时唤醒 → 看死前图改逻辑 → 跑通单测", "role": "智能体在后台挂好闹钟定时巡检：一旦发现翻车，直接读日志看死前截图定位根因，精准修补逻辑并写进 21 项边界回归测试防复发。", "io": "全部测试通过后，通知沙箱停旧启新，进入下一轮自动长跑验证。"}, "LAUNCH": {"layer": "外圈 · 沙箱自动启停", "title": "AI 智能体在沙箱内自动停旧启新", "metric": "全自动闭环", "metricSub": "启动 → 实机长跑 → 排查 → 修复 → 热重启", "role": "智能体直接在沙箱内启动、监控与关闭自动机脚本，无需人肉守在电脑前反复重开，持续自循环打磨出 10,375 米纪录。", "io": "拉起内圈后台抓帧与实时跑酷链路。"}}, "archTrace": [{"visited": [], "cur": "LAUNCH", "edge": null, "caption": "第 1 步：AI 智能体在沙箱内自动启动跑酷脚本，开启无人值守长跑。"}, {"visited": ["LAUNCH"], "cur": "MUMU", "edge": {"src": "LAUNCH", "dst": "MUMU"}, "caption": "第 2 步：后台以 52.7 FPS 无遮挡直读模拟器画面，不抢电脑前台。"}, {"visited": ["LAUNCH", "MUMU"], "cur": "YOLO", "edge": {"src": "MUMU", "dst": "YOLO"}, "caption": "第 3 步：唯一神经网络 YOLO26n 用 2.0 ms 框出 16 类目标与熊大三态。"}, {"visited": ["LAUNCH", "MUMU", "YOLO"], "cur": "GEO", "edge": {"src": "MUMU", "dst": "GEO"}, "caption": "第 4 步：传统几何标出青色三道边界，颜色特征判别森林/峡谷/浅海。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO"], "cur": "FSM", "edge": {"src": "YOLO", "dst": "FSM"}, "caption": "第 5 步：五级状态机 0.1 ms 内按「保命 > 道具 > 预判 > 吃币」拍板。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM"], "cur": "ADB", "edge": {"src": "FSM", "dst": "ADB"}, "caption": "第 6 步：常驻触控管道下发滑动或四连藤蔓长按，全链路约 26 ms。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB"], "cur": "BBOX", "edge": {"src": "FSM", "dst": "BBOX"}, "caption": "第 7 步：实机一旦撞车，黑匣子自动存下死前 140 帧与完整决策日志。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB", "BBOX"], "cur": "AGENT", "edge": {"src": "BBOX", "dst": "AGENT"}, "caption": "第 8 步：AI 智能体按闹钟自动醒来，看死前截图改逻辑、补 21 项单测并通知沙箱热重启！"}], "hitlNodes": {"S1": {"title": "1. 冷启动种子集", "metric": "~200 帧起手", "desc": "先从基础跑酷视频采集约 200 帧核心画面，覆盖最致命的木障、挖掘机、滚木、土坑与基础道具，跑通第一版识别。"}, "S2": {"title": "2. 多模态大模型预筛与初标", "metric": "智能化冷启动", "desc": "借助多模态理解能力强的模型筛选高质量截图、剔除无效过场帧，并自动给出初步标注框，大幅减轻纯手画负担。"}, "S3": {"title": "3. 人工审核与精修", "metric": "确立金标准", "desc": "人工快速核对初标，修齐紧贴轮廓、补全侧面旋转金币与熊大跑/跳/滚三态，并删掉撞倒大笑等干扰废帧。"}, "S4": {"title": "4. 本地小模型批标 + 人工复核", "metric": "省去 80% 重复画框", "desc": "把人工精修的金标准喂给本地小模型自动批量预标剩余几百帧素材，人工只需抽检复核是否吻合心意，再将高置信样本并入训练集。"}, "S6": {"title": "5. 渐进微调（v1 → v6）", "metric": "704 帧 16 类 · mAP 92.6%", "desc": "数据不是一蹴而就，而是从两百余帧滚动扩充到 704 帧、6 个版本持续微调，最终达到 92.6% 平均精度与 2.0 ms 推理速度。"}, "S7": {"title": "6. 实机长跑捕获新场景新道具", "metric": "持续发现盲区", "desc": "模型跑得越远，越会撞见阳光沙滩、跨道巨石、新道具和弯曲林荫道；新画面自动回流进下一轮多模态初筛与增量微调。"}}, "decisionScenarios": [{"id": "boost_excavator", "label": "01 海滩老虎接挖掘机连环避让", "tier": "第四级 · 远距提前换道", "action": "提前右切连换两道（左道 → 右道）", "img": "assets/run_7180_combo_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2"], "cur": "T2_ACT", "edge": {"src": "T2", "dst": "T2_ACT"}, "scene": "7,180 米海滩木栈道：刚从左道错开右侧老虎，正前方一二道又迎面冲来宽体挖掘机。", "naive": "如果只按单个中心点映射障碍，容易把占住两道的宽体挖掘机误算成只挡一条道；且加速俯冲若被当成翻滚锁死换道，就会来不及连续右切两道。", "ours": "采用边缘侵占跨道判定 + 1 秒翻滚动作时间窗校验：确认宽体挖掘机横压一二道后立刻触发连续右移，从右道安全缝隙稳健穿行。"}, {"id": "river_mushroom", "label": "02 河边大蘑菇与金币陷阱", "tier": "第三级 · 战略道具保护", "action": "稳住左道不偏航（必踩大蘑菇）", "img": "assets/case_river_mushroom.webp", "visited": ["IN", "T0", "T1", "T15"], "cur": "T15_ACT", "edge": {"src": "T15", "dst": "T15_ACT"}, "scene": "前方是跳不过去的深河，左道近处是必踩的弹跳大蘑菇，关卡故意在旁边中道放了一串诱饵金币。", "naive": "如果在道具层发现角色已在蘑菇道上就直接放行给后面的吃币层，低优先级的旁道金币就会在最后一刻把角色拉偏，直接坠河。", "ours": "在第三级设置「蘑菇近距护道锁」：只要当前车道近处有大蘑菇，直接锁定保持当前车道并屏蔽吃币层，确保稳稳弹跃深河。"}, {"id": "jump_corridor_coin", "label": "03 障碍群前保命优先兼收金币", "tier": "第五级 · 安全走廊吃币", "action": "避险优先，顺路收入整串金币", "img": "assets/run_5156_coin_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2", "T4"], "cur": "T4_ACT", "edge": {"src": "T4", "dst": "T4_ACT"}, "scene": "5,156 米海滩段：前方三道分布着老虎与木箱，中道与右道排着一长串闪亮金币。", "naive": "若把吃币权重抬得过高，程序极易冲进前方死胡同；反之若一刀切禁止吃币，又会白白错过安全通道里的成串金币。", "ours": "吃币永远处于最低优先级：必须先确认目标道在安全距离内无致死障碍，再优先选择金币更密的安全道，避障与收币兼得。"}, {"id": "tiger_mount", "label": "04 吃到老虎蛋稳居中道", "tier": "第一级 · 特殊状态保护锁", "action": "开启 2.2 秒无敌稳态巡航", "img": "assets/run_6002_beach_ar.webp", "visited": ["IN", "T0"], "cur": "T0_LOCK", "edge": {"src": "T0", "dst": "T0_LOCK"}, "scene": "熊大在中道捡起老虎蛋，瞬间变身骑虎冲锋状态，一路可直接撞飞路障。", "naive": "变身瞬间脚下会多出一只老虎模型，如果缺乏状态记忆，检测器很容易把它误判成迎面扑来的野虎，导致角色吃完道具反而左右乱闪。", "ours": "记录拾取老虎蛋的时间戳，自动激活 2.2 秒无敌保护锁并忽略脚下坐骑框，让角色稳居中道一路清场。"}, {"id": "canyon_vine", "label": "05 峡谷藤蔓四连穿环过崖", "tier": "第一级 · 峡谷四段序列摆荡", "action": "四连精确序列（925 / 578 / 868 / 780 ms）", "img": "assets/run_4411_vine_ar.webp", "visited": ["IN", "T0"], "cur": "T0_VINE", "edge": {"src": "T0", "dst": "T0_VINE"}, "scene": "跑出森林踏入无路可走的悬崖深谷，必须连续抓 4 根藤蔓穿金币环荡到对岸石拱门。", "naive": "深谷里没有三条跑道也没有常规路障，固定短脉宽容易擦墙落地，且第 4 根藤靠近对岸绿坡时画面色域变化易短暂切出峡谷状态。", "ours": "颜色特征识别进入峡谷后自动回放实机校准的 4 根藤蔓按压与间隔序列，并在第 4 根藤前加入 1.35 秒状态桥接，稳穿前 3 个金币环落回对岸拱门。"}], "decisionNodes": {"IN": {"title": "感知融合输入", "detail": "汇总 16 类目标框、三条跑道边界与当前地形，筛除身后的过期框，算出每条道离最近危险的距离。"}, "T0": {"title": "第一级 · 特殊场景接管", "detail": "优先处理脱离普通三道跑酷规律的状态：峡谷藤蔓、骑虎无敌、大蘑菇高空飞跃。"}, "T0_VINE": {"title": "四连藤蔓精确摆荡", "detail": "回放实机校准的 4 段长按与松手序列（925/578/868/780 ms）加对岸石拱门桥接，稳定穿过前 3 个金币环并平稳着陆。"}, "T0_LOCK": {"title": "坐骑与腾空保护锁", "detail": "吃老虎蛋后 2.2 秒禁乱换道；踩蘑菇升空防止树叶挡视野时乱滑，看到熊大落地奔跑立即提前解锁。"}, "T1": {"title": "第二级 · 贴脸保命避障", "detail": "判断当前跑道是否马上要撞墙、撞挖掘机、撞跨道巨石，或已到达起跳与翻滚触发点。"}, "T1_ACT": {"title": "立即避险动作", "detail": "优先切向安全邻道；从左道跨到右道前先检查中道是否挡路，土坑起跳时机经人工数据校准杜绝早跳。"}, "T15": {"title": "第三级 · 战略道具抢吃", "detail": "按保命收益排序：断崖滑翔翼 > 全屏变金币宝箱 > 无敌老虎蛋 > 高跳大蘑菇，仅在路径安全时去吃。"}, "T15_ACT": {"title": "安全切道与蘑菇护道", "detail": "已对准近距大蘑菇时直接锁道，防止被旁道诱饵金币勾走而掉进深河。"}, "T2": {"title": "第四级 · 远距提前换道", "detail": "在挖掘机和扑面野虎还离得较远时就提前避开，留出充裕反应时间。"}, "T2_ACT": {"title": "同等安全优先吃币道", "detail": "当左右两边一样安全时，不再机械固定往左躲，而是自动挑选金币更多的一侧。"}, "T4": {"title": "第五级 · 安全走廊吃币", "detail": "最低优先级收益层：只要目标道没有致死障碍，主动对齐整串金币。"}, "T4_ACT": {"title": "边避障边连吃金币", "detail": "在保命优先级不变的前提下，实现单局最高 1,811 枚金币的顺路收益。"}, "STAY": {"title": "保持当前车道", "detail": "脚下安全且没有更划算的选择，减少多余滑动，让画面与定位更稳。"}}};
   const slides = DATA.slides;
   const slideEls = slides.map(s => document.getElementById("slide-" + s.id));
   const tbSlideNo = document.getElementById("tbSlideNo");
@@ -2183,10 +1944,6 @@ window.AOSCasePicker = (function () {
 
     if (meta.id === "p03" || meta.id === "p04" || meta.id === "p05") {
       footHint.textContent = "图内支持滚轮缩放与左键拖拽 · 点击节点看详情 · ← / → 翻页";
-    } else if (meta.id === "p06") {
-      footHint.textContent = "点击左侧或按数字键 1–5 切换案例 · 点击截图放大 · ← / → 翻页";
-    } else if (meta.id === "p07") {
-      footHint.textContent = "点击底部胶片切换 8 组实机里程碑 · 点击画面放大 · ← / → 翻页";
     } else {
       footHint.textContent = "← / → 翻页 · 悬停右上角或按 M 展开目录 · 点击图片放大";
     }
@@ -2212,8 +1969,6 @@ window.AOSCasePicker = (function () {
       e.preventDefault(); goTo(0);
     } else if (e.key === "End") {
       e.preventDefault(); goTo(slides.length - 1);
-    } else if (slides[currentIdx].id === "p06" && e.key >= "1" && e.key <= "5") {
-      selectCrashCase(Number(e.key) - 1);
     }
   });
 
@@ -2303,21 +2058,38 @@ window.AOSCasePicker = (function () {
     if (box) openLightbox(box.getAttribute("data-zoom-src"), box.getAttribute("data-zoom-cap"));
   });
 
-  // 6. P01 Cover Specimen Switcher
+  // 6. P01 Cover Specimen Switcher (+ silent optional short demo video)
   const coverTabs = document.getElementById("coverTabs");
   const coverImg = document.getElementById("coverImg");
+  const coverVideo = document.getElementById("coverVideo");
+  const coverVideoTab = document.getElementById("coverVideoTab");
   const coverCap = document.getElementById("coverCap");
   const coverStage = document.getElementById("coverStage");
+  if (coverVideo && coverVideoTab) {
+    coverVideo.addEventListener("loadedmetadata", () => {
+      coverVideoTab.hidden = false;
+    });
+  }
   coverTabs.addEventListener("click", e => {
     const btn = e.target.closest(".u-tab");
     if (!btn) return;
     coverTabs.querySelectorAll(".u-tab").forEach(b => b.classList.toggle("on", b === btn));
-    const src = btn.dataset.cimg;
     const txt = btn.dataset.ctext;
-    coverImg.src = src;
     coverCap.textContent = txt;
-    coverStage.setAttribute("data-zoom-src", src);
-    coverStage.setAttribute("data-zoom-cap", txt);
+    if (btn.dataset.cvideo) {
+      coverImg.style.display = "none";
+      coverVideo.style.display = "block";
+      coverStage.removeAttribute("data-zoom-src");
+      coverStage.style.cursor = "default";
+    } else {
+      if (coverVideo) { coverVideo.pause(); coverVideo.style.display = "none"; }
+      coverImg.style.display = "block";
+      const src = btn.dataset.cimg;
+      coverImg.src = src;
+      coverStage.setAttribute("data-zoom-src", src);
+      coverStage.setAttribute("data-zoom-cap", txt);
+      coverStage.style.cursor = "zoom-in";
+    }
   });
 
   // 7. P03 Architecture Mermaid + Step Trace
@@ -2389,23 +2161,23 @@ window.AOSCasePicker = (function () {
   const P04_MEDIA = {
     results: {
       src: "assets/metric_v6_results.webp",
-      cap: "YOLO26n 16 类训练与验证曲线",
-      note: "<strong>训练收敛平稳：</strong>定位误差与分类误差单调下降，验证集 mAP50 在 704 帧 16 类上稳定达到 92.6%，查准率 94.6%。"
+      cap: "整体训练收敛曲线（看学习过程稳不稳）",
+      note: "<strong>看整体学得稳不稳：</strong>横轴是训练轮数（1→73 轮），训练集和验证集误差同步平滑下降、mAP50 在第 58 轮达峰 0.931，说明模型学得很稳，没有死记硬背过拟合。"
     },
     pr: {
       src: "assets/metric_v6_pr.webp",
-      cap: "16 类 Precision-Recall 曲线（总体 mAP50 = 92.6%）",
-      note: "<strong>关键目标接近满分：</strong>滑翔翼、宝箱、老虎蛋和土坑均达 0.995，熊大奔跑 0.985、腾空 0.977、木障 0.972、挖掘机 0.956。"
+      cap: "16 类 Precision-Recall 曲线（看每个类别是否偏科）",
+      note: "<strong>看 16 个类别谁满分、谁偏科：</strong>滑翔翼、宝箱、老虎蛋和土坑均达 0.995，熊大奔跑 0.985、木障 0.972、挖掘机 0.956；仅滚木（0.564）因样本少且常被金币遮挡稍弱。"
     },
     cm: {
       src: "assets/metric_v6_cm.webp",
-      cap: "16 类验证集混淆矩阵",
-      note: "<strong>分类边界清晰：</strong>极少数滚木漏检源于滚木被前方一串金币挡住，已在决策层通过安全起跳余量兜底。"
+      cap: "16 类验证集混淆矩阵（看有没有把 A 认错成 B）",
+      note: "<strong>看有没有认错亲戚：</strong>主对角线越深蓝代表认得越准（几乎全在 0.90–1.00）；仅最右背景列偶有反光被误框成金币，因吃币优先级放最后，绝不影响保命。"
     },
     val0: {
       src: "assets/metric_v6_val0.webp",
-      cap: "验证集多目标实测预测图",
-      note: "<strong>复杂画面稳健检出：</strong>同一帧里同时出现障碍、密集旋转金币和奔跑熊大时，识别框紧贴轮廓且置信度普遍超过 0.85。"
+      cap: "验证集多目标实测预测图（真实画面验框）",
+      note: "<strong>真实画面一眼验货：</strong>同一帧里同时出现障碍、密集旋转金币和奔跑熊大时，预测框紧贴轮廓且置信度普遍超过 0.85。"
     }
   };
 
@@ -2478,93 +2250,7 @@ window.AOSCasePicker = (function () {
   });
   applyScenario(activeScenId);
 
-  // 10. P06 Single-Screen Crash Case Switcher
-  function selectCrashCase(idx) {
-    const c = DATA.crashCases[idx] || DATA.crashCases[0];
-    document.querySelectorAll("#p06Rail .case-rail-btn").forEach((b, i) => b.classList.toggle("on", i === idx));
-    document.getElementById("p06Img").src = c.img;
-    document.getElementById("p06ImgBox").setAttribute("data-zoom-src", c.img);
-    document.getElementById("p06ImgBox").setAttribute("data-zoom-cap", c.cap);
-    document.getElementById("p06Cap").textContent = c.cap;
-    document.getElementById("p06No").textContent = `案例 ${c.no}`;
-    document.getElementById("p06Tag").textContent = c.tag;
-    document.getElementById("p06Title").textContent = c.title;
-    document.getElementById("p06What").textContent = c.what;
-    document.getElementById("p06Why").textContent = c.why;
-    document.getElementById("p06Fix").textContent = c.fix;
-    document.getElementById("p06Res").textContent = c.result;
-  }
-  document.getElementById("p06Rail").addEventListener("click", e => {
-    const btn = e.target.closest(".case-rail-btn");
-    if (btn) selectCrashCase(Number(btn.dataset.cidx));
-  });
-
-  // 11. P07 Single-Screen Gallery + Filmstrip + Silent Video Detection
-  let videoReady = false;
-  const demoVideo = document.getElementById("demoVideo");
-  const p07VideoStage = document.getElementById("p07VideoStage");
-  const p07SplitView = document.getElementById("p07SplitView");
-  const p07SingleView = document.getElementById("p07SingleView");
-
-  let activeGalIdx = 0;
-  let activeGalMode = "primary";
-
-  function renderGalleryItem(idx, mode) {
-    activeGalIdx = idx;
-    const item = DATA.galleryItems[idx] || DATA.galleryItems[0];
-    document.querySelectorAll("#p07Strip .film-btn").forEach((b, i) => b.classList.toggle("on", i === idx));
-
-    if (item.kind === "split") {
-      p07SingleView.hidden = true;
-      if (videoReady) {
-        p07SplitView.hidden = true;
-        p07VideoStage.classList.add("ready");
-      } else {
-        p07VideoStage.classList.remove("ready");
-        p07SplitView.hidden = false;
-      }
-      return;
-    }
-
-    p07SplitView.hidden = true;
-    p07VideoStage.classList.remove("ready");
-    p07SingleView.hidden = false;
-
-    activeGalMode = mode || "primary";
-    const src = activeGalMode === "alt" ? item.alt : item.primary;
-    document.getElementById("p07SingleImg").src = src;
-    document.getElementById("p07SingleBox").setAttribute("data-zoom-src", src);
-    document.getElementById("p07SingleBox").setAttribute("data-zoom-cap", `${item.mile} · ${item.title}`);
-    document.getElementById("p07SingleBadge").textContent = item.badge;
-    document.getElementById("p07SingleMile").textContent = item.mile;
-    document.getElementById("p07SingleTitle").textContent = item.title;
-    document.getElementById("p07SingleDesc").textContent = item.desc;
-
-    const tabA = document.getElementById("p07TabA");
-    const tabB = document.getElementById("p07TabB");
-    tabA.textContent = item.primaryLbl;
-    tabB.textContent = item.altLbl;
-    tabA.classList.toggle("on", activeGalMode === "primary");
-    tabB.classList.toggle("on", activeGalMode === "alt");
-  }
-
-  document.getElementById("p07Strip").addEventListener("click", e => {
-    const btn = e.target.closest(".film-btn");
-    if (btn) renderGalleryItem(Number(btn.dataset.gidx), "primary");
-  });
-  document.getElementById("p07SingleTabs").addEventListener("click", e => {
-    const btn = e.target.closest(".u-tab");
-    if (btn) renderGalleryItem(activeGalIdx, btn.dataset.smode);
-  });
-
-  if (demoVideo) {
-    demoVideo.addEventListener("loadedmetadata", () => {
-      videoReady = true;
-      if (DATA.galleryItems[activeGalIdx].kind === "split") renderGalleryItem(activeGalIdx);
-    });
-  }
-
-  // 12. Hash Deep-Link Init
+  // 10. Hash Deep-Link Init
   const hashId = (location.hash || "").replace("#", "").toLowerCase();
   const initIdx = slides.findIndex(s => s.id === hashId);
   goTo(initIdx >= 0 ? initIdx : 0);
