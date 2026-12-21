@@ -6,9 +6,12 @@ from collections import deque
 import json
 import os
 from pathlib import Path
+import queue
 import shutil
 import statistics
+import subprocess
 import sys
+import threading
 import time
 
 os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
@@ -47,6 +50,175 @@ def _save_burst(out_dir: Path, frames: list[tuple[int, object, object | None]]) 
             if ok2:
                 (prev_dir / f"frame_{idx:05d}.jpg").write_bytes(buf2.tobytes())
     return out_dir
+
+
+class SplitScreenRecorder:
+    """Zero-lag background recorder stitching [MuMu Raw | YOLO+FSM Overlay] side by side into compact H.264 MP4."""
+
+    def __init__(self, out_dir: Path, target_fps: float = 25.0) -> None:
+        self.out_dir = out_dir
+        self.target_fps = max(12.0, min(30.0, float(target_fps)))
+        self.active = False
+        self.started_at = 0.0
+        self.frame_count = 0
+        self._queue: queue.Queue | None = None
+        self._thread: threading.Thread | None = None
+        self._tmp_path: Path | None = None
+        self._final_path: Path | None = None
+
+    @property
+    def elapsed_s(self) -> float:
+        return (time.monotonic() - self.started_at) if self.active else 0.0
+
+    def start(self, tag: str = "run") -> Path:
+        if self.active:
+            return self._final_path or self.out_dir
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime("%Y%m%d_%H%M%S")
+        safe_tag = "".join(ch if (ch.isalnum() or ch in ("_", "-")) else "_" for ch in tag)[:24] or "run"
+        self._tmp_path = self.out_dir / f".tmp_split_{stamp}_{safe_tag}.mp4"
+        self._final_path = self.out_dir / f"split_{stamp}_{safe_tag}.mp4"
+        self._queue = queue.Queue(maxsize=90)
+        self.active = True
+        self.started_at = time.monotonic()
+        self.frame_count = 0
+        self._thread = threading.Thread(
+            target=self._writer_loop,
+            args=(self._queue, self._tmp_path, self._final_path, self.target_fps),
+            daemon=True,
+        )
+        self._thread.start()
+        print(f"[REC] 开始双屏录屏 (按 F7 结束) -> {self._final_path}")
+        return self._final_path
+
+    def push(self, raw_bgr, vis_bgr, screen_state: str) -> None:
+        if not self.active or self._queue is None or vis_bgr is None:
+            return
+        try:
+            self._queue.put_nowait((raw_bgr.copy(), vis_bgr.copy(), screen_state, self.elapsed_s))
+            self.frame_count += 1
+        except queue.Full:
+            pass
+
+    def stop(self) -> Path | None:
+        if not self.active:
+            return None
+        self.active = False
+        q = self._queue
+        t = self._thread
+        final_p = self._final_path
+        if q is not None:
+            try:
+                q.put(None, timeout=1.0)
+            except queue.Full:
+                pass
+        if t is not None:
+            t.join(timeout=8.0)
+        self._queue = None
+        self._thread = None
+        return final_p
+
+    @staticmethod
+    def _compose_pair(raw_bgr, vis_bgr, screen_state: str, elapsed_s: float):
+        import cv2
+        import numpy as np
+
+        rh, rw = raw_bgr.shape[:2]
+        vh, vw = vis_bgr.shape[:2]
+        bar_h = max(0, vh - rh)
+        if bar_h > 0:
+            raw_hdr = np.full((bar_h, rw, 3), (18, 22, 30), dtype=np.uint8)
+            mm, ss = divmod(int(elapsed_s), 60)
+            cv2.putText(
+                raw_hdr,
+                f"MuMu RAW | {screen_state} | REC {mm:02d}:{ss:02d}",
+                (10, max(22, bar_h - 12)),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.52,
+                (235, 240, 250),
+                2,
+                cv2.LINE_AA,
+            )
+            left = np.vstack([raw_hdr, raw_bgr])
+        else:
+            left = raw_bgr
+        if left.shape[0] != vh:
+            left = cv2.resize(left, (round(left.shape[1] * vh / max(1, left.shape[0])), vh))
+        divider = np.full((vh, 4, 3), (12, 16, 22), dtype=np.uint8)
+        pair = np.hstack([left, divider, vis_bgr])
+        # Keep dimensions even and reasonably compact (~960px tall max) for fast H.264 playback in HTML
+        ph, pw = pair.shape[:2]
+        if ph > 960:
+            scale = 960.0 / ph
+            pw = max(2, int(round(pw * scale)) // 2 * 2)
+            ph = 960
+            pair = cv2.resize(pair, (pw, ph), interpolation=cv2.INTER_AREA)
+        else:
+            even_w = pw - (pw % 2)
+            even_h = ph - (ph % 2)
+            if even_w != pw or even_h != ph:
+                pair = pair[:even_h, :even_w]
+        return pair
+
+    @classmethod
+    def _writer_loop(cls, q: queue.Queue, tmp_path: Path, final_path: Path, fps: float) -> None:
+        import cv2
+
+        writer = None
+        written = 0
+        try:
+            while True:
+                item = q.get()
+                if item is None:
+                    break
+                raw_bgr, vis_bgr, state, elapsed_s = item
+                pair = cls._compose_pair(raw_bgr, vis_bgr, state, elapsed_s)
+                if writer is None:
+                    h, w = pair.shape[:2]
+                    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+                    writer = cv2.VideoWriter(str(tmp_path), fourcc, fps, (w, h))
+                writer.write(pair)
+                written += 1
+        finally:
+            if writer is not None:
+                writer.release()
+
+        if written == 0 or not tmp_path.is_file():
+            tmp_path.unlink(missing_ok=True)
+            print("[REC] 未录制到有效帧，已取消保存。")
+            return
+
+        ffmpeg_bin = shutil.which("ffmpeg")
+        if ffmpeg_bin:
+            cmd = [
+                ffmpeg_bin,
+                "-y",
+                "-loglevel",
+                "error",
+                "-i",
+                str(tmp_path),
+                "-c:v",
+                "libx264",
+                "-preset",
+                "fast",
+                "-crf",
+                "23",
+                "-pix_fmt",
+                "yuv420p",
+                "-movflags",
+                "+faststart",
+                str(final_path),
+            ]
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+            if proc.returncode == 0 and final_path.is_file():
+                tmp_path.unlink(missing_ok=True)
+                mb = final_path.stat().st_size / (1024 * 1024)
+                print(f"[REC] 双屏录屏已压缩保存 ({written} 帧, {mb:.2f} MB, H.264) -> {final_path}")
+                return
+        # Fallback if ffmpeg unavailable or failed
+        tmp_path.replace(final_path)
+        mb = final_path.stat().st_size / (1024 * 1024)
+        print(f"[REC] 双屏录屏已保存 ({written} 帧, {mb:.2f} MB) -> {final_path}")
 
 
 def render_bear_debug(
@@ -234,7 +406,7 @@ def run_bear_session(
         else f"起手{vine_start_delay_s*1000:.0f}ms / 按{vine_hold_ms}ms / 放{vine_release_s*1000:.0f}ms"
     )
     print(f"[INFO] 峡谷藤蔓序列: {seq_desc} (进峡谷按 F8 或直接左键长按即可同步录制起手时机与每段节奏)")
-    print("[INFO] 热键: [F8] 开关自动控制 | [Space] 手动抓连拍 | [W/A/S/D或方向键] 人工示教/干预 | [F9] 退出")
+    print("[INFO] 热键: [F7] 开始/结束双屏录屏 | [F8] 开关自动控制 | [Space] 手动抓连拍 | [W/A/S/D] 人工示教 | [F9] 退出")
 
     key_bindings = {
         "UP": (win32con.VK_UP, ord("W")),
@@ -260,8 +432,10 @@ def run_bear_session(
     human_vine_press_at: float | None = None
     human_vine_release_at: float | None = None
     human_run_sequence: list[dict[str, float]] = []
+    last_f7 = False
     last_f8 = False
     last_space = False
+    recorder = SplitScreenRecorder(ROOT_DIR / "runs" / "recordings", target_fps=min(25.0, fps_limit))
     last_sync = time.monotonic()
     frame_idx = 0
     window_placed = False
@@ -277,6 +451,14 @@ def run_bear_session(
             if win32api.GetAsyncKeyState(win32con.VK_F9) & 0x8000:
                 print("[OK] 已按 F9，退出 Bear Run 自动跑酷。")
                 break
+
+            f7_down = bool(win32api.GetAsyncKeyState(win32con.VK_F7) & 0x8000)
+            if f7_down and not last_f7:
+                if recorder.active:
+                    recorder.stop()
+                else:
+                    recorder.start(tag=state_streak_name or "run")
+            last_f7 = f7_down
 
             f8_down = bool(win32api.GetAsyncKeyState(win32con.VK_F8) & 0x8000)
             if f8_down and not last_f8 and controller is not None:
@@ -502,9 +684,23 @@ def run_bear_session(
                     fps=fps,
                     bear_pose=planner.last_bear_pose,
                 )
-                if show_window
+                if (show_window or recorder.active)
                 else None
             )
+            if recorder.active and vis is not None:
+                recorder.push(frame, vis, state)
+                mm, ss = divmod(int(recorder.elapsed_s), 60)
+                cv2.circle(vis, (vis.shape[1] - 92, 19), 6, (40, 40, 240), -1)
+                cv2.putText(
+                    vis,
+                    f"REC {mm:02d}:{ss:02d}",
+                    (vis.shape[1] - 80, 25),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.50,
+                    (110, 120, 255),
+                    2,
+                    cv2.LINE_AA,
+                )
             if state in ("play", "canyon_vine", "ocean"):
                 history.append((frame_idx, frame.copy(), vis.copy() if vis is not None else None))
 
@@ -546,6 +742,8 @@ def run_bear_session(
             inst_fps = 1.0 / max(1e-4, time.monotonic() - t0)
             fps = inst_fps if fps == 0.0 else (0.85 * fps + 0.15 * inst_fps)
     finally:
+        if recorder.active:
+            recorder.stop()
         capture.close()
         if controller is not None:
             controller.close()

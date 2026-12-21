@@ -62,9 +62,9 @@ MERMAID_DIAGRAMS = {
         "code": """
 flowchart LR
   LAUNCH["1. AI 沙箱启停控制<br/>自动启动与热重启脚本"]
-  MUMU["2. 后台直读抓帧<br/>52.7 FPS · 不占桌面"]
+  MUMU["2. 模拟器后台抓屏<br/>接口直取画面 · 不占桌面"]
   YOLO["3a. YOLO26n 识图<br/>16类物体与熊大三态"]
-  GEO["3b. 透视三道 + 场景<br/>青线定道 · 颜色判关卡"]
+  GEO["3b. 跑道划分与场景判断<br/>推算左中右三道 · 区分关卡"]
   FSM["4. 五级状态机决策<br/>保命>道具>预判>吃币"]
   ADB["5. 常驻触控执行<br/>滑动 / 四连藤蔓长按"]
   BBOX["6. 撞车自动留证<br/>存死前140帧与日志"]
@@ -97,20 +97,22 @@ flowchart LR
     "hitl_flywheel": {
         "code": """
 flowchart LR
-  S1["1. 冷启动种子<br/>~200帧基础障碍"]
-  S2["2. 多模态大模型预筛<br/>挑图并生成初版标注"]
-  S3["3. 人工审核精修<br/>修齐错漏定下金标准"]
-  S4["4. 本地小模型批标<br/>自动框剩余帧+抽检"]
+  S1["路线一（传统老路）<br/>纯手工冷启动 · ~200帧基础障碍"]
+  S2["路线二（推荐 · 智能预标）<br/>多模态大模型挑图+自动打初稿"]
+  S3["3. 人工审核精修<br/>改错补漏 · 定下标准样本"]
+  S4["4. 本地小模型批标<br/>自动框剩余帧 + 抽检"]
   S6["5. 渐进微调 v1→v6<br/>704帧16类 · mAP 92.6%"]
   S7["6. 实机遇新场景道具<br/>海滩/藤蔓/金币新难例"]
 
-  S1 -->|初标真值| S3
-  S2 -->|智能预标| S3
+  S1 -->|新手/求稳手标| S3
+  S2 -->|推荐 · 省力提效| S3
   S3 -->|喂给小模型| S4
-  S3 -->|金标准入库| S6
+  S3 -->|标准样本入库| S6
   S4 -->|复核扩增| S6
   S6 -->|部署长跑| S7
   S7 -.->|新场景持续回流扩标| S3
+
+  style S2 fill:#ebf4ef,stroke:#1f6f54,stroke-width:2.4px
 """,
         "config": {
             **DRAFTING_MERMAID_CONFIG,
@@ -179,12 +181,12 @@ flowchart LR
 
 ARCH_NODES_DATA = {
     "MUMU": {
-        "layer": "内圈 · 后台抓帧",
-        "title": "后台显存直读模拟器画面",
-        "metric": "52.7 帧/秒",
-        "metricSub": "约 18.9 ms / 帧 · 窗口切后台也能读图",
-        "role": "直接从 MuMu 模拟器显存通道读取 540×960 竖屏画面，不抢电脑前台鼠标，窗口被遮挡也不影响运行。",
-        "io": "把无遮挡原图同步送给 YOLO 识图与传统几何/场景识别。",
+        "layer": "实机运行 · 后台抓屏",
+        "title": "调用模拟器底层接口后台抓屏",
+        "metric": "52.7 FPS",
+        "metricSub": "约 18.9 ms / 次 · 切到后台照样自动跑",
+        "role": "不依赖传统桌面录屏，而是直接调用 MuMu 模拟器底层画面接口取图（配合 ADB 后台发送触控）。就算把模拟器切到后台、自己在主屏干别的事，脚本照样能拿实机画面自动跑酷。",
+        "io": "把干净无遮挡的实机画面同时送给 YOLO 识图与跑道/场景判断。",
     },
     "YOLO": {
         "layer": "内圈 · 唯一神经网络",
@@ -195,12 +197,12 @@ ARCH_NODES_DATA = {
         "io": "输出画面中全部目标的位置、类别与置信度。",
     },
     "GEO": {
-        "layer": "内圈 · 传统视觉几何",
-        "title": "透视三车道标定 + 关卡颜色判别",
+        "layer": "实机运行 · 跑道与场景判断",
+        "title": "透视推算左中右三道 + 色调区分关卡",
         "metric": "1.0 ms",
-        "metricSub": "零额外神经网络 · 经典 CV 算法",
-        "role": "靠木板接缝与海滩青蓝护栏实时画出左中右三条跑道；同时靠画面色域占比一眼认出森林、峡谷藤蔓、浅海或结算弹窗。",
-        "io": "把 2D 像素框翻译成「物体在第几条道、当前处于什么关卡」。",
+        "metricSub": "无需额外神经网络 · 传统图像处理",
+        "role": "根据木栈道接缝与海滩护栏推算出近大远小的左中右三条跑道边界，把 YOLO 框出的物体精确对应到第几条道；同时靠画面色调占比一眼分出森林、峡谷藤蔓、浅海或结算弹窗。",
+        "io": "把 2D 目标框翻译成「障碍在第几条道、当前跑到了什么关卡」。",
     },
     "FSM": {
         "layer": "实机运行 · 状态机决策",
@@ -240,15 +242,15 @@ ARCH_NODES_DATA = {
         "metric": "全自动闭环",
         "metricSub": "启动 → 实机长跑 → 排查 → 修复 → 热重启",
         "role": "智能体直接在沙箱内启动、监控与关闭自动机脚本，无需人肉守在电脑前反复重开，持续自循环打磨出 10,375 米纪录。",
-        "io": "拉起内圈后台抓帧与实时跑酷链路。",
+        "io": "拉起模拟器后台抓屏与实时跑酷链路。",
     },
 }
 
 ARCH_TRACE_STEPS = [
     {"visited": [], "cur": "LAUNCH", "edge": None, "caption": "第 1 步：AI 智能体在沙箱内自动启动跑酷脚本，开启无人值守长跑。"},
-    {"visited": ["LAUNCH"], "cur": "MUMU", "edge": {"src": "LAUNCH", "dst": "MUMU"}, "caption": "第 2 步：后台以 52.7 FPS 无遮挡直读模拟器画面，不抢电脑前台。"},
+    {"visited": ["LAUNCH"], "cur": "MUMU", "edge": {"src": "LAUNCH", "dst": "MUMU"}, "caption": "第 2 步：调用 MuMu 模拟器底层接口后台抓屏（约 52 FPS），切后台干别的事也能自动跑。"},
     {"visited": ["LAUNCH", "MUMU"], "cur": "YOLO", "edge": {"src": "MUMU", "dst": "YOLO"}, "caption": "第 3 步：唯一神经网络 YOLO26n 用 2.0 ms 框出 16 类目标与熊大三态。"},
-    {"visited": ["LAUNCH", "MUMU", "YOLO"], "cur": "GEO", "edge": {"src": "MUMU", "dst": "GEO"}, "caption": "第 4 步：传统几何标出青色三道边界，颜色特征判别森林/峡谷/浅海。"},
+    {"visited": ["LAUNCH", "MUMU", "YOLO"], "cur": "GEO", "edge": {"src": "MUMU", "dst": "GEO"}, "caption": "第 4 步：根据木板接缝与护栏推算左中右三条跑道，并靠画面色调区分森林/峡谷/浅海。"},
     {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO"], "cur": "FSM", "edge": {"src": "YOLO", "dst": "FSM"}, "caption": "第 5 步：五级状态机 0.1 ms 内按「保命 > 道具 > 预判 > 吃币」拍板。"},
     {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM"], "cur": "ADB", "edge": {"src": "FSM", "dst": "ADB"}, "caption": "第 6 步：常驻触控管道下发滑动或四连藤蔓长按，全链路约 26 ms。"},
     {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB"], "cur": "BBOX", "edge": {"src": "FSM", "dst": "BBOX"}, "caption": "第 7 步：实机一旦撞车，黑匣子自动存下死前 140 帧与完整决策日志。"},
@@ -257,24 +259,24 @@ ARCH_TRACE_STEPS = [
 
 HITL_NODES_DATA = {
     "S1": {
-        "title": "1. 冷启动种子集",
-        "metric": "~200 帧起手",
-        "desc": "先从基础跑酷视频采集约 200 帧核心画面，覆盖最致命的木障、挖掘机、滚木、土坑与基础道具，跑通第一版识别。",
+        "title": "路线一（传统老路）：纯手工冷启动",
+        "metric": "适合新手 / 求稳打底",
+        "desc": "从零开始纯手工一帧帧标注约 200 帧核心障碍（木障、挖掘机、滚木、土坑等）。路子最稳，但全靠人肉画框耗时费力，通常是新手或求稳时的保底做法。",
     },
     "S2": {
-        "title": "2. 多模态大模型预筛与初标",
-        "metric": "智能化冷启动",
-        "desc": "借助多模态理解能力强的模型筛选高质量截图、剔除无效过场帧，并自动给出初步标注框，大幅减轻纯手画负担。",
+        "title": "路线二（推荐 · 智能预标）：多模态大模型预筛与初标",
+        "metric": "强烈推荐 · 省力提效",
+        "desc": "更聪明的起手路线：直接把原始截图交给多模态理解能力强的模型，先筛掉废帧、挑出高质量画面并自动生成初版标注框，彻底告别从零手画，人工只需把关精修。",
     },
     "S3": {
         "title": "3. 人工审核与精修",
-        "metric": "确立金标准",
+        "metric": "确立标准样本",
         "desc": "人工快速核对初标，修齐紧贴轮廓、补全侧面旋转金币与熊大跑/跳/滚三态，并删掉撞倒大笑等干扰废帧。",
     },
     "S4": {
         "title": "4. 本地小模型批标 + 人工复核",
         "metric": "省去 80% 重复画框",
-        "desc": "把人工精修的金标准喂给本地小模型自动批量预标剩余几百帧素材，人工只需抽检复核是否吻合心意，再将高置信样本并入训练集。",
+        "desc": "把人工精修好的标准样本喂给本地小模型，自动批量预标剩余几百帧素材，人工只需抽检复核是否吻合心意，再将高置信样本并入训练集。",
     },
     "S6": {
         "title": "5. 渐进微调（v1 → v6）",
@@ -1659,7 +1661,7 @@ code, .mono {{ font-family: var(--mono); }}
             <div class="kpi-card k-amber">
               <div class="kpi-val">2.0 ms</div>
               <div class="kpi-lbl">单帧视觉推理耗时</div>
-              <div class="kpi-sub">704 帧 16 类验证集 mAP50 为 92.6% · 抓帧 52.7 FPS</div>
+              <div class="kpi-sub">704 帧 16 类验证集 mAP50 为 92.6% · 后台抓屏 52.7 FPS</div>
             </div>
             <div class="kpi-card k-amber">
               <div class="kpi-val">1,811 枚</div>
@@ -1788,7 +1790,7 @@ code, .mono {{ font-family: var(--mono); }}
                   <td data-rcol="1">擅长 2D 固定按钮与静态界面</td>
                   <td data-rcol="2">无显式左中右车道概念</td>
                   <td data-rcol="3">空间位置隐式混在黑盒权重里</td>
-                  <td class="col-ours">透视青线把 2D 框精确映射成三道</td>
+                  <td class="col-ours">透视几何把 2D 框精确映射到三跑道</td>
                 </tr>
                 <tr>
                   <td class="col-dim">特殊关卡</td>
@@ -1929,20 +1931,20 @@ code, .mono {{ font-family: var(--mono); }}
           </div>
           <div class="insp-body">
             <div>
-              <div class="insp-kicker" id="archSpecLayer">当前选中模块</div>
-              <h3 class="insp-title" id="archSpecTitle">后台直读模拟器画面</h3>
+              <div class="insp-kicker" id="archSpecLayer">实机运行 · 后台抓屏</div>
+              <h3 class="insp-title" id="archSpecTitle">调用模拟器底层接口后台抓屏</h3>
             </div>
             <div class="insp-metric">
-              <strong id="archSpecMetric">52.7 帧/秒</strong>
-              <span id="archSpecMetricSub">约 18.9 ms / 帧 · 窗口被挡住也能正常读图</span>
+              <strong id="archSpecMetric">52.7 FPS</strong>
+              <span id="archSpecMetricSub">约 18.9 ms / 次 · 切到后台照样自动跑</span>
             </div>
             <div class="insp-sec">
               <h4>负责解决什么问题</h4>
-              <p id="archSpecRole">直接从模拟器显存通道读取 540×960 竖屏画面，不用截桌面，也不受窗口遮挡或分辨率拉伸影响。</p>
+              <p id="archSpecRole">不依赖传统桌面录屏，而是直接调用 MuMu 模拟器底层画面接口取图（配合 ADB 后台发送触控）。就算把模拟器切到后台、自己在主屏干别的事，脚本照样能拿实机画面自动跑酷。</p>
             </div>
             <div class="insp-sec">
               <h4>上下游衔接</h4>
-              <p id="archSpecIo">输出原始彩色画面，同步送给目标识别、赛道标定与场景识别三个视觉模块。</p>
+              <p id="archSpecIo">把干净无遮挡的实机画面同时送给 YOLO 识图与跑道/场景判断。</p>
             </div>
 
             <div class="lat-wrap">
@@ -1951,15 +1953,15 @@ code, .mono {{ font-family: var(--mono); }}
                 <span style="color:var(--orange)">合计约 26.3 ms</span>
               </div>
               <div class="lat-bar">
-                <div style="width:71.8%;background:#181a1f" title="后台抓帧 18.9ms"></div>
+                <div style="width:71.8%;background:#181a1f" title="后台抓屏 18.9ms"></div>
                 <div style="width:7.6%;background:#1f6f54" title="YOLO26n 识别 2.0ms"></div>
-                <div style="width:5.4%;background:#b86b24" title="赛道标定与决策 1.4ms"></div>
-                <div style="width:15.2%;background:#c2410c" title="触控指令下发 4.0ms"></div>
+                <div style="width:5.4%;background:#b86b24" title="跑道划分与决策 1.4ms"></div>
+                <div style="width:15.2%;background:#c2410c" title="ADB 触控下发 4.0ms"></div>
               </div>
               <div class="lat-legend">
-                <span><i style="background:#181a1f"></i>后台抓帧 18.9ms</span>
+                <span><i style="background:#181a1f"></i>后台抓屏 18.9ms</span>
                 <span><i style="background:#1f6f54"></i>目标识别 2.0ms</span>
-                <span><i style="background:#b86b24"></i>几何与决策 1.4ms</span>
+                <span><i style="background:#b86b24"></i>跑道与决策 1.4ms</span>
                 <span><i style="background:#c2410c"></i>触控下发 4.0ms</span>
               </div>
             </div>
