@@ -1369,6 +1369,25 @@ class BearRunUnitTests(unittest.TestCase):
         )
         self.assertIn(d_dodge.action, ("LEFT", "RIGHT"))
 
+        # 23. Exact 20261221_213046 (4,932m) beach boulder->tiger combo regression:
+        #     Bear just stepped L1->L0 (`_prev_lane=1`) 0.7s ago to clear a giant boulder; now a fast oncoming L0 tiger
+        #     reaches by=0.41 while the next L1 boulder is still distant at by=0.35. Bear MUST immediately step RIGHT
+        #     back into L1 instead of waiting until y=0.46 and colliding with the tiger!
+        p_bt = BearRunPlanner()
+        p_bt.ego_lane = 1
+        p_bt.notify_executed("LEFT", now=229.3)  # ego_lane=0, _prev_lane=1
+        p_bt.mapper.apply_lane(0)
+        d_bt = p_bt.decide(
+            [
+                _ent("tiger", 0.45, 0.41, 0.13, conf=0.87),
+                _ent("block", 0.59, 0.35, 0.14, conf=0.83),
+                _ent("block", 0.74, 0.42, 0.12, conf=0.94),
+            ],
+            now=230.0,
+        )
+        self.assertEqual(d_bt.action, "RIGHT")
+        self.assertEqual(d_bt.reason, "dodge_tiger")
+
 
 if __name__ == "__main__":
     unittest.main()

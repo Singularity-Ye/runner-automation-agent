@@ -699,12 +699,14 @@ class BearRunPlanner:
             all_blocked = all(dodge_threats[l] >= self.cfg.lookahead_y for l in (0, 1, 2))
 
             # 1. Immediate ego-lane lethal danger (highest emergency override; skip if already stepping on launch mushroom)
-            if front.is_lethal and by >= self.cfg.lethal_danger_y and not in_lateral and not ego_mushroom_ahead:
+            # Fast oncoming `tiger` closes distance ~1.8x faster than static blocks, so trigger emergency dodge earlier (0.40 vs 0.46).
+            emergency_y = min(self.cfg.lethal_danger_y, 0.40) if front.name == "tiger" else self.cfg.lethal_danger_y
+            if front.is_lethal and by >= emergency_y and not in_lateral and not ego_mushroom_ahead:
                 best_risk = _post_move_risk(best_adj)
                 # Never sidestep from outer clear side straight toward an excavator's body, or ping-pong back within 0.55s!
                 safe_to_adj = not (pref_side is not None and ego == pref_side and best_adj == 1 and dodge_threats[1] >= by - 0.12)
                 just_left_adj = best_adj == self._prev_lane and (now - self._last_lateral_at) < 0.55
-                if just_left_adj and dodge_threats[best_adj] >= by - 0.10:
+                if just_left_adj and dodge_threats[best_adj] >= by - 0.06:
                     safe_to_adj = False
                 # Post-action lookahead: avoid jumping straight into an un-clearable close obstacle if another option exists.
                 if safe_to_adj and (best_risk < 1.5 or all_blocked) and (dodge_threats[best_adj] < by - 0.03 or all_blocked):

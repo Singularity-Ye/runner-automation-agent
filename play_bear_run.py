@@ -254,6 +254,7 @@ def render_bear_debug(
     autopilot: bool,
     fps: float,
     bear_pose: str | None = None,
+    topmost: bool = False,
 ):
     import cv2
     import numpy as np
@@ -296,8 +297,9 @@ def render_bear_debug(
     bar_h = 38
     header = np.full((bar_h, w, 3), (18, 22, 30), dtype=np.uint8)
     mode_tag = "AUTO ON" if autopilot else "DRY RUN"
+    pin_tag = " [PIN]" if topmost else ""
     pose_tag = f" | {bear_pose}" if bear_pose else ""
-    hud = f"{mode_tag} | {screen_state}{pose_tag} | L{decision.source_lane}->{decision.target_lane} | {decision.action} | {fps:.0f}fps"
+    hud = f"{mode_tag}{pin_tag} | {screen_state}{pose_tag} | L{decision.source_lane}->{decision.target_lane} | {decision.action} | {fps:.0f}fps"
     cv2.putText(header, hud, (10, 26), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (240, 245, 255), 2, cv2.LINE_AA)
     return np.vstack([header, vis])
 
@@ -322,6 +324,7 @@ def run_bear_session(
     swipe_duration_ms: int = 145,
     capture_mode: str = "auto",
     show_window: bool = True,
+    topmost: bool = False,
     preview_height: int = 0,
     learn_timing: bool = True,
     reset_timing: bool = False,
@@ -429,7 +432,7 @@ def run_bear_session(
         else f"起手{vine_start_delay_s*1000:.0f}ms / 按{vine_hold_ms}ms / 放{vine_release_s*1000:.0f}ms"
     )
     print(f"[INFO] 峡谷藤蔓序列: {seq_desc} (进峡谷按 F8 或直接左键长按即可同步录制起手时机与每段节奏)")
-    print("[INFO] 热键: [F7] 开始/结束双屏录屏 | [F8] 开关自动控制 | [Space] 手动抓连拍 | [W/A/S/D] 人工示教 | [F9] 退出")
+    print("[INFO] 热键: [F6] 窗口置顶开关 | [F7] 开始/结束双屏录屏 | [F8] 开关自动控制 | [Space] 手动抓连拍 | [F9] 退出")
 
     key_bindings = {
         "UP": (win32con.VK_UP, ord("W")),
@@ -455,9 +458,11 @@ def run_bear_session(
     human_vine_press_at: float | None = None
     human_vine_release_at: float | None = None
     human_run_sequence: list[dict[str, float]] = []
+    last_f6 = False
     last_f7 = False
     last_f8 = False
     last_space = False
+    topmost_dirty = bool(topmost)
     recorder = SplitScreenRecorder(ROOT_DIR / "runs" / "recordings", target_fps=min(25.0, fps_limit))
     last_sync = time.monotonic()
     frame_idx = 0
@@ -474,6 +479,13 @@ def run_bear_session(
             if win32api.GetAsyncKeyState(win32con.VK_F9) & 0x8000:
                 print("[OK] 已按 F9，退出 Bear Run 自动跑酷。")
                 break
+
+            f6_down = bool(win32api.GetAsyncKeyState(win32con.VK_F6) & 0x8000)
+            if f6_down and not last_f6 and show_window:
+                topmost = not topmost
+                topmost_dirty = True
+                print(f"[WIN] 预览窗口置顶已切换为: {'ON (置顶悬浮)' if topmost else 'OFF (普通窗口)'}")
+            last_f6 = f6_down
 
             f7_down = bool(win32api.GetAsyncKeyState(win32con.VK_F7) & 0x8000)
             if f7_down and not last_f7:
@@ -706,6 +718,7 @@ def run_bear_session(
                     autopilot=autopilot,
                     fps=fps,
                     bear_pose=planner.last_bear_pose,
+                    topmost=topmost,
                 )
                 if (show_window or recorder.active)
                 else None
@@ -756,6 +769,30 @@ def run_bear_session(
                     cv2.moveWindow("Bear Run Autopilot", 40, 40)
                     window_placed = True
                     last_aspect_portrait = is_portrait
+                    topmost_dirty = True
+                if topmost_dirty:
+                    try:
+                        cv2.setWindowProperty("Bear Run Autopilot", cv2.WND_PROP_TOPMOST, 1.0 if topmost else 0.0)
+                    except Exception:
+                        pass
+                    try:
+                        import win32gui
+
+                        hwnd = win32gui.FindWindow(None, "Bear Run Autopilot")
+                        if hwnd:
+                            flag = win32con.HWND_TOPMOST if topmost else win32con.HWND_NOTOPMOST
+                            win32gui.SetWindowPos(
+                                hwnd,
+                                flag,
+                                0,
+                                0,
+                                0,
+                                0,
+                                win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE,
+                            )
+                    except Exception:
+                        pass
+                    topmost_dirty = False
                 cv2.waitKey(1)
 
             frame_idx += 1
@@ -791,6 +828,7 @@ def main() -> int:
     parser.add_argument("--no-learn-timing", action="store_true", help="Do not persist human keypress timing calibration")
     parser.add_argument("--reset-timing", action="store_true", help="Reset saved human timing profile before start")
     parser.add_argument("--no-window", action="store_true")
+    parser.add_argument("--topmost", action="store_true", help="Pin preview window always-on-top (toggle anytime with F6)")
     parser.add_argument("--max-frames", type=int, default=None)
     args = parser.parse_args()
     return run_bear_session(
@@ -801,6 +839,7 @@ def main() -> int:
         swipe_duration_ms=args.swipe_ms,
         capture_mode=args.capture,
         show_window=not args.no_window,
+        topmost=args.topmost,
         preview_height=args.preview_height,
         learn_timing=not args.no_learn_timing,
         reset_timing=args.reset_timing,
