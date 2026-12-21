@@ -580,9 +580,9 @@ ROUTE_MODALS = {
         "colIdx": 1,
         "badge": "路线 01 · 传统 CV 工程流",
         "title": "模板匹配 + 有限状态机（FSM）",
-        "rep": "典型代表：原神 BetterGI、明日方舟 MAA（实机遮罩窗口）",
+        "rep": "典型代表：MAA / MaaFramework 生态（MaaDebugger + Pipeline 编辑器）、原神 BetterGI",
         "img": "assets/route_template_fsm.webp",
-        "cap": "BetterGI 原神实机画面：左下角透明遮罩实时输出「拾取 / 剧情 / 钓鱼 / 传送」状态机日志与识别反馈",
+        "cap": "左：MaaDebugger 实机调试视图（右上角绿框为 ROI 裁剪区、红框为 TemplateMatch 命中坐标与分数）；右：MaaPipelineEditor 可视化状态机节点编排",
         "how": "预先截取固定大小与位置的图标模板，在实时截图中逐像素滑窗计算相似度（复杂目标辅以轻量检测/OCR），定位后驱动状态机按既定流程点击或按键。",
         "fit": "在固定 UI、日常刷图、大世界定时采集等场景中极其稳定：白盒可控、维护简单、不侵入游戏内存。",
         "gap": "纯模板匹配一旦进入高速 3D 跑酷，障碍持续近大远小缩放、金币高速旋转、地形剧烈切换就会迅速失效。我们继承了它的「状态机可控性」，并用单一轻量 YOLO 接管 3D 视觉感知。",
@@ -1678,8 +1678,8 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="p02-grid">
         <div class="route-rail" id="p02RouteRail">
           <button type="button" class="route-card" data-route="template" data-rcol="1">
-            <div class="rc-thumb">
-              <img src="assets/route_template_fsm.webp" alt="原神 BetterGI 视觉脚本实机画面" />
+            <div class="rc-thumb" style="background:#f7f6f2">
+              <img src="assets/route_template_fsm.webp" alt="MaaDebugger 模板匹配调试框与 MaaPipelineEditor 状态机编排" style="object-fit:contain" />
             </div>
             <div class="rc-body">
               <div class="rc-top">
