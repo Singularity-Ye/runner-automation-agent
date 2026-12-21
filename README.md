@@ -1,7 +1,7 @@
-# 🐻 熊大快跑 · 实时解耦视觉自动机 (Bear Run CV Autopilot)
+# 🐻 熊大快跑 · 基于 YOLO 与状态机的跑酷控制 (Bear Run CV Autopilot)
 
-> **YOLO26n 16 类轻量检测 (`2.0 ms/帧`) + 透视几何三车道标定 + 五级确定性决策树 + MuMu 后台显存直读 (`52.7 FPS`)**  
-> 单局实机自主奔跑突破 **10,375 米 · 1,543 金币**，完整穿越森林、四连藤蔓峡谷、阳光海滩与弯曲林荫道，并在**零海洋训练样本**的情况下自主闯进 **8,613 米浅海关卡**。
+> **YOLO26n 16 类轻量检测 (`2.0 ms/帧`) + 透视几何三车道标定 + 五级优先级状态机 + MuMu 后台抓屏 (`52.7 FPS`)**  
+> 单局实机自主奔跑突破 **10,604 米 · 2,071 金币**，完整穿越森林、四连藤蔓峡谷、阳光海滩与弯曲林荫道，并在**零浅海训练样本**的情况下自主闯进 **8,613 米浅海关卡**。
 
 <p align="center">
   <img src="presentation/assets/run_10375_raw.webp" width="31%" alt="10,354m 模拟器原画" />
@@ -19,15 +19,15 @@
 
 | 指标 | 实机数据 | 说明 |
 | :--- | :--- | :--- |
-| **单局最高自主里程** | **10,375 m**（1,543 币） | 全自动穿越森林、四连藤蔓峡谷、阳光海滩与弯道林荫 |
+| **单局最高自主里程** | **10,604 m**（2,071 币） | 全自动穿越森林、四连藤蔓峡谷、阳光海滩与弯道林荫 |
 | **零样本跨地形推进** | **8,613 m**（1,010 币） | 训练集含 0 张浅海图，依靠视觉与几何解耦自主跑入浅海 |
-| **单局金币纪录** | **1,811 枚** | 保命优先级不变的前提下，安全走廊顺路收币 |
+| **单局金币纪录** | **2,071 枚** | 保命优先级不变的前提下，安全走廊顺路收币 |
 | **视觉推理耗时** | **2.0 ms / 帧** | `YOLO26n` 16 类权重仅 **5.22 MB**（已随仓库附带 `weights/bear-run-v6.pt`） |
-| **验证集检测精度** | **mAP50 = 92.6%** | `mAP50-95 = 78.4%`；人工仅精修 114 帧 + 半自动扩增至 704 帧 |
-| **后台采集帧率** | **52.7 FPS** | MuMu 12 显存直读（IPC），模拟器切到后台或被遮挡也能持续识别 |
+| **验证集检测精度** | **mAP50 = 92.6%** | `mAP50-95 = 66.4%`（峰值 Ep 58 `mAP50 = 93.1%`）；多阶段辅助标注扩增至 704 帧 |
+| **后台采集帧率** | **52.7 FPS** | MuMu 12 底层接口后台抓屏（IPC），模拟器切后台也能持续运行 |
 | **工程回归测试** | **21 / 21 全绿** | 每次实机翻车留存前 140 帧证据，修完即固化为边界单元测试 |
 
-> 📑 **交互式项目演示网页**：克隆仓库后可直接用浏览器离线打开 [`presentation/bear_run_showcase.html`](presentation/bear_run_showcase.html)，内置 8 页完整架构流程图、73 轮训练曲线、5 组真实撞车复盘与滚轮缩放实机图库。
+> 📑 **交互式项目演示网页**：克隆仓库后可直接用浏览器离线打开 [`presentation/bear_run_showcase.html`](presentation/bear_run_showcase.html)，内置 7 页单屏答辩讲义、3 张横向可交互流程图、73 轮训练曲线与滚轮缩放实机图库。
 
 ---
 
@@ -66,8 +66,8 @@ MuMu 后台显存直读 (mumu_ipc.py)
 
 ```powershell
 # 克隆仓库
-git clone https://github.com/<your-username>/bear-run-cv-autopilot.git
-cd bear-run-cv-autopilot
+git clone https://github.com/Singularity-Ye/runner-automation-agent.git
+cd runner-automation-agent
 
 # 创建虚拟环境并安装依赖
 python -m venv .venv
@@ -79,16 +79,19 @@ python -m pip install -e ".[desktop]"
 先在 MuMu 12 中打开《熊出没之熊大快跑》，然后执行：
 
 ```powershell
-# 推荐：后台显存直读模式（不抢前台焦点，外置 38px 状态栏不挡右上角分数）
-python play_bear_run.py --weights weights/bear-run-v6.pt --capture mumu-ipc
+# 推荐：后台抓屏 + 置顶悬浮窗模式（切到后台照样自动跑，可一边放 PPT 一边实时演示）
+python play_bear_run.py --weights weights/bear-run-v6.pt --capture mumu-ipc --topmost
 ```
 
 也可以直接双击项目根目录的 [`run_bear_background.bat`](run_bear_background.bat)。
 
-### 3. 常用快捷键与录拍功能
-* **`Space`**：随时暂停 / 恢复 AI 托管
-* **`Q` / `Esc`**：安全退出程序
-* **峡谷藤蔓节拍**：默认已载入实机校准好的 4 根藤蔓黄金序列（[`datasets/bear-run/vine_timing.json`](datasets/bear-run/vine_timing.json)：`925 / 578 / 868 / 780 ms`），支持实机按住鼠标左键重新录制自定义节拍。
+### 3. 常用全局快捷键与双屏录屏
+* **`F6`**：一键切换预览窗口 **置顶悬浮 / 普通窗口**
+* **`F7`**：一键开始 / 结束 **左右双屏录屏**（原生画面 + YOLO/透视叠加，自动后台压制轻量 H.264 MP4）
+* **`F8`**：随时暂停 / 恢复 AI 自动控制（暂停态下可用 `W/A/S/D` 或左键做人工示教校准）
+* **`F9`**：安全退出程序
+* **`Space`**：手动抓拍最近 18 帧连拍
+* **峡谷藤蔓节拍**：默认已载入实机校准好的 4 根藤蔓黄金序列（[`datasets/bear-run/vine_timing.json`](datasets/bear-run/vine_timing.json)：`925 / 578 / 868 / 780 ms`），并通过异步 ADB 队列执行长按以保持预览窗全程流畅。
 
 ### 4. 运行单元测试
 ```powershell
@@ -120,7 +123,7 @@ runner-automation-agent/
 ├── tools/                            # 数据集采帧、预标、半自动精修与 v5/v6 训练脚本
 ├── tests/test_bear_run.py            # 21 项覆盖真实翻车案例的边界回归单测
 └── presentation/
-    ├── bear_run_showcase.html        # 离线可打开的 8 页交互式项目展示页
+    ├── bear_run_showcase.html        # 离线可打开的 7 页交互式项目展示页
     └── assets/                       # 全套无遮挡实机对比图与训练评估图
 ```
 
