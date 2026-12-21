@@ -14,3 +14,7 @@ class ObstacleEntity:
     is_jump: bool
     is_roll: bool
     track_id: int | None = None
+    is_coin: bool = False
+    is_player: bool = False
+    is_mushroom: bool = False
+    is_powerup: bool = False

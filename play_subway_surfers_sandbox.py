@@ -24,17 +24,24 @@ from runner_agent import (
     RunnerDetector,
     PerspectiveMapper,
     SubwayDecisionEngine,
+    DecisionConfig,
     RunnerHUD,
     DecisionResult,
 )
 from runner_agent.ui.window_layout import desktop_work_area, split_work_area
 from runner_agent.capture.browser_worker import BrowserSessionWorker as PlaywrightBrowserSession
 
-WEIGHTS_PATH = Path(__file__).resolve().parent / "datasets" / "subway-surfers" / "runs" / "benchmark-real" / "weights" / "best.pt"
+ROOT_DIR = Path(__file__).resolve().parent
+GPU_BEST_WEIGHTS = ROOT_DIR / "datasets" / "subway-surfers" / "runs" / "gpu-finetune-50e-w0-20261027" / "weights" / "best.pt"
+BENCHMARK_WEIGHTS = ROOT_DIR / "datasets" / "subway-surfers" / "runs" / "benchmark-real" / "weights" / "best.pt"
+WEIGHTS_PATH = GPU_BEST_WEIGHTS if GPU_BEST_WEIGHTS.is_file() else BENCHMARK_WEIGHTS
+COIN_WEIGHTS_PATH = ROOT_DIR / "datasets" / "subway-surfers-coin-hero" / "runs" / "coin-hero-45e" / "weights" / "best.pt"
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Independent game and AI observer windows')
     parser.add_argument('--weights',type=Path,default=WEIGHTS_PATH)
+    parser.add_argument('--coin-weights',type=Path,default=COIN_WEIGHTS_PATH if COIN_WEIGHTS_PATH.is_file() else None)
+    parser.add_argument('--no-coins',action='store_true',help='Disable auxiliary coin/character model and coin chasing')
     parser.add_argument('--target-fps',type=float,default=30,help='Maximum loop FPS; actual measured FPS is shown')
     parser.add_argument('--observe',action='store_true',help='Start without automatic inputs')
     parser.add_argument('--max-frames',type=int,default=0,help='Exit after N displayed frames (0: unlimited)')
@@ -53,18 +60,23 @@ def main(argv=None):
     print("  2. 独立游戏控制接口派发动作，不占用物理键盘与鼠标。")
     print("  3. 运行期间您可以自由打字、写代码、看视频，AI 在沙盒内自主狂飙！\n")
 
+    aux_weights = None if args.no_coins else (args.coin_weights if args.coin_weights and args.coin_weights.is_file() else None)
     print(f"[*] 正在加载训练权重: {args.weights}")
-    detector = RunnerDetector(weights_path=args.weights, conf_threshold=0.22, imgsz=(384,640) if args.weights.suffix==".onnx" else 640, tracking=True)
+    detector = RunnerDetector(
+        weights_path=args.weights, conf_threshold=0.22,
+        imgsz=(384,640) if args.weights.suffix==".onnx" else 640,
+        tracking=True, aux_weights_path=aux_weights,
+    )
     detector.warmup()
     print(f"[*] 推理设备: {detector.model.predictor.device}")
     if args.weights.suffix=='.onnx' and detector.half:
         providers=detector.model.predictor.model.session.get_providers()
         if 'CUDAExecutionProvider' not in providers:
             raise RuntimeError(f'ONNX GPU 未启用，实际运行时: {providers}')
-    print("[+] YOLO11n 跑酷感知模型加载成功！")
+    print("[+] YOLO 跑酷感知模型加载成功！" + (f" (含金币/人物辅助: {aux_weights.name})" if aux_weights else ""))
 
     mapper = PerspectiveMapper()
-    decision_engine = SubwayDecisionEngine(mapper=mapper)
+    decision_engine = SubwayDecisionEngine(mapper=mapper, config=DecisionConfig(coin_chase_enabled=aux_weights is not None))
     hud = RunnerHUD(window_bounds=ai_bounds)
 
     # Launch Playwright dedicated sandbox
@@ -191,6 +203,14 @@ def main(argv=None):
             render_started = time.monotonic()
             # 5. Visual Telemetry Overlay
             annotated_frame = raw_result.plot() if raw_result is not None else frame
+            if raw_result is not None:
+                for ent in entities:
+                    if ent.is_coin or ent.is_player:
+                        x1, y1, x2, y2 = ent.box
+                        color = (0, 215, 255) if ent.is_coin else (80, 220, 80)
+                        cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), color, 2)
+                        cv2.putText(annotated_frame, f"{ent.name} {ent.confidence:.2f}",
+                                    (x1, max(12, y1 - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1)
             hud_frame = hud.render(annotated_frame, decision, mapper=mapper if status["phase"]=="running" else None,runtime=status,
                                    latency_ms=(time.monotonic()-captured_at)*1000,autopilot=autopilot,
                                    telemetry={"inferred": raw_result is not None,

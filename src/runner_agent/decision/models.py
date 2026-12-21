@@ -26,6 +26,17 @@ class DecisionConfig:
     roof_min_height: float = 30.0  # this game's standing roof height is about 34.6
     lethal_contact_y: float = .60
     escape_margin_seconds: float = .35
+    coin_chase_enabled: bool = False
+    coin_max_lane_threat: float = 0.15
+    coin_max_any_threat: float = 1.0
+    coin_min_y: float = 0.34
+    coin_max_y: float = 0.85
+    coin_switch_min_gain: float = 1.5
+    coin_cooldown_seconds: float = 0.70
+    player_min_confidence: float = 0.50
+    allow_corridor_barrier_vertical: bool = False
+    allow_double_lane_escape: bool = False
+    allow_vertical_during_lateral: bool = False
 
 
 @dataclass

@@ -23,10 +23,27 @@ from runner_agent import (
     RunnerDetector,
     PerspectiveMapper,
     SubwayDecisionEngine,
+    DecisionConfig,
 )
 
-WEIGHTS_PATH = Path(__file__).resolve().parent / "datasets" / "subway-surfers" / "runs" / "benchmark-real" / "weights" / "best.pt"
-OUTPUT_DIR = Path(__file__).resolve().parent / "artifacts" / "self-eval"
+ROOT_DIR = Path(__file__).resolve().parent
+GPU_ONNX_WEIGHTS = ROOT_DIR / "datasets" / "subway-surfers" / "runs" / "gpu-finetune-50e-w0-20261027" / "weights" / "best.onnx"
+GPU_PT_WEIGHTS = ROOT_DIR / "datasets" / "subway-surfers" / "runs" / "gpu-finetune-50e-w0-20261027" / "weights" / "best.pt"
+BENCHMARK_WEIGHTS = ROOT_DIR / "datasets" / "subway-surfers" / "runs" / "benchmark-real" / "weights" / "best.pt"
+WEIGHTS_PATH = GPU_ONNX_WEIGHTS if GPU_ONNX_WEIGHTS.is_file() else (GPU_PT_WEIGHTS if GPU_PT_WEIGHTS.is_file() else BENCHMARK_WEIGHTS)
+COIN_WEIGHTS_PATH = ROOT_DIR / "datasets" / "subway-surfers-coin-hero" / "runs" / "coin-hero-45e" / "weights" / "best.pt"
+OUTPUT_DIR = ROOT_DIR / "artifacts" / "self-eval"
+
+
+def _draw_aux_entities(image, entities):
+    for ent in entities:
+        if ent.is_coin or ent.is_player:
+            x1, y1, x2, y2 = ent.box
+            color = (0, 215, 255) if ent.is_coin else (80, 220, 80)
+            cv2.rectangle(image, (x1, y1), (x2, y2), color, 2)
+            cv2.putText(image, f"{ent.name} {ent.confidence:.2f}",
+                        (x1, max(12, y1 - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1)
+    return image
 
 def invalid_run_reason(status, previous_z=None):
     """A tutorial rewind is not survival, even if onGameover never fires."""
@@ -37,18 +54,28 @@ def invalid_run_reason(status, previous_z=None):
         return "distance_rewind"
     return None
 
-def run_autonomous_flight(duration_seconds: int = 50):
+def run_autonomous_flight(duration_seconds: int = 50, *, weights_path: Path = WEIGHTS_PATH,
+                          coin_weights_path: Path | None = COIN_WEIGHTS_PATH if COIN_WEIGHTS_PATH.is_file() else None):
     output_dir = OUTPUT_DIR / time.strftime("%Y%m%d-%H%M%S")
     output_dir.mkdir(parents=True, exist_ok=True)
     print("=" * 70)
     print(f" 🛸 开始自主无人值守长程飞行巡检 (Autonomous Endurance Test: {duration_seconds}s)")
     print("=" * 70)
 
-    detector = RunnerDetector(weights_path=WEIGHTS_PATH, conf_threshold=0.22, imgsz=640, tracking=True)
+    aux_weights = coin_weights_path if (coin_weights_path is not None and Path(coin_weights_path).is_file()) else None
+    imgsz = (384, 640) if Path(weights_path).suffix == ".onnx" else 640
+    print(f"[*] 主权重: {weights_path}")
+    if aux_weights is not None:
+        print(f"[*] 辅助金币/人物权重: {aux_weights}")
+    detector = RunnerDetector(weights_path=weights_path, conf_threshold=0.22, imgsz=imgsz, tracking=True,
+                              aux_weights_path=aux_weights)
     print("[*] 开跑前预热模型...")
     detector.warmup()
     mapper = PerspectiveMapper()
-    decision_engine = SubwayDecisionEngine(mapper=mapper)
+    decision_engine = SubwayDecisionEngine(
+        mapper=mapper,
+        config=DecisionConfig(coin_chase_enabled=aux_weights is not None),
+    )
 
     session = PlaywrightBrowserSession(
         url="https://poki.com/en/g/subway-surfers",
@@ -128,7 +155,9 @@ def run_autonomous_flight(duration_seconds: int = 50):
                                                 observed_grounded=status.get("observed_grounded"),
                                                 road_projection=session.last_road_projection,
                                                 observed_height=status.get("hero_y"),
-                                                observed_jumping=status.get("jumping"))
+                                                observed_jumping=status.get("jumping"),
+                                                roof_observation=status.get("roof_support"),
+                                                powerups=status.get("powerups"))
 
             # Record action
             act = decision.action
@@ -179,7 +208,7 @@ def run_autonomous_flight(duration_seconds: int = 50):
             # High-danger / critical incident capture (threat > 0.60 or active evasion)
             if max_threat > 0.60 and act != "NOOP" and critical_snapshots_saved < 5:
                 critical_snapshots_saved += 1
-                annotated = raw_result.plot()
+                annotated = _draw_aux_entities(raw_result.plot(), entities)
                 # Telemetry banner
                 cv2.putText(annotated, f"INCIDENT #{critical_snapshots_saved}: {act} | {decision.reason}",
                             (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (0, 255, 255), 2)
@@ -237,7 +266,7 @@ def run_autonomous_flight(duration_seconds: int = 50):
             if final_frame is not None:
                 cv2.imwrite(str(final_path), final_frame)
                 flight_log["final_snapshot"] = final_path.name
-            cv2.imwrite(str(output_dir / "last_detection.jpg"), raw_result.plot())
+            cv2.imwrite(str(output_dir / "last_detection.jpg"), _draw_aux_entities(raw_result.plot(), entities))
 
     finally:
         session.close()

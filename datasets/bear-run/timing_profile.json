@@ -1,0 +1,10 @@
+{
+  "jump_human_y": 0.416,
+  "roll_human_y": 0.449,
+  "dodge_human_y": 0.477,
+  "avg_adb_ms": 167.8,
+  "human_jump_n": 337,
+  "human_roll_n": 201,
+  "human_dodge_n": 579,
+  "ai_samples_n": 3438
+}

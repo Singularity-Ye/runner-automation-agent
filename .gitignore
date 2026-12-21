@@ -1,12 +1,28 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-gpu/
 venv/
 .env
 runs/
-datasets/
-*.pt
-browser_user_data/
 artifacts/
+browser_user_data/
+reference_media/
+showcase_assets/
 
-.venv-gpu/
+# Large training datasets & raw recordings (keep calibrated timing profiles)
+datasets/*
+!datasets/bear-run/
+datasets/bear-run/*
+!datasets/bear-run/vine_timing.json
+!datasets/bear-run/timing_profile.json
+
+# Large model checkpoints (keep the 5.2 MB v6 release weight for out-of-the-box play)
+*.pt
+!weights/bear-run-v6.pt
+
+# Raw screen recordings
+*.mp4
+*.mp3
+*.mkv
+*.avi

@@ -119,6 +119,99 @@ class PerspectiveTests(unittest.TestCase):
         self.assertEqual(mapper.classify_lane(.462, .390), 1)
         self.assertEqual(mapper.classify_lane(.543, .441), 2)
 
+    def test_portrait_emulator_frame_calibrates_center_track_and_rejects_blank(self):
+        frame = np.full((1024, 576, 3), 130, dtype=np.uint8)
+        vx, vy = 0.48, 0.22
+        center, pitch = 0.47, 0.85
+        for rel in (-0.2, 0.2):
+            nx_near = center + pitch * rel
+            for dx in (-2, 0, 2):
+                cv2.line(frame, (int(vx * 576) + dx, int(vy * 1024)),
+                         (int(nx_near * 576) + dx, 1023), (235, 235, 235), 2)
+        for y_px in range(520, 1000, 48):
+            t = (y_px / 1024.0 - vy) / (1.0 - vy)
+            xl = int((vx + t * ((center - pitch * 0.25) - vx)) * 576)
+            xr = int((vx + t * ((center + pitch * 0.25) - vx)) * 576)
+            cv2.line(frame, (xl, y_px), (xr, y_px), (80, 60, 40), 3)
+
+        mapper = PerspectiveMapper()
+        self.assertTrue(mapper.update(frame, now=1))
+        self.assertTrue(mapper.is_ready(1))
+        self.assertEqual(mapper.classify_lane(0.48, 0.61), 1)
+        self.assertEqual(mapper.classify_lane(0.15, 0.55), 0)
+        self.assertEqual(mapper.classify_lane(0.85, 0.55), 2)
+        self.assertFalse(PerspectiveMapper().update(np.zeros((1024, 576, 3), np.uint8), now=1))
+
+    def test_clipped_side_trains_in_portrait_stay_in_outer_lanes(self):
+        from runner_agent.decision.obstacle_geometry import ObstacleGeometry
+        from runner_agent.perception.schema import ObstacleEntity
+
+        mapper = PerspectiveMapper(horizon_y=0.25, near_y=1.0, far_left=0.50, near_left=0.35, far_right=0.50, near_right=0.65)
+        geo = ObstacleGeometry(mapper)
+        # Replays exact clipped side train detections observed in 20261129_143559 f=644 & f=849
+        left_train = ObstacleEntity(
+            name='train', cls_id=0, confidence=0.82, box=(0, 600, 529, 1303),
+            norm_bottom_y=0.999, norm_center_x=0.360, norm_w=0.721,
+            is_lethal=True, is_jump=False, is_roll=False,
+        )
+        right_boxtrain = ObstacleEntity(
+            name='boxtrain', cls_id=1, confidence=0.44, box=(254, 480, 734, 994),
+            norm_bottom_y=0.762, norm_center_x=0.673, norm_w=0.654,
+            is_lethal=True, is_jump=False, is_roll=False,
+        )
+        self.assertEqual(geo.locate_obstacle(left_train), (0, (0,)))
+        self.assertEqual(geo.locate_obstacle(right_boxtrain), (2, (2,)))
+
+        merged_both = ObstacleEntity(
+            name='train', cls_id=0, confidence=0.40, box=(97, 430, 652, 1303),
+            norm_bottom_y=0.999, norm_center_x=0.510, norm_w=0.756,
+            is_lethal=True, is_jump=False, is_roll=False,
+        )
+        self.assertEqual(geo.locate_obstacle(merged_both), (1, (0, 1, 2)))
+
+        # Replays 20261129_154058 f=0109: train spanning center+right touching x2=1.00
+        wide_right = ObstacleEntity(
+            name='train', cls_id=0, confidence=0.71, box=(161, 352, 734, 1304),
+            norm_bottom_y=1.000, norm_center_x=0.610, norm_w=0.780,
+            is_lethal=True, is_jump=False, is_roll=False,
+        )
+        lane, occ = geo.locate_obstacle(wide_right)
+        self.assertIn(2, occ)
+
+    def test_portrait_oblique_side_train_does_not_close_open_center_lane(self):
+        from runner_agent.decision.obstacle_geometry import ObstacleGeometry
+        from runner_agent.perception.schema import ObstacleEntity
+
+        # Replays 20261129_155401 crash_001_f00287 (f=0251 & f=0263) with right-lane camera.
+        mapper = PerspectiveMapper(
+            horizon_y=0.2151, near_y=1.0, far_left=0.4814,
+            far_right=0.4814, near_left=0.1548, near_right=0.6652,
+        )
+        mapper.is_portrait = True
+        geo = ObstacleGeometry(mapper)
+        f251 = ObstacleEntity(
+            name='boxtrain', cls_id=1, confidence=0.94,
+            box=(0.398 * 734, 0.271 * 1304, 0.738 * 734, 0.525 * 1304),
+            norm_bottom_y=0.525, norm_center_x=0.568, norm_w=0.340,
+            is_lethal=True, is_jump=False, is_roll=False,
+        )
+        f263 = ObstacleEntity(
+            name='boxtrain', cls_id=1, confidence=0.77,
+            box=(0.335 * 734, 0.267 * 1304, 0.956 * 734, 0.754 * 1304),
+            norm_bottom_y=0.754, norm_center_x=0.6455, norm_w=0.621,
+            is_lethal=True, is_jump=False, is_roll=False,
+        )
+        self.assertEqual(geo.locate_obstacle(f251), (2, (2,)))
+        self.assertEqual(geo.locate_obstacle(f263), (2, (2,)))
+        # Symmetric left-lane oblique train stays on lane 0 when far divider of lane 1 is clear.
+        left_oblique = ObstacleEntity(
+            name='boxtrain', cls_id=1, confidence=0.85,
+            box=(0.04 * 734, 0.27 * 1304, 0.44 * 734, 0.754 * 1304),
+            norm_bottom_y=0.754, norm_center_x=0.240, norm_w=0.400,
+            is_lethal=True, is_jump=False, is_roll=False,
+        )
+        self.assertEqual(geo.locate_obstacle(left_oblique), (0, (0,)))
+
 
 if __name__ == '__main__':
     unittest.main()

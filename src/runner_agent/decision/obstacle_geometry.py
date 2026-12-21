@@ -60,11 +60,36 @@ class ObstacleGeometry:
         """Return the same lane/footprint used by policy and blackbox telemetry."""
         lane = self.mapper.classify_lane(obs.norm_center_x, obs.norm_bottom_y)
         occupancy = self.mapper.occupied_lanes(obs.norm_center_x, obs.norm_bottom_y, obs.norm_w)
-        if obs.name in {'train','boxtrain'} and obs.norm_bottom_y >= .97 and obs.norm_w > .30:
-            left_clipped = obs.norm_center_x-obs.norm_w/2 <= .01
-            right_clipped = obs.norm_center_x+obs.norm_w/2 >= .99
+        if obs.name in {'train', 'boxtrain'} and obs.norm_bottom_y >= .45 and .20 <= obs.norm_w < .72:
+            left, right = self.mapper.get_lane_boundaries(obs.norm_bottom_y)
+            pitch = right - left
+            x1 = obs.norm_center_x - obs.norm_w / 2
+            x2 = obs.norm_center_x + obs.norm_w / 2
+            if getattr(self.mapper, 'is_portrait', False) and pitch > 0 and len(occupancy) > 1:
+                # In portrait view, an outer-track train projects its receding side wall
+                # partway into the center lane while leaving the opposite edge clear.
+                if lane == 2 and x1 > left + .10 * pitch and (right - x1) < (x2 - right):
+                    occupancy = (2,)
+                elif lane == 0 and x2 < right - .10 * pitch and (x2 - left) < (left - x1):
+                    occupancy = (0,)
+        if obs.name in {'train', 'boxtrain'} and obs.norm_bottom_y >= .72 and obs.norm_w >= .20:
+            x1 = obs.norm_center_x - obs.norm_w / 2
+            x2 = obs.norm_center_x + obs.norm_w / 2
+            if obs.norm_w >= .72 and x1 <= .16 and x2 >= .84:
+                return 1, (0, 1, 2)
+            left_clipped = x1 <= .02 and x2 < .75 and obs.norm_center_x < .44
+            right_clipped = x2 >= .98 and x1 > .25 and obs.norm_center_x > .56
             # A clipped side train's visible-box midpoint is not its ground center.
             if left_clipped != right_clipped:
                 lane = 0 if left_clipped else 2
                 occupancy = (lane,)
+            else:
+                # Any near train touching a viewport border also occupies that outer lane.
+                occ = set(occupancy)
+                if x1 <= .02:
+                    occ.add(0)
+                if x2 >= .98:
+                    occ.add(2)
+                if len(occ) != len(occupancy):
+                    occupancy = tuple(sorted(occ))
         return lane, occupancy

@@ -11,6 +11,8 @@ echo =====================================================================
 echo [*] Starting AR Vision Engine...
 echo.
 
+set "RUNNER_PYTHON=%~dp0.venv-gpu\Scripts\python.exe"
+if exist "%RUNNER_PYTHON%" goto run
 set "RUNNER_PYTHON=%~dp0.venv\Scripts\python.exe"
 if exist "%RUNNER_PYTHON%" goto run
 set "RUNNER_PYTHON=C:\Python313\python.exe"

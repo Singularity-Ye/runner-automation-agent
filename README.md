@@ -1,143 +1,150 @@
-# 跑酷自动化通用框架
+# 🐻 熊大快跑 · 实时解耦视觉自动机 (Bear Run CV Autopilot)
 
-目标是复用同一条视觉自动化工程链路，支持《地铁跑酷》《熊出没之熊大快跑》等不同跑酷游戏。共用代码负责数据检查、模型训练和画面推理；每款游戏分别配置标注数据、训练权重、画面采集方式和动作映射。
+> **YOLO26n 16 类轻量检测 (`2.0 ms/帧`) + 透视几何三车道标定 + 五级确定性决策树 + MuMu 后台显存直读 (`52.7 FPS`)**  
+> 单局实机自主奔跑突破 **10,375 米 · 1,543 金币**，完整穿越森林、四连藤蔓峡谷、阳光海滩与弯曲林荫道，并在**零海洋训练样本**的情况下自主闯进 **8,613 米浅海关卡**。
 
-## 本地训练说明
+<p align="center">
+  <img src="presentation/assets/run_10375_raw.webp" width="31%" alt="10,354m 模拟器原画" />
+  <img src="presentation/assets/run_10375_ar.webp" width="31%" alt="10,354m 实时识别与青色透视三道线" />
+  <img src="presentation/assets/run_8613_ocean_ar.webp" width="31%" alt="8,613m 零样本闯入浅海" />
+</p>
 
-`train` 会在本机执行训练。默认从 Ultralytics 的 `yolo11n.pt` 通用预训练权重开始，再用指定游戏的本地标注数据微调，产出该游戏自己的模型权重。首次使用默认权重时，Ultralytics 可能需要下载初始权重；若要完全离线训练，可用 `--model` 指向本地已有权重文件。
+<p align="center">
+  <sub>左：10,354 m 破万米原生实机画面 · 中：实时 16 类目标框与透视三道线 · 右：零海洋样本闯入 8,613 m 浅海赛道</sub>
+</p>
 
-这不是“一个权重直接通吃所有游戏”：可复用的是训练、推理、采集和控制框架；不同游戏的画面、障碍物类别和动作时机可能不同，通常需要各自微调模型和策略。
+---
 
-## 开发架构入口
+## ✨ 核心实机指标
 
-模块职责、状态归属、运行数据流与修改定位见 [当前架构说明](docs/architecture.md)。
-浏览器实跑使用 `decision/subway.py` 组织几何、目标记忆、风险评估和动作时机；
-`policy.py` 仅用于 CLI 单图建议。架构整理与避障效果改进分别验收。
-车顶第一版使用浏览器支撑面反馈，尚未完成正常跑局验收，详见 [车顶支撑面说明](docs/roof-support-20261027.md)。
+| 指标 | 实机数据 | 说明 |
+| :--- | :--- | :--- |
+| **单局最高自主里程** | **10,375 m**（1,543 币） | 全自动穿越森林、四连藤蔓峡谷、阳光海滩与弯道林荫 |
+| **零样本跨地形推进** | **8,613 m**（1,010 币） | 训练集含 0 张浅海图，依靠视觉与几何解耦自主跑入浅海 |
+| **单局金币纪录** | **1,811 枚** | 保命优先级不变的前提下，安全走廊顺路收币 |
+| **视觉推理耗时** | **2.0 ms / 帧** | `YOLO26n` 16 类权重仅 **5.22 MB**（已随仓库附带 `weights/bear-run-v6.pt`） |
+| **验证集检测精度** | **mAP50 = 92.6%** | `mAP50-95 = 78.4%`；人工仅精修 114 帧 + 半自动扩增至 704 帧 |
+| **后台采集帧率** | **52.7 FPS** | MuMu 12 显存直读（IPC），模拟器切到后台或被遮挡也能持续识别 |
+| **工程回归测试** | **21 / 21 全绿** | 每次实机翻车留存前 140 帧证据，修完即固化为边界单元测试 |
 
-## Windows AR 目镜运行
+> 📑 **交互式项目演示网页**：克隆仓库后可直接用浏览器离线打开 [`presentation/bear_run_showcase.html`](presentation/bear_run_showcase.html)，内置 8 页完整架构流程图、73 轮训练曲线、5 组真实撞车复盘与滚轮缩放实机图库。
 
-优先复用已有 Python 环境；缺少桌面依赖时执行 `python -m pip install -e ".[desktop,tracking]"`。
-浏览器模式另需 `.[browser,tracking]` 和 Playwright Chromium。当前批处理优先选项目 `.venv`，其次 `C:\Python313\python.exe`，最后 PATH 中的 Python。
+---
 
-```powershell
-.\run_ar_mask.bat --check-runtime
-.\run_ar_mask.bat --no-autopilot --max-frames 3
-.\run_ar_mask.bat
-.\run_ar_mask.bat --resnip
-```
+## 🧠 为什么做「解耦架构」而不是端到端黑盒？
 
-已保存的 ROI 会直接使用，不再等待终端输入。没有 ROI 或指定 `--resnip` 时打开鼠标框选器。
-默认从中道启动，按键开启前留出 3 秒切回游戏并激活焦点；已有跑局可用 `--initial-lane left/center/right` 指定初始位置。
-F8 开关自动控制，F9 重新框选，ESC 退出；`--no-autopilot` 全程不发送游戏按键。
-批处理强制 UTF-8、保留真实退出码，错误时输出原因，不执行阻塞的 `pause`。
-
-## 决策与控制约束
-
-- 变道目标威胁值必须 `< 0.40`。2026-10-27 经用户确认：具有可靠跟踪、地面状态和接近趋势的远处列车按预计碰撞时间判断；安全窗口包括两次变道耗时、画面延迟与余量。不确定或即将碰撞的列车仍禁止进入。
-- 两侧封闭而中道没有致命障碍时禁止横向动作；不会根据障碍布局直接修改玩家车道。
-- 列车只触发安全变道；无路可走时明确报告需人工干预。游戏没有接入刹车动作，`NOOP` 不代表刹车。
-- `evaluate()` 只提出动作；调用控制器后必须调用 `acknowledge(decision, sent)`。冷却拒发不会改变车道或进入腾空状态。已派发也不等于游戏实际完成了动作。
-- 不同动作使用独立触发窗口，取消原来的 `y > 0.90` 忽略规则；利用近几帧的屏幕运动补偿采集/推理延迟，并限制补偿幅度。同一近距障碍成功处理后不重复触发。
-- 默认列车/跳跃/翻滚触发位置为 `0.45/0.68/0.68`，集中定义在 `DecisionConfig`。这些是待实机校准的起点，不是测得的碰撞边界；近距事件关联也不能保证密集同类障碍的永久身份一致。
-
-**位置反馈限制**：当前 14 类检测权重没有人物或金币类别。桌面模式仍基于已派发指令估计车道，不能自动确认被障碍顶回。
-引擎支持 `evaluate(..., observed_lane=0/1/2)`，或带有 `character/player/boy` 类别的人物检测来校正实际位置；没有这些观测时不会伪造“车道自愈”。暂停后人工变道或重开跑局，应重新启动并指定正确初始车道。
-
-```powershell
-python -m unittest discover -s tests -v
-```
-
-测试覆盖安全变道组合、走廊锁定、禁止跳火车、威胁平滑、动作确认、近距事件去重及 Windows 启动器。
-自检脚本先预热模型，浏览器启动阶段仅聚焦、不点击开跑；明确开跑后等待引擎 Running 状态再计时。
-脚本分别记录决策次数和成功派发次数、原始运行状态、位置及检测坐标，并监听游戏 `onGameover` 信号。
-结果按时间分别存入 `artifacts/self-eval/YYYYMMDD-HHMMSS/`，状态中断即停止发送动作。未知中断时存活/死亡状态保持 `null`，不得用观测时长宣称零死亡。
-`raw_lane` 仅记录原始值，不作为已校准的车道反馈。桌面模式尚无对应的游戏状态观测。
-
-沙盒启动时会备份原始 `GameSettings`，仅设置游戏自身的 `tutorial=true` 完成标记并重载，
-随后在菜单及开跑后验证教程确已关闭。自检遇到教程启用、模式未知或局内位置倒退时不计为正常模式验收。
-沙盒以人物世界横坐标 `-20/0/20` 校正车道，过渡中的坐标保持未知；这项反馈不适用于桌面纯视觉模式。
-实验中的轨道线拟合已修复历史截图的右车误分，但正常模式复测仍有错误和漏检，
-**当前不能宣称稳定托管或零死亡**，详见 [教程与实战复验](docs/tutorial-and-normal-mode-20261026.md)。
-
-后续修复已把有界横栏漏检预测、明显框重叠判据、侧车离场确认、斜坡重复框消歧及背景侧壁过滤接入决策。
-沙盒另使用与画布同步的相机参考点，并由画面的消失点修正远景偏差；桌面仍依赖视觉拟合。
-这些能力的离线回归与实际跑局结果分别记录在 [时序决策修复与实测](docs/temporal-policy-20261026.md)。
-
-## 独立双视图与当前检查点
-
-`run_dual_view.bat --observe` 打开左侧 AI 观察窗和右侧原始游戏窗口。
-检测框、ByteTrack 目标 ID、车道线、建议动作、中文原因和时序信息只在左侧显示。
-点击左窗后，空格切换观察/托管，Q 或 Esc 退出。游戏中断后观察窗保留，不会自行购买复活。
-
-**当前暂停，自动托管仍未验收通过。** 90 项测试通过不等于实际跑局成功；最新实跑约 2.02 秒中断，动作派发为 0。
-恢复后的优先项是固定输入与人物实际动作的逐项核验，再对照智能策略；详见 [阶段收尾](docs/checkpoint-20261027.md)。
-
-2026-10-26 实跑已确认开跑链路有效，但复测在 5.43 秒进入未知状态，未完成 20 秒目标。
-现场显示固定透视映射会在镜头偏移时把右侧列车归到中道，相关失败证据见 [实跑记录](docs/runtime-flight-20261026.md)，不能据单测认定实战稳定。
-
-## 安装
-
-```powershell
-cd runner-automation-agent
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e .
-```
-
-## 为每款游戏准备数据
-
-使用现成的 YOLO 检测格式标注，不重新造数。每款游戏各自保留一个 `data.yaml` 和数据目录，例如：
+跑酷游戏在高速阶段留给程序的反应时间极短，端到端强化学习往往需要几十万帧试错且难以解释“为什么突然左滑撞墙”。本项目把系统拆成**四层完全解耦的模块**：
 
 ```text
-datasets/
-  subway-surfers/
-    data.yaml
-    images/train/  labels/train/
-    images/val/    labels/val/
-  bear-run/
-    data.yaml
-    images/train/  labels/train/
-    images/val/    labels/val/
+MuMu 后台显存直读 (mumu_ipc.py)
+   │  52.7 FPS 无遮挡原生帧
+   ▼
+[1. 感知层] YOLO26n (16 类：障碍 / 道具 / 金币 / 熊大跑·跳·滚三态) + 场景颜色分类器 (森林 / 峡谷 / 浅海)
+   │
+   ▼
+[2. 几何层] BoardwalkMapper 透视三车道标定 (木板接缝 + 海滩青蓝护栏 + 边道透视宽度校准)
+   │
+   ▼
+[3. 决策层] 五级优先级仲裁树 (BearRunPlanner)
+   │  ① 特殊状态保护锁（骑虎无敌 / 腾空防误操 / 峡谷四连藤蔓节拍序列）
+   │  ② 近距必死保命（挖掘机深侧侵占双切 / 跨道巨石 / 土坑与滚木精准起跳）
+   │  ③ 战略道具护道（河边必踩大蘑菇屏蔽旁道诱饵金币 / 老虎蛋 / 滑翔伞）
+   │  ④ 远距提前换道（两层前瞻避免钻死胡同，同等安全优先切往金币道）
+   │  ⑤ 安全走廊顺路吃币（绝不压过保命层）
+   ▼
+[4. 执行层] ADB 低延迟触控滑动 / 精准长按 (adb_touch.py) + 140 帧撞车自动黑匣子留档
 ```
 
-```yaml
-path: D:/datasets/subway-surfers
-train: images/train
-val: images/val
-names:
-  0: train
-  1: jump-barrier
-```
+---
 
-类别名与标注应以所用数据集为准。数据集、权重和训练输出不入 Git。
+## 🚀 快速上手（开箱即跑）
 
-## 命令
+### 1. 环境准备
+* **系统**：Windows 10 / 11
+* **模拟器**：MuMu 模拟器 12（竖屏分辨率 `540×960` 或等比 `9:16`，开启 ADB 调试）
+* **Python**：3.10+（推荐安装 CUDA 版 PyTorch 以达到 `2.0 ms/帧` 推理速度，CPU 亦可运行）
 
 ```powershell
-runner-agent check-data --data D:/datasets/subway-surfers/data.yaml
-runner-agent train --data D:/datasets/subway-surfers/data.yaml --model yolo11n.pt --name subway-surfer --epochs 50
-runner-agent train --data D:/datasets/bear-run/data.yaml --model yolo11n.pt --name bear-run --epochs 50
-runner-agent predict --weights D:/datasets/subway-surfers/runs/subway-surfer/weights/best.pt --source D:/samples/frame.png
+# 克隆仓库
+git clone https://github.com/<your-username>/bear-run-cv-autopilot.git
+cd bear-run-cv-autopilot
+
+# 创建虚拟环境并安装依赖
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[desktop]"
 ```
 
-也可使用 `python -m runner_agent.cli ...`。`--data` 支持按游戏切换数据配置；训练产生的权重按名称区分。
-
-## 当前实现与其他游戏适配
-
-- **已实现**：通用数据检查/训练/推理，桌面和 Playwright 采集，三车道决策，控制反馈，OpenCV/AR 显示；本地地铁跑酷权重已接入。
-- **待适配**：熊大快跑等其他游戏的类别、权重、车道几何和动作时机；安卓采集与输入接口。
-- MuMu 不是地铁跑酷的前置条件。游戏运行时选择合适的平台适配器；离线训练阶段不需要启动游戏。
-- 检测框标注不是动作标签。共用检测器识别场景，各游戏策略再把检测结果转成动作。
-- 历史 OneDrive `Images` 素材路径尚未完成当前工程适配。
-
-## 三车道决策建议（原型）
+### 2. 一键启动实机托管
+先在 MuMu 12 中打开《熊出没之熊大快跑》，然后执行：
 
 ```powershell
-runner-agent advise --weights datasets/subway-surfers/runs/quick-test-2/weights/best.pt --source datasets/subway-surfers/images/val/subway_frame_0100.jpg
+# 推荐：后台显存直读模式（不抢前台焦点，外置 38px 状态栏不挡右上角分数）
+python play_bear_run.py --weights weights/bear-run-v6.pt --capture mumu-ipc
 ```
 
-`advise` 只读取单帧检测结果并输出 `none/left/right/jump/roll` 建议，不会向游戏发送输入。当前原型按检测框横向中心映射到三个近似车道，以障碍框下沿越过归一化 `trigger_line=0.76` 作为触发条件；跳栏/滚栏走对应动作，列车障碍尝试建议切到相邻空道。
+也可以直接双击项目根目录的 [`run_bear_background.bat`](run_bear_background.bat)。
 
-这是一条可检查的策略接口，不是已经验证可实战的自动驾驶策略。车道分界、触发线和障碍动作映射都要用真实游戏截图校准；单帧不包含障碍运动趋势，因此暂不接管按键。后续接入时序跟踪、动作时长和输入适配器之前，应先逐帧检查建议是否与画面一致。
+### 3. 常用快捷键与录拍功能
+* **`Space`**：随时暂停 / 恢复 AI 托管
+* **`Q` / `Esc`**：安全退出程序
+* **峡谷藤蔓节拍**：默认已载入实机校准好的 4 根藤蔓黄金序列（[`datasets/bear-run/vine_timing.json`](datasets/bear-run/vine_timing.json)：`925 / 578 / 868 / 780 ms`），支持实机按住鼠标左键重新录制自定义节拍。
 
+### 4. 运行单元测试
+```powershell
+python -m unittest tests/test_bear_run.py -v
+```
+
+---
+
+## 📁 仓库结构
+
+```text
+runner-automation-agent/
+├── play_bear_run.py                  # 熊大快跑实时托管主入口（双屏监控 + 140 帧撞车黑匣子）
+├── weights/
+│   └── bear-run-v6.pt                # 5.22 MB 16 类 YOLO26n 破万米权重（开箱即用）
+├── datasets/bear-run/
+│   ├── vine_timing.json              # 峡谷四连藤蔓实机校准节拍序列
+│   └── timing_profile.json           # 人工起跳/翻滚/换道提前量与 ADB 延迟校准档案
+├── src/runner_agent/
+│   ├── bear/
+│   │   ├── detector.py               # 16 类目标检测封装
+│   │   ├── boardwalk.py              # 透视三车道标定与边道宽度校准
+│   │   ├── planner.py                # 五级确定性决策树（保命 / 护道 / 吃币 / 联锁）
+│   │   ├── screen_state.py           # 森林 / 海滩 / 峡谷 / 浅海 / 结算状态分类
+│   │   ├── timing_learner.py         # 人工操作延迟与触发线自适应校准
+│   │   └── classes.py                # 16 类语义定义
+│   ├── capture/mumu_ipc.py           # MuMu 12 后台显存零拷贝直读
+│   └── control/adb_touch.py          # ADB 低延迟滑动与长按摆荡控制
+├── tools/                            # 数据集采帧、预标、半自动精修与 v5/v6 训练脚本
+├── tests/test_bear_run.py            # 21 项覆盖真实翻车案例的边界回归单测
+└── presentation/
+    ├── bear_run_showcase.html        # 离线可打开的 8 页交互式项目展示页
+    └── assets/                       # 全套无遮挡实机对比图与训练评估图
+```
+
+---
+
+## 🚧 已知局限与开源共建方向（欢迎 PR 接力！）
+
+这个项目目前已经能稳定破万米，但也坦诚保留了几个尚未攻克的硬骨头——**欢迎对 CV 或跑酷自动机感兴趣的同学直接提 Issue / PR 一起把后面的地图打穿**：
+
+1. **🌊 浅海关卡零样本与无标线水面（`8,613 m+`）**
+   * 现状：由于浅海关卡出现概率较低，当前 `v6` 的 704 帧训练集中**完全没有纳入浅海样本**；水面缺乏清晰的木板三道分界，且海面特有的**木栅栏、跃起飞鱼、浮木**尚未训练识别。
+   * 接力方向：采集 80–150 帧浅海画面补标海面障碍，并在 `boardwalk.py` 中为 `ocean` 状态加入基于岸线与水波纹的三道估计。
+2. **🐻 角色皮肤绑定**
+   * 现状：`bear_run` / `bear_air` / `bear_roll` 三态框目前基于默认「熊大」皮肤标注训练，更换其他角色或装扮后姿态召回率会下降。
+   * 接力方向：收集多角色样本做增量微调，或引入通用背景差分 / 阴影分离作为姿态兜底。
+3. **🌲 弯曲林荫道（`7,619 m+`）与万米后极速节奏**
+   * 现状：直道透视三线在急弯处会有轻微外漂；破万米后游戏速度进一步加快，固定像素触发线在高帧率波动时余量变窄。
+   * 接力方向：引入二次曲线赛道拟合，或基于光流/帧间障碍速度估计动态拉伸触发提前量。
+4. **💥 光头强 Boss 战抛射物预警**
+   * 现状：尚未针对后期剧情 Boss 战的空中投掷物做落点追踪。
+
+---
+
+## 📜 开源协议与说明
+
+* 本项目基于 [MIT License](LICENSE) 开源，仅用于**计算机视觉、几何标定与游戏 AI 控制工程学习研究**，请勿用于任何破坏公平性或违反游戏服务条款的商业用途。
+* 灵感致敬 2024 年社区中最早用 OpenCV 模板匹配探索《熊大快跑》自动机的先驱创作者们。

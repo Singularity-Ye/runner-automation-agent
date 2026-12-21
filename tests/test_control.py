@@ -99,6 +99,98 @@ class ControlTests(unittest.TestCase):
             session.trigger_game_start()
         session.canvas.click.assert_not_called()
 
+    @unittest.skipUnless(sys.platform == "win32", "Win32 SendInput hardware scan test")
+    def test_win32_send_key_uses_extended_arrow_scancode(self):
+        import ctypes
+        from runner_agent.control import keyboard
+
+        captured = []
+
+        def fake_send_input(count, ptr, size):
+            inp = ctypes.cast(ptr, ctypes.POINTER(keyboard._INPUT)).contents
+            captured.append((count, size, inp.type, inp.union.ki.wVk, inp.union.ki.wScan, inp.union.ki.dwFlags))
+            return 1
+
+        fake_user32 = SimpleNamespace(MapVirtualKeyW=Mock(return_value=0x48), SendInput=fake_send_input)
+        with patch.object(keyboard.ctypes.windll, "user32", fake_user32), \
+                patch.object(keyboard.time, "sleep") as mocked_sleep:
+            keyboard._win32_send_key("up", hold_seconds=0.03)
+
+        self.assertEqual(len(captured), 2)
+        self.assertEqual(captured[0][3:], (0x26, 0x48, keyboard._KEYEVENTF_EXTENDEDKEY))
+        self.assertEqual(captured[1][3:], (0x26, 0x48, keyboard._KEYEVENTF_EXTENDEDKEY | keyboard._KEYEVENTF_KEYUP))
+        mocked_sleep.assert_called_once_with(0.03)
+
+    def test_adb_touch_controller_sends_swipe_and_respects_cooldown(self):
+        import io
+        from runner_agent.control.adb_touch import AdbTouchController
+
+        written = bytearray()
+
+        class FakeStdin(io.BytesIO):
+            def write(self, b):
+                written.extend(b)
+                return len(b)
+            def flush(self):
+                pass
+
+        fake_proc = SimpleNamespace(
+            stdin=FakeStdin(),
+            stdout=io.BytesIO(b"__ADB_READY__\n__SWIPE_OK__\n__SWIPE_OK__\n__TAP_OK__\n"),
+            poll=Mock(return_value=None),
+            terminate=Mock(),
+        )
+        clock = Mock(side_effect=[1.0, 1.05, 1.3])
+        with patch("runner_agent.control.adb_touch.subprocess.Popen", return_value=fake_proc):
+            ctrl = AdbTouchController("adb.exe", "127.0.0.1:16384", (1080, 1920),
+                                      cooldown_seconds=0.20, swipe_duration_ms=35, clock=clock)
+            self.assertTrue(ctrl.execute("UP"))
+            self.assertFalse(ctrl.execute("LEFT"))
+            self.assertTrue(ctrl.execute("RIGHT"))
+            ctrl.tap(0.77, 0.92)
+            ctrl.close()
+
+        sent_text = written.decode("ascii")
+        self.assertIn("input swipe 540 1190 540 806 35", sent_text)
+        self.assertIn("input swipe 540 1190 842 1190 35", sent_text)
+        self.assertIn("input tap 832 1766", sent_text)
+        fake_proc.terminate.assert_called_once()
+
+    def test_adb_touch_async_swipe_dispatches_in_background_and_closes_cleanly(self):
+        import io
+        import time as pytime
+        from runner_agent.control.adb_touch import AdbTouchController
+
+        written = bytearray()
+
+        class FakeStdin(io.BytesIO):
+            def write(self, b):
+                written.extend(b)
+                return len(b)
+            def flush(self):
+                pass
+
+        fake_proc = SimpleNamespace(
+            stdin=FakeStdin(),
+            stdout=io.BytesIO(b"__ADB_READY__\n__SWIPE_OK__\n"),
+            poll=Mock(return_value=None),
+            terminate=Mock(),
+        )
+        with patch("runner_agent.control.adb_touch.subprocess.Popen", return_value=fake_proc):
+            ctrl = AdbTouchController(
+                "adb.exe", "127.0.0.1:16384", (1080, 1920),
+                cooldown_seconds=0.20, swipe_duration_ms=28, async_swipe=True, clock=lambda: 1.0,
+            )
+            self.assertTrue(ctrl.execute("RIGHT"))
+            self.assertFalse(ctrl.execute("LEFT"))
+            deadline = pytime.monotonic() + 1.0
+            while b"input swipe" not in written and pytime.monotonic() < deadline:
+                pytime.sleep(0.01)
+            ctrl.close()
+
+        self.assertIn("input swipe 540 1190 842 1190 28", written.decode("ascii"))
+        fake_proc.terminate.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

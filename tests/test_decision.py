@@ -167,6 +167,117 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(engine.current_lane, 2)
         self.assertEqual(engine.airborne_until, 0)
 
+    def test_portrait_player_detection_calibrates_settled_lane_and_respects_lock(self):
+        from runner_agent.decision.perspective import PerspectiveMapper
+        mapper = PerspectiveMapper(horizon_y=0.22, near_y=1.0, far_left=0.48,
+                                   near_left=0.04, far_right=0.48, near_right=0.90)
+        engine = SubwayDecisionEngine(mapper=mapper, initial_lane=0)
+        engine.lane_locked_until = 1.5
+        engine.evaluate([entity("character", 1, 0.86)], now=1.1)
+        self.assertEqual(engine.current_lane, 0)
+        # After transition lock expires, centered character detects bounce-back to lane 1.
+        engine.evaluate([entity("character", 1, 0.86)], now=1.6)
+        self.assertEqual(engine.current_lane, 1)
+        # Right-side portrait character (x=0.65) resolves lane 2 without misreading wide bounds.
+        c2 = entity("character", 1, 0.86)
+        c2 = c2.__class__(c2.name, c2.cls_id, c2.confidence, c2.box, c2.norm_bottom_y,
+                          0.65, c2.norm_w, False, False, False)
+        engine.evaluate([c2], now=1.7)
+        self.assertEqual(engine.current_lane, 2)
+
+    def test_corridor_horizontal_lock_still_allows_foreground_barrier_jump(self):
+        from runner_agent.decision.models import DecisionConfig
+        engine = SubwayDecisionEngine(
+            config=DecisionConfig(allow_corridor_barrier_vertical=True),
+            initial_lane=0,
+        )
+        d = engine.evaluate([
+            entity("train", 0, 0.42),
+            entity("train", 2, 0.65),
+            entity("jump-barrier", 0, 0.75),
+        ], now=1)
+        self.assertEqual(d.action, "UP")
+
+    def test_clipped_portrait_side_train_does_not_poison_center_lane(self):
+        from runner_agent.decision.perspective import PerspectiveMapper
+        mapper = PerspectiveMapper(horizon_y=0.22, near_y=1.0, far_left=0.48,
+                                   near_left=0.04, far_right=0.48, near_right=0.90)
+        engine = SubwayDecisionEngine(mapper=mapper, initial_lane=1)
+        # Matches recorded F0106: clipped right train x=(0.72..1.00), bottom=1.00, norm_w=0.28
+        right_clipped = entity("train", 2, 1.00)
+        right_clipped = right_clipped.__class__(
+            "train", 0, 0.73, (528, 443, 734, 1304), 1.00, 0.86, 0.28, True, False, False
+        )
+        # Matches recorded F0096: clipped right train x=(0.54..1.00), bottom=0.93, norm_w=0.46
+        right_tall = right_clipped.__class__(
+            "train", 0, 0.90, (396, 339, 734, 1212), 0.93, 0.77, 0.46, True, False, False
+        )
+        self.assertEqual(engine.locate_obstacle(right_clipped), (2, (2,)))
+        self.assertEqual(engine.locate_obstacle(right_tall), (2, (2,)))
+
+    def test_overlapping_roll_barrier_in_side_corridor_still_triggers_down(self):
+        from runner_agent.decision.models import DecisionConfig
+        from runner_agent.decision.perspective import PerspectiveMapper
+        mapper = PerspectiveMapper(horizon_y=0.22, near_y=1.0, far_left=0.42,
+                                   near_left=0.24, far_right=0.42, near_right=0.76)
+        cfg = DecisionConfig(allow_corridor_barrier_vertical=True, roll_trigger_y=0.58)
+        engine = SubwayDecisionEngine(mapper=mapper, config=cfg, initial_lane=0)
+        cls = entity("train").__class__
+        # Overlapping roll-barrier extending across lane 0/1 boundary (like crash_001 f=0139)
+        rb = cls("roll-barrier", 0, 0.98, (10, 350, 500, 965), 0.74, 0.35, 0.67, False, False, True)
+        right_train = entity("train", 2, 0.90)
+        d = engine.evaluate([rb, right_train], now=1)
+        self.assertEqual(d.action, "DOWN")
+
+    def test_double_lane_escape_crosses_mid_lane_to_open_far_lane(self):
+        from runner_agent.decision.models import DecisionConfig
+        cfg = DecisionConfig(allow_double_lane_escape=True)
+        engine = SubwayDecisionEngine(config=cfg, initial_lane=2)
+        d = engine.evaluate([
+            entity("train", 2, 0.75),
+            entity("train", 1, 0.55),
+        ], now=1)
+        self.assertEqual((d.action, d.target_lane), ("DOUBLE_LEFT", 0))
+        self.assertTrue(engine.acknowledge(d, True, now=1))
+        self.assertEqual(engine.current_lane, 0)
+
+    def test_vertical_action_fires_during_lateral_transition_when_enabled(self):
+        from runner_agent.decision.models import DecisionConfig
+        cfg = DecisionConfig(allow_vertical_during_lateral=True, lane_change_seconds=0.22)
+        engine = SubwayDecisionEngine(config=cfg, initial_lane=1)
+        d1 = engine.evaluate([entity("train", 1, 0.75)], now=1.0)
+        self.assertEqual(d1.action, "LEFT")
+        engine.acknowledge(d1, True, now=1.0)
+        d2 = engine.evaluate([entity("roll-barrier", 0, 0.75)], now=1.08)
+        self.assertEqual(d2.action, "DOWN")
+
+    def test_portrait_player_on_left_lane_with_narrow_pitch_never_flips_to_center(self):
+        from runner_agent.decision.perspective import PerspectiveMapper
+        mapper = PerspectiveMapper(horizon_y=0.22, near_y=1.0, far_left=0.45,
+                                   near_left=0.22, far_right=0.45, near_right=0.74)
+        mapper.is_portrait = True
+        engine = SubwayDecisionEngine(mapper=mapper, initial_lane=0)
+        cls = entity("train").__class__
+        player = cls("character", 0, 0.68, (180, 830, 300, 1085), 0.83, 0.32, 0.16,
+                     False, False, False, is_player=True)
+        d = engine.evaluate([player, entity("train", 0, 0.80)], now=1.0)
+        self.assertEqual(d.source_lane, 0)
+        self.assertNotEqual(d.action, "LEFT")
+
+    def test_player_min_confidence_updates_lane_from_045_portrait_detection(self):
+        from runner_agent.decision.models import DecisionConfig
+        from runner_agent.decision.perspective import PerspectiveMapper
+        mapper = PerspectiveMapper(horizon_y=0.22, near_y=1.0, far_left=0.45,
+                                   near_left=0.22, far_right=0.45, near_right=0.74)
+        mapper.is_portrait = True
+        cfg = DecisionConfig(player_min_confidence=0.44)
+        engine = SubwayDecisionEngine(mapper=mapper, config=cfg, initial_lane=1)
+        cls = entity("train").__class__
+        player = cls("character", 0, 0.46, (395, 820, 560, 1080), 0.83, 0.65, 0.22,
+                     False, False, False, is_player=True)
+        d = engine.evaluate([player], now=1.0)
+        self.assertEqual(d.source_lane, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

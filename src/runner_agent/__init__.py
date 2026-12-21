@@ -12,6 +12,7 @@ _EXPORTS = {
     "DecisionResult": ".decision.models",
     "DecisionConfig": ".decision.models",
     "KeyboardActionController": ".control.keyboard",
+    "AdbTouchController": ".control.adb_touch",
     "RunnerHUD": ".ui.hud",
     "LiveStreamBroadcaster": ".ui.stream_server",
     "SubwayARMask": ".ui.ar_mask",
