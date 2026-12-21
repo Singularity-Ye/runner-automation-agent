@@ -1346,13 +1346,13 @@ class BearRunUnitTests(unittest.TestCase):
         )
         self.assertNotEqual(d_no_suicide.action, "LEFT")
 
-        # 22. Single-lane static `block` with coins in front: hold ego lane to eat the coins before dodging,
-        #     and still cleanly sidestep once the block reaches lethal_danger_y (0.46).
+        # 22. Narrow single-lane static `block` with coins in front: hold ego lane to eat the coins before dodging
+        #     at y=0.39, and cleanly sidestep once the block reaches y=0.43.
         p_blk_coin = BearRunPlanner()
         p_blk_coin.ego_lane = 1
         d_eat = p_blk_coin.decide(
             [
-                _ent("block", 0.50, 0.39, 0.14, conf=0.92),
+                _ent("block", 0.50, 0.39, 0.11, conf=0.92),
                 _ent("coin", 0.50, 0.47, 0.06, conf=0.88),
                 _ent("coin", 0.50, 0.54, 0.06, conf=0.88),
             ],
@@ -1362,7 +1362,7 @@ class BearRunUnitTests(unittest.TestCase):
         self.assertEqual(d_eat.reason, "hold_coins_before_block")
         d_dodge = p_blk_coin.decide(
             [
-                _ent("block", 0.50, 0.47, 0.16, conf=0.94),
+                _ent("block", 0.50, 0.43, 0.12, conf=0.94),
                 _ent("coin", 0.50, 0.54, 0.06, conf=0.88),
             ],
             now=220.4,
@@ -1405,6 +1405,23 @@ class BearRunUnitTests(unittest.TestCase):
         )
         self.assertEqual(d_bt2.action, "RIGHT")
         self.assertEqual(d_bt2.reason, "dodge_tiger")
+
+        # 25. Exact 20261221_221512 (4,927m frame_07642) giant beach boulder + front coins regression:
+        #     A 2-lane beach boulder labeled `block` at by=0.415 with norm_w=0.22 (>1.55*center_w) MUST be treated as
+        #     multi-lane (1, 2) and IMMEDIATELY dodge LEFT into L0 — NEVER hold in L1 for the coin in front!
+        p_boulder = BearRunPlanner()
+        p_boulder.ego_lane = 1
+        d_boulder = p_boulder.decide(
+            [
+                _ent("block", 0.54, 0.415, 0.22, conf=0.92),
+                _ent("coin", 0.50, 0.45, 0.05, conf=0.87),
+                _ent("coin", 0.41, 0.43, 0.06, conf=0.84),
+            ],
+            now=250.0,
+        )
+        self.assertEqual(d_boulder.action, "LEFT")
+        self.assertGreater(d_boulder.lane_threats[1], 0.0)
+        self.assertGreater(d_boulder.lane_threats[2], 0.0)
 
 
 if __name__ == "__main__":

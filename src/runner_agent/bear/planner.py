@@ -450,12 +450,13 @@ class BearRunPlanner:
                 else:
                     lanes = (1, 2) if ent.norm_center_x >= e_mid else (0, 1)
             # Single-lane obstacles (including tigers with wide swinging arms and normal wood crates) stay in their center lane;
-            # giant wide rolling boulders labeled as `block` (w >= max(0.30, 1.35*center_w)) fall through to multi-lane occupied_lanes().
+            # giant wide rolling boulders labeled as `block` (w >= max(0.16, 1.55*center_w)) fall through to multi-lane occupied_lanes()
+            # even at y=0.36..0.44 where perspective makes their raw norm_w ~ 0.18..0.28 (< 0.30).
             elif (
                 ent.name in ("tiger", "ground_hazard")
                 or (
                     ent.name == "block"
-                    and ent.norm_w < max(0.30, 1.35 * max(0.04, self.mapper.get_lane_boundaries(ent.norm_bottom_y)[1] - self.mapper.get_lane_boundaries(ent.norm_bottom_y)[0]))
+                    and ent.norm_w < max(0.16, 1.55 * max(0.04, self.mapper.get_lane_boundaries(ent.norm_bottom_y)[1] - self.mapper.get_lane_boundaries(ent.norm_bottom_y)[0]))
                 )
                 or (ent.name in ("jump_barrier", "roll_barrier") and ent.norm_w < 0.34)
             ):
@@ -792,15 +793,20 @@ class BearRunPlanner:
                 return mush_dec
 
             # 2. Early proactive sidestep (with 2-deep lookahead to avoid stepping into a landing trap or dead end)
-            # Single-lane static `block` signs don't need twitchy horizon dodges at y=0.34; especially when coins sit
-            # directly in front of the sign in ego lane, hold until the coins are eaten (up to lethal_danger_y=0.46)!
-            single_static_block = front.name == "block" and len(front_lanes) == 1
+            # Only genuinely narrow single-lane wooden `block` signs may hold briefly for front coins (and never past y=0.41);
+            # wide boulders spanning >1.25x center lane width must dodge immediately so Bear never clips their rounded side!
+            front_center_w = max(0.04, br - bl)
+            single_static_block = (
+                front.name == "block"
+                and len(front_lanes) == 1
+                and front.norm_w < max(0.15, 1.28 * front_center_w)
+            )
             ego_coins_in_front = single_static_block and any(
                 c_lane == ego and c_ent.norm_bottom_y >= by + 0.015 for c_ent, c_lane in coins
             )
             if (
                 ego_coins_in_front
-                and by < self.cfg.lethal_danger_y
+                and by < 0.41
                 and not in_lateral
                 and not in_vertical
                 and dodge_threats[best_adj] < 0.38
