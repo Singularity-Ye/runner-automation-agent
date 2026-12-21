@@ -126,7 +126,7 @@ flowchart LR
 flowchart LR
   IN["单帧感知<br/>16类 + 车道 + 场景"]
   T0{"一 · 特殊场景<br/>藤蔓/坐骑/腾空?"}
-  T0_VINE["藤蔓定时摆荡<br/>560ms按/380ms放"]
+  T0_VINE["四连藤蔓节拍<br/>925/578/868/780ms"]
   T0_LOCK["状态保护锁<br/>2.2s无敌/落地解"]
   T1{"二 · 贴脸保命<br/>近障/挖掘机/巨石?"}
   T1_ACT["紧急避险<br/>跳/滚/单双步躲"]
@@ -550,13 +550,14 @@ GT_SAMPLES = [
 
 SLIDE_META = [
     {"id": "p01", "group": "项目缘起", "label": "熊大快跑 · 实时视觉自动机", "tag": "概览"},
-    {"id": "p02", "group": "项目缘起", "label": "为什么要拆成四层来做？", "tag": "路线对比"},
+    {"id": "p02", "group": "项目缘起", "label": "四大流派与视觉解耦状态机", "tag": "路线对比"},
+    {"id": "p02b", "group": "项目缘起", "label": "工程选型心法：为什么不走 RL？", "tag": "务实心法"},
     {"id": "p03", "group": "系统拆解", "label": "四层实时链路与耗时拆解", "tag": "系统架构"},
     {"id": "p04", "group": "系统拆解", "label": "704 帧如何练出 16 类视觉模型", "tag": "感知评测"},
     {"id": "p05", "group": "系统拆解", "label": "五级决策大脑实战推演", "tag": "决策推演"},
     {"id": "p06", "group": "实战复盘", "label": "5 次真实撞车与定点排错", "tag": "5 个案例"},
     {"id": "p07", "group": "高光实录", "label": "双屏对照与 8 组实机里程碑", "tag": "8 组实录"},
-    {"id": "p08", "group": "总结展望", "label": "工程收获、演进与实机演示", "tag": "总结"},
+    {"id": "p08", "group": "总结展望", "label": "工程收获、局限与开源共建", "tag": "总结"},
 ]
 
 
@@ -1005,6 +1006,60 @@ code, .mono {{ font-family: var(--mono); }}
 .princ-card.b3 {{ border-top-color: var(--brick); }}
 .princ-card b {{ display: block; font-size: clamp(13px, 0.92vw, 16px); margin-bottom: 4px; color: var(--ink); }}
 .princ-card p {{ font-size: clamp(11.5px, 0.82vw, 14px); color: var(--text); line-height: 1.52; }}
+
+/* ==================== P02B ENGINEERING PHILOSOPHY ==================== */
+.phil-grid {{
+  flex: 1; min-height: 0;
+  display: grid; grid-template-columns: 1.12fr 0.88fr; gap: clamp(16px, 1.8vw, 28px); align-items: stretch;
+}}
+.phil-left, .phil-right {{
+  display: flex; flex-direction: column; gap: clamp(10px, 1.3vh, 16px); min-height: 0;
+}}
+.thesis-banner {{
+  background: var(--khaki); border: 1.6px solid var(--ink); border-left: 5px solid var(--pine);
+  border-radius: 3px; box-shadow: 3.5px 3.5px 0 var(--ink);
+  padding: clamp(12px, 1.5vh, 18px) clamp(15px, 1.4vw, 22px); flex-shrink: 0;
+}}
+.thesis-banner b {{ display: block; font-size: clamp(14px, 1.05vw, 18px); color: var(--ink); margin-bottom: 4px; }}
+.thesis-banner p {{ font-size: clamp(12px, 0.86vw, 14.5px); color: var(--text); line-height: 1.58; }}
+.phil-stack {{ flex: 1; display: flex; flex-direction: column; gap: clamp(10px, 1.2vh, 14px); min-height: 0; }}
+.phil-card {{
+  flex: 1; background: var(--pure); border: 1.45px solid var(--ink); border-radius: 3px;
+  box-shadow: 3px 3px 0 var(--ink); padding: clamp(11px, 1.3vh, 16px) clamp(14px, 1.3vw, 20px);
+  display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center;
+}}
+.phil-card.c-brick {{ border-left: 4.5px solid var(--brick); }}
+.phil-card.c-pine {{ border-left: 4.5px solid var(--pine); }}
+.phil-card.c-amber {{ border-left: 4.5px solid var(--amber); }}
+.phil-idx {{
+  font-family: var(--mono); font-size: clamp(17px, 1.3vw, 22px); font-weight: 800; color: var(--ink); line-height: 1;
+}}
+.phil-card.c-brick .phil-idx {{ color: var(--brick); }}
+.phil-card.c-pine .phil-idx {{ color: var(--pine); }}
+.phil-card.c-amber .phil-idx {{ color: var(--amber); }}
+.phil-card h3 {{ font-size: clamp(13.5px, 0.98vw, 16.5px); font-weight: 800; color: var(--ink); margin-bottom: 3px; }}
+.phil-card p {{ font-size: clamp(11.8px, 0.83vw, 14px); color: var(--text); line-height: 1.52; }}
+
+.analogy-card {{
+  flex: 1; background: var(--pure); border: 1.6px solid var(--ink); border-radius: 3px;
+  box-shadow: 4px 4px 0 var(--ink); padding: clamp(14px, 1.7vh, 22px) clamp(16px, 1.5vw, 24px);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 0;
+}}
+.analogy-kicker {{ font-size: 12px; font-weight: 800; color: var(--pine); letter-spacing: .04em; }}
+.analogy-card h3 {{ font-size: clamp(16px, 1.22vw, 21px); font-weight: 800; color: var(--ink); margin-top: 3px; line-height: 1.32; }}
+.analogy-steps {{ display: flex; flex-direction: column; gap: 9px; flex: 1; justify-content: center; }}
+.an-step {{
+  padding: 9px 12px; background: var(--paper); border: 1px solid var(--rule);
+  border-left: 3.5px solid var(--amber); border-radius: 2px;
+}}
+.an-step.s-pine {{ border-left-color: var(--pine); background: rgba(31, 111, 84, .055); }}
+.an-step b {{ display: block; font-size: clamp(12.2px, 0.86vw, 14.5px); color: var(--ink); margin-bottom: 2px; }}
+.an-step span {{ font-size: clamp(11.5px, 0.81vw, 13.5px); color: var(--text); line-height: 1.5; }}
+.phil-verdict {{
+  border-top: 2px solid var(--ink); padding-top: 10px;
+  font-size: clamp(12.5px, 0.9vw, 15px); font-weight: 800; color: var(--ink); line-height: 1.48;
+}}
+.phil-verdict em {{ font-style: normal; color: var(--pine); }}
 
 /* ==================== P03–P05 TECHNICAL DRAFTING BOARDS ==================== */
 .draft-split {{ flex: 1; min-height: 0; display: grid; gap: 16px; align-items: stretch; }}
@@ -1593,11 +1648,85 @@ code, .mono {{ font-family: var(--mono); }}
       </div>
     </section>
 
-    <!-- ==================== P03 SYSTEM ARCHITECTURE ==================== -->
-    <section class="slide stage-draft" id="slide-p03" data-idx="2">
+    <!-- ==================== P02B ENGINEERING PHILOSOPHY ==================== -->
+    <section class="slide" id="slide-p02b" data-idx="2">
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">03</span>
+          <h2>工程选型心法：为什么坚决不走端到端强化学习？</h2>
+        </div>
+        <div class="sh-sub">目标可以定得远大，但技术选型要算清「沉没成本」——从三条路线取舍与世界模型看务实第一性原理</div>
+      </div>
+
+      <div class="phil-grid">
+        <div class="phil-left">
+          <div class="thesis-banner">
+            <b>可以“先定高目标再降要求”，但强化学习是一条几乎无法回头的单行道</b>
+            <p>
+              做工程最怕把「听起来酷」当成「值得做」。端到端强化学习还没跑出第一米，就得先砸大量心血解决闭源模拟器多开加速、奖励塑形和数天算力；一旦在稀有关卡卡死，前期代码和权重几乎无法迁移回规则体系——<strong>与其在不可逆的高门槛里空转，不如一开始就实事求是，选投入产出比最高的解耦路线。</strong>
+            </p>
+          </div>
+
+          <div class="phil-stack">
+            <div class="phil-card c-brick">
+              <div class="phil-idx">×</div>
+              <div>
+                <h3>为什么坚决放弃端到端强化学习？</h3>
+                <p>闭源手游锁死 25 FPS 无法百倍加速，4,000 米峡谷藤蔓与 8,000 米浅海又极度稀疏，硬训属于低胜率赌博；且撞车后黑盒不可定点修补，风险与回报严重失衡。</p>
+              </div>
+            </div>
+            <div class="phil-card c-pine">
+              <div class="phil-idx">✓</div>
+              <div>
+                <h3>与「模板匹配 + 状态机」的契合：守住白盒底线</h3>
+                <p>完全认同传统脚本的白盒状态机哲学——每修一次翻车都能沉淀成 1 行明确逻辑 + 1 项自动化回归测试，零返工浪费，稳扎稳打把里程推上 10,375 米。</p>
+              </div>
+            </div>
+            <div class="phil-card c-amber">
+              <div class="phil-idx">↑</div>
+              <div>
+                <h3>比「整图 CNN 刷题」更进一步：精准分工</h3>
+                <p>不让神经网络死记背景像素“背答案”，只把 1 个 5.2 MB 的轻量 YOLO 用在最擅长的 3D 物体与姿态识别上，再用透视几何接通三车道，把有限算力花在刀刃上。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="phil-right">
+          <div class="analogy-card">
+            <div>
+              <div class="analogy-kicker">跨界印证 · 顶会前沿同样奉行务实主义</div>
+              <h3>连 World Labs 世界模型（Atlas），本质也是「绕开死胡同，把关键一环打穿」</h3>
+            </div>
+
+            <div class="analogy-steps">
+              <div class="an-step">
+                <b>1. 同样卡在数据与物理边界</b>
+                <span>高质量 3D 资产极度稀缺；而早期基于单点 360° 全景图的场景生成只有单个光心，永远看不见物体背面与遮挡死角，拉成 3D 高斯泼溅一动视角就露馅。</span>
+              </div>
+              <div class="an-step">
+                <b>2. 务实破局：用海量 2D 视角解决 3D 难题</b>
+                <span>World Labs 并没有硬造天文数字的 3D 数据集，而是直指第一性原理（<em>Views are all you need</em>）——先用海量 2D 视频练出多视角几何一致的“补拍能力”，再顺水推舟输出不穿帮的 3DGS。</span>
+              </div>
+              <div class="an-step s-pine">
+                <b>3. 回到《熊大快跑》：成果永远比“原理显高大上”更重要</b>
+                <span>什么条件干什么事：不迷信听着最玄乎的端到端黑盒，而是看清痛点——用 <strong>YOLO 破 3D 识别 + 透视破车道 + 状态机破可控性</strong>，用最克制的架构交付最扎实的破万米实机成果。</span>
+              </div>
+            </div>
+
+            <div class="phil-verdict">
+              一句话总结：<em>先用最务实的架构把硬核结果稳稳攥在手里</em>，再按需在安全盾之上从容叠加混合强化学习。
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== P03 SYSTEM ARCHITECTURE ==================== -->
+    <section class="slide stage-draft" id="slide-p03" data-idx="3">
+      <div class="slide-head">
+        <div class="sh-lead">
+          <span class="sh-num">04</span>
           <h2>四层实时控制链路与单帧耗时拆解</h2>
         </div>
         <div class="sh-sub">点击图中任意模块查看职责与耗时 · 滚轮缩放拖拽 · 可逐步回放单帧流向</div>
@@ -1669,10 +1798,10 @@ code, .mono {{ font-family: var(--mono); }}
     </section>
 
     <!-- ==================== P04 PERCEPTION & DATA FLYWHEEL ==================== -->
-    <section class="slide stage-draft" id="slide-p04" data-idx="3">
+    <section class="slide stage-draft" id="slide-p04" data-idx="4">
       <div class="slide-head">
         <div class="sh-lead">
-          <span class="sh-num">04</span>
+          <span class="sh-num">05</span>
           <h2>只靠人工精修 114 帧，怎么滚出 704 帧 16 类视觉模型？</h2>
         </div>
         <div class="sh-sub">小模型先预标、人工只改错漏、高置信样本自动扩增 · 右侧查看训练评测与真值样图</div>
@@ -1737,10 +1866,10 @@ code, .mono {{ font-family: var(--mono); }}
     </section>
 
     <!-- ==================== P05 DECISION BRAIN ==================== -->
-    <section class="slide stage-draft" id="slide-p05" data-idx="4">
+    <section class="slide stage-draft" id="slide-p05" data-idx="5">
       <div class="slide-head">
         <div class="sh-lead">
-          <span class="sh-num">05</span>
+          <span class="sh-num">06</span>
           <h2>五级决策大脑：遇到复杂局面怎么拍板？</h2>
         </div>
         <div class="sh-sub">切换下方 5 个真实局面，左侧树自动高亮决策路径，右侧对照实机画面讲解取舍</div>
@@ -1803,10 +1932,10 @@ code, .mono {{ font-family: var(--mono); }}
     </section>
 
     <!-- ==================== P06 SINGLE-SCREEN CRASH CASE STAGE ==================== -->
-    <section class="slide" id="slide-p06" data-idx="5">
+    <section class="slide" id="slide-p06" data-idx="6">
       <div class="slide-head">
         <div class="sh-lead">
-          <span class="sh-num">06</span>
+          <span class="sh-num">07</span>
           <h2>撞车回放与定点排错：5 次真实翻车怎么变成稳定里程？</h2>
         </div>
         <div class="sh-sub">每次撞车自动保留前 140 帧原图与叠加图 · 点击左侧切换 5 个代表案例（快捷键 1–5）</div>
@@ -1862,10 +1991,10 @@ code, .mono {{ font-family: var(--mono); }}
     </section>
 
     <!-- ==================== P07 SINGLE-SCREEN GALLERY + FILMSTRIP ==================== -->
-    <section class="slide" id="slide-p07" data-idx="6">
+    <section class="slide" id="slide-p07" data-idx="7">
       <div class="slide-head">
         <div class="sh-lead">
-          <span class="sh-num">07</span>
+          <span class="sh-num">08</span>
           <h2>实机高光实录：双屏同步对照与 8 组关键里程碑</h2>
         </div>
         <div class="sh-sub">点击底部胶片缩略图切换不同关卡瞬间 · 支持「实机原图 / 感知叠加」即时对照</div>
@@ -1929,10 +2058,10 @@ code, .mono {{ font-family: var(--mono); }}
     </section>
 
     <!-- ==================== P08 CLOSING ==================== -->
-    <section class="slide" id="slide-p08" data-idx="7">
+    <section class="slide" id="slide-p08" data-idx="8">
       <div class="slide-head">
         <div class="sh-lead">
-          <span class="sh-num">08</span>
+          <span class="sh-num">09</span>
           <h2>实践收获、已知局限与开源共建方向</h2>
         </div>
         <div class="sh-sub">坦诚呈现当前版本的边界与缺口，欢迎开源社区一起把浅海与更远赛道补全</div>
@@ -2010,7 +2139,7 @@ code, .mono {{ font-family: var(--mono); }}
     <span>熊大快跑 · 实时解耦视觉自动机</span>
     <div class="foot-nav">
       <button type="button" class="nav-btn" id="prevBtn">← 上一页</button>
-      <span id="footCounter" style="min-width:58px;text-align:center">01 / 08</span>
+      <span id="footCounter" style="min-width:58px;text-align:center">01 / 09</span>
       <button type="button" class="nav-btn" id="nextBtn">下一页 →</button>
     </div>
     <span id="footHint">← / → 翻页 · 悬停右上角或按 M 展开目录</span>
