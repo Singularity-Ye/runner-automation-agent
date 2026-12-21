@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>熊大快跑 · 实时解耦视觉自动机</title>
+<title>熊大快跑 · 视觉自动化控制</title>
 <style>
 :root {
   --sans: 'PingFang SC', 'Noto Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
@@ -837,7 +837,7 @@ code, .mono { font-family: var(--mono); }
   <header class="deck-topbar">
     <div class="tb-brand">
       <span class="tb-badge" id="tbSlideNo">01</span>
-      <span class="tb-title" id="tbTitle">熊大快跑 · 实时视觉自动机</span>
+      <span class="tb-title" id="tbTitle">熊大快跑 · 视觉自动化控制</span>
     </div>
     <div class="tb-progress" id="tbProgress" aria-label="章节进度"></div>
     <div id="deckPicker"></div>
@@ -852,32 +852,32 @@ code, .mono { font-family: var(--mono); }
         <div class="cover-left">
           <div>
             <div class="cover-tag">计算机视觉课程实践项目</div>
-            <h1 class="cover-title">熊大快跑<br/><em>实时解耦视觉自动机</em></h1>
+            <h1 class="cover-title">熊大快跑<br/><em>视觉自动化控制</em></h1>
             <p class="cover-desc">
-              用轻量视觉模型看懂障碍、道具与熊大姿态，靠几何透视线标定左中右三条跑道，再交给一套清晰可查的分级决策规则——单局自主奔跑突破 <strong>10,375 米</strong>，并在未纳入海洋训练样本的情况下冲进 8,613 米浅海关卡。
+              使用轻量目标检测模型识别画面元素，结合透视几何标定左中右三条跑道，再由分级状态机输出操作指令。单局实测最高推进至 <strong>10,375 米</strong>，并在未纳入浅海训练样本的情况下进入 8,613 米浅海路段。
             </p>
           </div>
 
           <div class="kpi-quad">
             <div class="kpi-card k-pine">
               <div class="kpi-val">10,375 m</div>
-              <div class="kpi-lbl">实机最高自主里程</div>
-              <div class="kpi-sub">跨过森林、四连藤蔓峡谷、海滩与弯道林荫</div>
+              <div class="kpi-lbl">单局最高实测里程</div>
+              <div class="kpi-sub">途经森林、峡谷藤蔓、海滩与弯道路段</div>
             </div>
             <div class="kpi-card k-pine">
               <div class="kpi-val">8,613 m</div>
-              <div class="kpi-lbl">零海洋训练闯入浅海</div>
-              <div class="kpi-sub">视觉语义与赛道几何解耦带来的跨地形泛化</div>
+              <div class="kpi-lbl">无浅海训练样本下进入浅海</div>
+              <div class="kpi-sub">目标识别与跑道定位分离带来的跨场景迁移</div>
             </div>
             <div class="kpi-card k-amber">
               <div class="kpi-val">2.0 ms</div>
-              <div class="kpi-lbl">单帧视觉识别耗时</div>
-              <div class="kpi-sub">704 帧 16 类 mAP50 达 92.6% · 后台 52.7 帧/秒</div>
+              <div class="kpi-lbl">单帧视觉推理耗时</div>
+              <div class="kpi-sub">704 帧 16 类验证集 mAP50 为 92.6% · 抓帧 52.7 FPS</div>
             </div>
             <div class="kpi-card k-amber">
               <div class="kpi-val">1,811 枚</div>
-              <div class="kpi-lbl">单局最高实机金币</div>
-              <div class="kpi-sub">保命优先的前提下顺路收割金币串</div>
+              <div class="kpi-lbl">单局最高实测金币</div>
+              <div class="kpi-sub">在安全避障前提下优先选择高金币车道</div>
             </div>
           </div>
         </div>
@@ -886,18 +886,18 @@ code, .mono { font-family: var(--mono); }
           <div class="specimen-head">
             <span style="font-size:12.5px;font-weight:700;color:var(--sub);white-space:nowrap">实机视角</span>
             <div class="u-tabs" id="coverTabs" style="gap:14px">
-              <button type="button" class="u-tab on" data-cimg="assets/run_10375_ar.webp" data-ctext="10,354 米 · 破万米实时识别框与透视赛道线">10,375m 破万</button>
-              <button type="button" class="u-tab" data-cimg="assets/run_8613_ocean_ar.webp" data-ctext="8,613 米 · 自主闯入浅海关卡（1,010 金币）">8,613m 浅海</button>
-              <button type="button" class="u-tab" data-cimg="assets/run_7619_curve_ar.webp" data-ctext="7,619 米 · 穿越弯曲森林林荫跑道">7,619m 弯道</button>
+              <button type="button" class="u-tab on" data-cimg="assets/run_10375_ar.webp" data-ctext="10,354 米 · 森林路段目标框与透视三道线">10,375m 森林</button>
+              <button type="button" class="u-tab" data-cimg="assets/run_8613_ocean_ar.webp" data-ctext="8,613 米 · 浅海路段实机画面（1,010 金币）">8,613m 浅海</button>
+              <button type="button" class="u-tab" data-cimg="assets/run_7619_curve_ar.webp" data-ctext="7,619 米 · 弯曲林荫跑道实机画面">7,619m 弯道</button>
               <button type="button" class="u-tab" id="coverVideoTab" data-cvideo="assets/demo_split.mp4" data-ctext="实机双屏短片示意（点击播放/暂停）" hidden>实机短片</button>
             </div>
           </div>
-          <div class="specimen-stage" id="coverStage" data-zoom-src="assets/run_10375_ar.webp" data-zoom-cap="10,354 米 · 破万米实时识别框与透视赛道线">
-            <img id="coverImg" src="assets/run_10375_ar.webp" alt="熊大快跑破万米实机视觉画面" />
+          <div class="specimen-stage" id="coverStage" data-zoom-src="assets/run_10375_ar.webp" data-zoom-cap="10,354 米 · 森林路段目标框与透视三道线">
+            <img id="coverImg" src="assets/run_10375_ar.webp" alt="熊大快跑实机视觉画面" />
             <video id="coverVideo" controls playsinline preload="metadata" src="assets/demo_split.mp4" style="display:none;width:100%;height:100%;object-fit:contain;background:#0f1115"></video>
           </div>
           <div class="specimen-cap">
-            <span id="coverCap">10,354 米 · 破万米实时识别框与透视赛道线</span>
+            <span id="coverCap">10,354 米 · 森林路段目标框与透视三道线</span>
             <b>点击放大</b>
           </div>
         </aside>
@@ -909,9 +909,9 @@ code, .mono { font-family: var(--mono); }
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">02</span>
-          <h2>为什么不直接端到端，而要做「视觉解耦状态机」？</h2>
+          <h2>常见技术路线对比与本方案定位</h2>
         </div>
-        <div class="sh-sub">横向对比游戏自动化四大技术流派：我们承接了传统状态机的白盒可控，用唯一 YOLO + 透视几何突破 3D 跑酷瓶颈</div>
+        <div class="sh-sub">横向对比四种常见的游戏自动化实现方式，说明本方案在视觉识别、跑道定位与控制逻辑上的分工</div>
       </div>
 
       <div class="p02-grid">
@@ -948,7 +948,7 @@ code, .mono { font-family: var(--mono); }
                   <th>模板匹配 + 状态机</th>
                   <th>整图模式识别</th>
                   <th>端到端强化学习</th>
-                  <th class="col-ours">本方案 · 视觉解耦状态机</th>
+                  <th class="col-ours">本方案（检测 + 几何 + 状态机）</th>
                 </tr>
               </thead>
               <tbody>
@@ -993,16 +993,16 @@ code, .mono { font-family: var(--mono); }
 
           <div class="principle-band">
             <div class="princ-card">
-              <b>继承状态机基因 · 白盒可控</b>
-              <p>与 MAA 等脚本同源：关卡状态机 + 五级仲裁树 + 21 项单测，保底线且可分钟级定点排错。</p>
+              <b>状态机负责决策与排错</b>
+              <p>与 MAA 等脚本思路一致：关卡状态机 + 五级规则 + 21 项单元测试，逻辑透明、便于定位问题。</p>
             </div>
             <div class="princ-card b2">
-              <b>升级感知 · 唯一 YOLO 破 3D 瓶颈</b>
-              <p>用 1 个 5.2 MB 目标检测模型取代模板匹配（2.0 ms）；整图场景仍用 &lt;0.2 ms 颜色统计。</p>
+              <b>单一轻模型负责目标检测</b>
+              <p>运行时仅用 1 个 5.2 MB 目标检测模型替代模板匹配（2.0 ms）；界面与场景切换仍用颜色统计。</p>
             </div>
             <div class="princ-card b3">
-              <b>补齐桥梁 · 透视几何 + 可接混合 RL</b>
-              <p>透视三道线与延迟拟合把检测框连上状态机；未来可在安全盾之上接入轻量 RL 优化高阶收益。</p>
+              <b>几何标定连接识别与控制</b>
+              <p>透视三道线与延迟拟合把检测框映射为跑道与时机；后续如需优化高阶策略，可在规则兜底之上叠加 RL。</p>
             </div>
           </div>
         </div>
@@ -1014,17 +1014,17 @@ code, .mono { font-family: var(--mono); }
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">03</span>
-          <h2>工程选型心法：为什么坚决不走端到端强化学习？</h2>
+          <h2>技术选型取舍：为什么没有采用强化学习？</h2>
         </div>
-        <div class="sh-sub">目标可以定得远大，但技术选型要算清「沉没成本」——从三条路线取舍与世界模型看务实第一性原理</div>
+        <div class="sh-sub">从开发成本、可逆性与实际约束出发，评估不同路线的投入产出比</div>
       </div>
 
       <div class="phil-grid">
         <div class="phil-left">
           <div class="thesis-banner">
-            <b>可以“先定高目标再降要求”，但强化学习是一条几乎无法回头的单行道</b>
+            <b>可以先定高目标再逐步降级，但端到端强化学习的前期沉没成本几乎不可逆</b>
             <p>
-              做工程最怕把「听起来酷」当成「值得做」。端到端强化学习还没跑出第一米，就得先砸大量心血解决闭源模拟器多开加速、奖励塑形和数天算力；一旦在稀有关卡卡死，前期代码和权重几乎无法迁移回规则体系——<strong>与其在不可逆的高门槛里空转，不如一开始就实事求是，选投入产出比最高的解耦路线。</strong>
+              端到端强化学习在跑通基本避障前，需要先解决闭源模拟器加速、多开采样、奖励函数设计与长时间训练；一旦在稀有关卡收敛困难，前期搭建的训练链路与权重很难直接复用到规则方案中。<strong>在有限算力与课程周期内，优先选择可控、可验证的方案更为务实。</strong>
             </p>
           </div>
 
@@ -1032,22 +1032,22 @@ code, .mono { font-family: var(--mono); }
             <div class="phil-card c-brick">
               <div class="phil-idx">×</div>
               <div>
-                <h3>为什么坚决放弃端到端强化学习？</h3>
-                <p>闭源手游锁死 25 FPS 无法百倍加速，4,000 米峡谷藤蔓与 8,000 米浅海又极度稀疏，硬训属于低胜率赌博；且撞车后黑盒不可定点修补，风险与回报严重失衡。</p>
+                <h3>不选端到端强化学习的原因</h3>
+                <p>闭源手游帧率受限于实机渲染（约 25 FPS），无法百倍加速采样；4,000 米藤蔓与 8,000 米浅海出现频率极低，黑盒训练收敛成本高且难以定点修补单个错误。</p>
               </div>
             </div>
             <div class="phil-card c-pine">
               <div class="phil-idx">✓</div>
               <div>
-                <h3>与「模板匹配 + 状态机」的契合：守住白盒底线</h3>
-                <p>完全认同传统脚本的白盒状态机哲学——每修一次翻车都能沉淀成 1 行明确逻辑 + 1 项自动化回归测试，零返工浪费，稳扎稳打把里程推上 10,375 米。</p>
+                <h3>沿用「状态机」思路的契合点</h3>
+                <p>保留传统自动化脚本的白盒特性：每次遇到新场景或失败案例，都能对应修改明确的判断条件并补写回归测试，迭代成本低、效果可累积。</p>
               </div>
             </div>
             <div class="phil-card c-amber">
               <div class="phil-idx">↑</div>
               <div>
-                <h3>比「整图 CNN 刷题」更进一步：精准分工</h3>
-                <p>不让神经网络死记背景像素“背答案”，只把 1 个 5.2 MB 的轻量 YOLO 用在最擅长的 3D 物体与姿态识别上，再用透视几何接通三车道，把有限算力花在刀刃上。</p>
+                <h3>相对「整图分类」的改进</h3>
+                <p>不让分类网络直接死记整张画面纹理，而是将单一轻量 YOLO 限定在 3D 目标与姿态检测上，配合透视几何划分车道，减少对背景外观的依赖。</p>
               </div>
             </div>
           </div>
@@ -1056,27 +1056,27 @@ code, .mono { font-family: var(--mono); }
         <aside class="phil-right">
           <div class="analogy-card">
             <div>
-              <div class="analogy-kicker">跨界印证 · 顶会前沿同样奉行务实主义</div>
-              <h3>连 World Labs 世界模型（Atlas），本质也是「绕开死胡同，把关键一环打穿」</h3>
+              <div class="analogy-kicker">跨领域参考 · 从 3D 生成看问题拆解</div>
+              <h3>World Labs（Atlas）的相似取舍：用 2D 视角绕开 3D 数据瓶颈</h3>
             </div>
 
             <div class="analogy-steps">
               <div class="an-step">
-                <b>1. 同样卡在数据与物理边界</b>
-                <span>高质量 3D 资产极度稀缺；而早期基于单点 360° 全景图的场景生成只有单个光心，永远看不见物体背面与遮挡死角，拉成 3D 高斯泼溅一动视角就露馅。</span>
+                <b>1. 现实约束：高质量 3D 数据稀缺</b>
+                <span>三维资产训练数据远少于二维图像；而早期单点 360° 全景图只有单个光心，缺少背面与遮挡区域信息，直接转 3D 高斯泼溅在移动视角时容易出现空洞。</span>
               </div>
               <div class="an-step">
-                <b>2. 务实破局：用海量 2D 视角解决 3D 难题</b>
-                <span>World Labs 并没有硬造天文数字的 3D 数据集，而是直指第一性原理（<em>Views are all you need</em>）——先用海量 2D 视频练出多视角几何一致的“补拍能力”，再顺水推舟输出不穿帮的 3DGS。</span>
+                <b>2. 务实解法：先解决“多视角一致的图”</b>
+                <span>Atlas 并没有强行堆砌海量 3D 监督，而是利用丰富的 2D 视频训练多视角一致生成（<em>Views are all you need</em>），再衔接 3D 高斯泼溅输出完整三维场景。</span>
               </div>
               <div class="an-step s-pine">
-                <b>3. 回到《熊大快跑》：成果永远比“原理显高大上”更重要</b>
-                <span>什么条件干什么事：不迷信听着最玄乎的端到端黑盒，而是看清痛点——用 <strong>YOLO 破 3D 识别 + 透视破车道 + 状态机破可控性</strong>，用最克制的架构交付最扎实的破万米实机成果。</span>
+                <b>3. 回到本项目：按现有条件选最优解</b>
+                <span>工程实践的关键在于结果是否可靠、可复现，而不在于原理是否复杂。在当前条件下，采用 <strong>YOLO 识别 + 透视定位 + 状态机控制</strong> 是投入产出比最高的路线。</span>
               </div>
             </div>
 
             <div class="phil-verdict">
-              一句话总结：<em>先用最务实的架构把硬核结果稳稳攥在手里</em>，再按需在安全盾之上从容叠加混合强化学习。
+              小结：<em>先以可控架构稳定达成目标结果</em>，后续如有更高要求，再在规则兜底之上叠加轻量学习模块。
             </div>
           </div>
         </aside>
@@ -1088,15 +1088,15 @@ code, .mono { font-family: var(--mono); }
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">04</span>
-          <h2>双闭环系统：26ms 实机跑酷 × AI 智能体沙箱自巡检修补</h2>
+          <h2>系统运行链路与智能体自动排查流程</h2>
         </div>
-        <div class="sh-sub">内圈靠视觉与状态机实时跑酷，外圈靠 AI 智能体定时看死前截图改逻辑并热重启 · 点击模块或逐步回放</div>
+        <div class="sh-sub">整合实机运行流程与失败后的定时日志排查循环，点击任意节点查看具体职责</div>
       </div>
 
       <div class="draft-split p03">
         <div class="draft-panel">
           <div class="draft-head">
-            <span class="draft-title">实机运行（内圈）与智能体自进化（外圈）全链路</span>
+            <span class="draft-title">实机运行与智能体日志排查流程</span>
             <div class="draft-tools">
               <button type="button" class="d-btn accent" id="archPlayBtn">逐步回放</button>
               <button type="button" class="d-btn" id="archFit">重置视图</button>
@@ -1163,15 +1163,15 @@ code, .mono { font-family: var(--mono); }
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">05</span>
-          <h2>渐进式人机协同标注飞轮：如何从 200 帧滚出 704 帧 16 类模型？</h2>
+          <h2>数据集迭代标注流程与模型评测</h2>
         </div>
-        <div class="sh-sub">多模态初筛 → 人工精修 → 本地小模型批标 → 实机遇新场景持续扩增微调 · 右侧三图直观验效果</div>
+        <div class="sh-sub">从约 200 帧初始样本逐步扩充至 704 帧 16 类 · 右侧查看训练曲线、各类别 PR 曲线与混淆矩阵</div>
       </div>
 
       <div class="draft-split p04">
         <div class="draft-panel">
           <div class="draft-head">
-            <span class="draft-title">渐进式智能标注与持续微调闭环（v1 → v6）</span>
+            <span class="draft-title">多阶段辅助标注与增量训练流程（v1 → v6）</span>
             <div class="draft-tools">
               <button type="button" class="d-btn" id="hitlFit">重置视图</button>
               <button type="button" class="d-btn" data-focus-slide="slide-p04">展宽画布</button>
@@ -1266,9 +1266,9 @@ code, .mono { font-family: var(--mono); }
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">06</span>
-          <h2>五级决策大脑：遇到复杂局面怎么拍板？</h2>
+          <h2>分层决策逻辑与典型场景示例</h2>
         </div>
-        <div class="sh-sub">切换下方 5 个真实局面，左侧树自动高亮决策路径，右侧对照实机画面讲解取舍</div>
+        <div class="sh-sub">切换下方 5 个实机场景，查看状态机的判断路径与对应操作</div>
       </div>
 
       <div class="scen-strip" id="p05ScenBar">
@@ -1285,7 +1285,7 @@ code, .mono { font-family: var(--mono); }
       <div class="draft-split p05">
         <div class="draft-panel">
           <div class="draft-head">
-            <span class="draft-title">五级优先级仲裁树（绿：经过层级 · 卡其/砖红：最终动作）</span>
+            <span class="draft-title">五级优先级决策流程（绿：经过判断 · 卡其/红：最终动作）</span>
             <div class="draft-tools">
               <button type="button" class="d-btn" id="decFit">重置视图</button>
               <button type="button" class="d-btn" data-focus-slide="slide-p05">展宽画布</button>
@@ -1336,9 +1336,9 @@ code, .mono { font-family: var(--mono); }
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">07</span>
-          <h2>实践收获、已知局限与开源共建方向</h2>
+          <h2>项目总结、现有局限与后续计划</h2>
         </div>
-        <div class="sh-sub">坦诚呈现当前版本的边界与缺口，欢迎开源社区一起把浅海与更远赛道补全 · 随后进入现场实机演示</div>
+        <div class="sh-sub">总结当前实现的有效部分与尚未覆盖的场景边界，随后进行实机演示</div>
       </div>
 
       <div class="p08-grid">
@@ -1346,30 +1346,30 @@ code, .mono { font-family: var(--mono); }
           <div class="take-card">
             <div class="take-no">01</div>
             <div>
-              <h3>用小模型帮人干粗活，把人工花在刀刃上</h3>
-              <p>面对 16 类目标和旋转金币，用轻模型先预标、人只精修 114 帧关键画面，再自动扩增到 704 帧，一个人也能快速训出 92.6% 精度的识别底座。</p>
+              <h3>辅助标注有效降低数据准备成本</h3>
+              <p>借助多模态初筛、人工精修与本地小模型批标，在单人条件下逐步扩充出 704 帧 16 类数据集，验证集 mAP50 达到 92.6%。</p>
             </div>
           </div>
           <div class="take-card">
             <div class="take-no">02</div>
             <div>
-              <h3>视觉、几何与规则各司其职，比黑盒更耐打</h3>
-              <p>深度学习专注认物体，几何线条负责定跑道，分级规则负责保命与吃币。拆开之后不仅推理只要 2 毫秒，面对没训练过的浅海地形也能稳健泛化。</p>
+              <h3>识别、定位与决策各司其职</h3>
+              <p>目标检测负责识别物体与姿态，几何与颜色统计负责定位跑道和场景，状态机负责输出可控动作，在无浅海样本条件下仍可推进至 8,613 米。</p>
             </div>
           </div>
           <div class="take-card">
             <div class="take-no">03</div>
             <div>
-              <h3>每次撞车留 140 帧证据，修完立刻写测试</h3>
-              <p>把实机长跑里撞出来的连环夹击、河边金币陷阱、跨道巨石和边道透视偏差全部沉淀成 21 项边界测试，让系统一路稳步冲破 10,375 米大关。</p>
+              <h3>事故留档配合单元测试控制回归</h3>
+              <p>每次运行失败自动保存死前 140 帧画面与日志，修补后固化为 21 项边界测试，逐步将单局实测里程提升至 10,375 米。</p>
             </div>
           </div>
         </div>
 
         <aside class="next-card">
           <div>
-            <span style="font-size:12px;font-weight:700;color:var(--pine)">开源计划 · 局限与接力方向</span>
-            <h3 style="margin-top:3px">尚未攻克的浅海海域与开源共建邀请</h3>
+            <span style="font-size:12px;font-weight:700;color:var(--pine)">现有局限与开源计划</span>
+            <h3 style="margin-top:3px">尚未覆盖的场景边界与后续扩展方向</h3>
           </div>
 
           <div class="ocean-callout">
@@ -1410,7 +1410,7 @@ code, .mono { font-family: var(--mono); }
 
   <!-- UNIFIED QUIET FOOTER -->
   <footer class="deck-footer">
-    <span>熊大快跑 · 实时解耦视觉自动机</span>
+    <span>熊大快跑 · 视觉自动化控制</span>
     <div class="foot-nav">
       <button type="button" class="nav-btn" id="prevBtn">← 上一页</button>
       <span id="footCounter" style="min-width:58px;text-align:center">01 / 07</span>
@@ -1892,7 +1892,7 @@ window.AOSCasePicker = (function () {
 </script>
 <script>
 (function () {
-  const DATA = {"slides": [{"id": "p01", "group": "开篇成果", "label": "熊大快跑 · 实时视觉自动机", "tag": "破万成果"}, {"id": "p02", "group": "路线取舍", "label": "四大流派与视觉解耦状态机", "tag": "流派对比"}, {"id": "p02b", "group": "路线取舍", "label": "工程选型心法：为什么不走 RL？", "tag": "务实心法"}, {"id": "p03", "group": "核心闭环", "label": "实机跑酷 × 智能体自修双闭环", "tag": "双闭环"}, {"id": "p04", "group": "核心闭环", "label": "渐进式人机协同标注与评测", "tag": "数据飞轮"}, {"id": "p05", "group": "核心闭环", "label": "五级决策大脑实战推演", "tag": "决策树"}, {"id": "p08", "group": "局限与开源", "label": "实践收获、局限与现场演示", "tag": "开源演示"}], "archNodes": {"MUMU": {"layer": "内圈 · 后台抓帧", "title": "后台显存直读模拟器画面", "metric": "52.7 帧/秒", "metricSub": "约 18.9 ms / 帧 · 窗口切后台也能读图", "role": "直接从 MuMu 模拟器显存通道读取 540×960 竖屏画面，不抢电脑前台鼠标，窗口被遮挡也不影响运行。", "io": "把无遮挡原图同步送给 YOLO 识图与传统几何/场景识别。"}, "YOLO": {"layer": "内圈 · 唯一神经网络", "title": "YOLO26n 16 类目标与姿态识别", "metric": "2.0 ms", "metricSub": "5.22 MB 轻模型 · 验证集精度 92.6%", "role": "运行时唯一的深度学习模型：一次前向框出障碍物、强力道具、旋转金币，以及熊大奔跑、腾空、翻滚三种姿态。", "io": "输出画面中全部目标的位置、类别与置信度。"}, "GEO": {"layer": "内圈 · 传统视觉几何", "title": "透视三车道标定 + 关卡颜色判别", "metric": "1.0 ms", "metricSub": "零额外神经网络 · 经典 CV 算法", "role": "靠木板接缝与海滩青蓝护栏实时画出左中右三条跑道；同时靠画面色域占比一眼认出森林、峡谷藤蔓、浅海或结算弹窗。", "io": "把 2D 像素框翻译成「物体在第几条道、当前处于什么关卡」。"}, "FSM": {"layer": "内圈 · 状态机决策", "title": "五级优先级状态机大脑", "metric": "0.1 ms", "metricSub": "白盒确定性逻辑 · 每帧有据可查", "role": "结合动作时间窗过滤误判后，严格按「特殊场景 > 贴脸保命 > 战略道具 > 远距预判 > 顺路吃币」逐级拍板。", "io": "输出具体操控指令（左/右/跳/滚/长按或保持）与决策理由。"}, "ADB": {"layer": "内圈 · 触控执行", "title": "常驻 ADB 触控管道下发操作", "metric": "4.0 ms", "metricSub": "低延迟滑动 + 四连藤蔓精准长按", "role": "保持常驻触控通道发送滑动；遇到峡谷深谷时自动回放 4 根藤蔓的精准按压与松手节拍（925/578/868/780 ms）。", "io": "将决策转为游戏内真实手势；一旦撞车立刻触发外圈黑匣子。"}, "BBOX": {"layer": "外圈 · 事故黑匣子", "title": "撞车自动留存死前 140 帧与决策日志", "metric": "前 140 帧", "metricSub": "原图 + 感知叠加图 + 逐帧决策日志", "role": "程序在内存中滚动缓存最近约 5 秒画面；一旦判定撞车结束，立刻落盘保存死前全过程证据，不靠人肉盯屏复现。", "io": "把完整事故现场交给后台 AI 智能体做根因排查。"}, "AGENT": {"layer": "外圈 · 智能体定时巡检与自修", "title": "AI 智能体定闹钟排查日志并修补单测", "metric": "21 项全绿", "metricSub": "定时唤醒 → 看死前图改逻辑 → 跑通单测", "role": "智能体在后台挂好闹钟定时巡检：一旦发现翻车，直接读日志看死前截图定位根因，精准修补逻辑并写进 21 项边界回归测试防复发。", "io": "全部测试通过后，通知沙箱停旧启新，进入下一轮自动长跑验证。"}, "LAUNCH": {"layer": "外圈 · 沙箱自动启停", "title": "AI 智能体在沙箱内自动停旧启新", "metric": "全自动闭环", "metricSub": "启动 → 实机长跑 → 排查 → 修复 → 热重启", "role": "智能体直接在沙箱内启动、监控与关闭自动机脚本，无需人肉守在电脑前反复重开，持续自循环打磨出 10,375 米纪录。", "io": "拉起内圈后台抓帧与实时跑酷链路。"}}, "archTrace": [{"visited": [], "cur": "LAUNCH", "edge": null, "caption": "第 1 步：AI 智能体在沙箱内自动启动跑酷脚本，开启无人值守长跑。"}, {"visited": ["LAUNCH"], "cur": "MUMU", "edge": {"src": "LAUNCH", "dst": "MUMU"}, "caption": "第 2 步：后台以 52.7 FPS 无遮挡直读模拟器画面，不抢电脑前台。"}, {"visited": ["LAUNCH", "MUMU"], "cur": "YOLO", "edge": {"src": "MUMU", "dst": "YOLO"}, "caption": "第 3 步：唯一神经网络 YOLO26n 用 2.0 ms 框出 16 类目标与熊大三态。"}, {"visited": ["LAUNCH", "MUMU", "YOLO"], "cur": "GEO", "edge": {"src": "MUMU", "dst": "GEO"}, "caption": "第 4 步：传统几何标出青色三道边界，颜色特征判别森林/峡谷/浅海。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO"], "cur": "FSM", "edge": {"src": "YOLO", "dst": "FSM"}, "caption": "第 5 步：五级状态机 0.1 ms 内按「保命 > 道具 > 预判 > 吃币」拍板。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM"], "cur": "ADB", "edge": {"src": "FSM", "dst": "ADB"}, "caption": "第 6 步：常驻触控管道下发滑动或四连藤蔓长按，全链路约 26 ms。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB"], "cur": "BBOX", "edge": {"src": "FSM", "dst": "BBOX"}, "caption": "第 7 步：实机一旦撞车，黑匣子自动存下死前 140 帧与完整决策日志。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB", "BBOX"], "cur": "AGENT", "edge": {"src": "BBOX", "dst": "AGENT"}, "caption": "第 8 步：AI 智能体按闹钟自动醒来，看死前截图改逻辑、补 21 项单测并通知沙箱热重启！"}], "hitlNodes": {"S1": {"title": "1. 冷启动种子集", "metric": "~200 帧起手", "desc": "先从基础跑酷视频采集约 200 帧核心画面，覆盖最致命的木障、挖掘机、滚木、土坑与基础道具，跑通第一版识别。"}, "S2": {"title": "2. 多模态大模型预筛与初标", "metric": "智能化冷启动", "desc": "借助多模态理解能力强的模型筛选高质量截图、剔除无效过场帧，并自动给出初步标注框，大幅减轻纯手画负担。"}, "S3": {"title": "3. 人工审核与精修", "metric": "确立金标准", "desc": "人工快速核对初标，修齐紧贴轮廓、补全侧面旋转金币与熊大跑/跳/滚三态，并删掉撞倒大笑等干扰废帧。"}, "S4": {"title": "4. 本地小模型批标 + 人工复核", "metric": "省去 80% 重复画框", "desc": "把人工精修的金标准喂给本地小模型自动批量预标剩余几百帧素材，人工只需抽检复核是否吻合心意，再将高置信样本并入训练集。"}, "S6": {"title": "5. 渐进微调（v1 → v6）", "metric": "704 帧 16 类 · mAP 92.6%", "desc": "数据不是一蹴而就，而是从两百余帧滚动扩充到 704 帧、6 个版本持续微调，最终达到 92.6% 平均精度与 2.0 ms 推理速度。"}, "S7": {"title": "6. 实机长跑捕获新场景新道具", "metric": "持续发现盲区", "desc": "模型跑得越远，越会撞见阳光沙滩、跨道巨石、新道具和弯曲林荫道；新画面自动回流进下一轮多模态初筛与增量微调。"}}, "decisionScenarios": [{"id": "boost_excavator", "label": "01 海滩老虎接挖掘机连环避让", "tier": "第四级 · 远距提前换道", "action": "提前右切连换两道（左道 → 右道）", "img": "assets/run_7180_combo_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2"], "cur": "T2_ACT", "edge": {"src": "T2", "dst": "T2_ACT"}, "scene": "7,180 米海滩木栈道：刚从左道错开右侧老虎，正前方一二道又迎面冲来宽体挖掘机。", "naive": "如果只按单个中心点映射障碍，容易把占住两道的宽体挖掘机误算成只挡一条道；且加速俯冲若被当成翻滚锁死换道，就会来不及连续右切两道。", "ours": "采用边缘侵占跨道判定 + 1 秒翻滚动作时间窗校验：确认宽体挖掘机横压一二道后立刻触发连续右移，从右道安全缝隙稳健穿行。"}, {"id": "river_mushroom", "label": "02 河边大蘑菇与金币陷阱", "tier": "第三级 · 战略道具保护", "action": "稳住左道不偏航（必踩大蘑菇）", "img": "assets/case_river_mushroom.webp", "visited": ["IN", "T0", "T1", "T15"], "cur": "T15_ACT", "edge": {"src": "T15", "dst": "T15_ACT"}, "scene": "前方是跳不过去的深河，左道近处是必踩的弹跳大蘑菇，关卡故意在旁边中道放了一串诱饵金币。", "naive": "如果在道具层发现角色已在蘑菇道上就直接放行给后面的吃币层，低优先级的旁道金币就会在最后一刻把角色拉偏，直接坠河。", "ours": "在第三级设置「蘑菇近距护道锁」：只要当前车道近处有大蘑菇，直接锁定保持当前车道并屏蔽吃币层，确保稳稳弹跃深河。"}, {"id": "jump_corridor_coin", "label": "03 障碍群前保命优先兼收金币", "tier": "第五级 · 安全走廊吃币", "action": "避险优先，顺路收入整串金币", "img": "assets/run_5156_coin_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2", "T4"], "cur": "T4_ACT", "edge": {"src": "T4", "dst": "T4_ACT"}, "scene": "5,156 米海滩段：前方三道分布着老虎与木箱，中道与右道排着一长串闪亮金币。", "naive": "若把吃币权重抬得过高，程序极易冲进前方死胡同；反之若一刀切禁止吃币，又会白白错过安全通道里的成串金币。", "ours": "吃币永远处于最低优先级：必须先确认目标道在安全距离内无致死障碍，再优先选择金币更密的安全道，避障与收币兼得。"}, {"id": "tiger_mount", "label": "04 吃到老虎蛋稳居中道", "tier": "第一级 · 特殊状态保护锁", "action": "开启 2.2 秒无敌稳态巡航", "img": "assets/run_6002_beach_ar.webp", "visited": ["IN", "T0"], "cur": "T0_LOCK", "edge": {"src": "T0", "dst": "T0_LOCK"}, "scene": "熊大在中道捡起老虎蛋，瞬间变身骑虎冲锋状态，一路可直接撞飞路障。", "naive": "变身瞬间脚下会多出一只老虎模型，如果缺乏状态记忆，检测器很容易把它误判成迎面扑来的野虎，导致角色吃完道具反而左右乱闪。", "ours": "记录拾取老虎蛋的时间戳，自动激活 2.2 秒无敌保护锁并忽略脚下坐骑框，让角色稳居中道一路清场。"}, {"id": "canyon_vine", "label": "05 峡谷藤蔓四连穿环过崖", "tier": "第一级 · 峡谷四段序列摆荡", "action": "四连精确序列（925 / 578 / 868 / 780 ms）", "img": "assets/run_4411_vine_ar.webp", "visited": ["IN", "T0"], "cur": "T0_VINE", "edge": {"src": "T0", "dst": "T0_VINE"}, "scene": "跑出森林踏入无路可走的悬崖深谷，必须连续抓 4 根藤蔓穿金币环荡到对岸石拱门。", "naive": "深谷里没有三条跑道也没有常规路障，固定短脉宽容易擦墙落地，且第 4 根藤靠近对岸绿坡时画面色域变化易短暂切出峡谷状态。", "ours": "颜色特征识别进入峡谷后自动回放实机校准的 4 根藤蔓按压与间隔序列，并在第 4 根藤前加入 1.35 秒状态桥接，稳穿前 3 个金币环落回对岸拱门。"}], "decisionNodes": {"IN": {"title": "感知融合输入", "detail": "汇总 16 类目标框、三条跑道边界与当前地形，筛除身后的过期框，算出每条道离最近危险的距离。"}, "T0": {"title": "第一级 · 特殊场景接管", "detail": "优先处理脱离普通三道跑酷规律的状态：峡谷藤蔓、骑虎无敌、大蘑菇高空飞跃。"}, "T0_VINE": {"title": "四连藤蔓精确摆荡", "detail": "回放实机校准的 4 段长按与松手序列（925/578/868/780 ms）加对岸石拱门桥接，稳定穿过前 3 个金币环并平稳着陆。"}, "T0_LOCK": {"title": "坐骑与腾空保护锁", "detail": "吃老虎蛋后 2.2 秒禁乱换道；踩蘑菇升空防止树叶挡视野时乱滑，看到熊大落地奔跑立即提前解锁。"}, "T1": {"title": "第二级 · 贴脸保命避障", "detail": "判断当前跑道是否马上要撞墙、撞挖掘机、撞跨道巨石，或已到达起跳与翻滚触发点。"}, "T1_ACT": {"title": "立即避险动作", "detail": "优先切向安全邻道；从左道跨到右道前先检查中道是否挡路，土坑起跳时机经人工数据校准杜绝早跳。"}, "T15": {"title": "第三级 · 战略道具抢吃", "detail": "按保命收益排序：断崖滑翔翼 > 全屏变金币宝箱 > 无敌老虎蛋 > 高跳大蘑菇，仅在路径安全时去吃。"}, "T15_ACT": {"title": "安全切道与蘑菇护道", "detail": "已对准近距大蘑菇时直接锁道，防止被旁道诱饵金币勾走而掉进深河。"}, "T2": {"title": "第四级 · 远距提前换道", "detail": "在挖掘机和扑面野虎还离得较远时就提前避开，留出充裕反应时间。"}, "T2_ACT": {"title": "同等安全优先吃币道", "detail": "当左右两边一样安全时，不再机械固定往左躲，而是自动挑选金币更多的一侧。"}, "T4": {"title": "第五级 · 安全走廊吃币", "detail": "最低优先级收益层：只要目标道没有致死障碍，主动对齐整串金币。"}, "T4_ACT": {"title": "边避障边连吃金币", "detail": "在保命优先级不变的前提下，实现单局最高 1,811 枚金币的顺路收益。"}, "STAY": {"title": "保持当前车道", "detail": "脚下安全且没有更划算的选择，减少多余滑动，让画面与定位更稳。"}}};
+  const DATA = {"slides": [{"id": "p01", "group": "项目概览", "label": "熊大快跑 · 视觉自动化控制", "tag": "概览"}, {"id": "p02", "group": "方案分析", "label": "常见技术路线对比", "tag": "路线对比"}, {"id": "p02b", "group": "方案分析", "label": "为什么没有采用强化学习", "tag": "选型取舍"}, {"id": "p03", "group": "系统实现", "label": "运行链路与智能体自动排查", "tag": "运行流程"}, {"id": "p04", "group": "系统实现", "label": "数据集迭代标注与模型评测", "tag": "数据训练"}, {"id": "p05", "group": "系统实现", "label": "分层决策逻辑与场景示例", "tag": "决策逻辑"}, {"id": "p08", "group": "总结演示", "label": "项目总结、现有局限与演示", "tag": "总结演示"}], "archNodes": {"MUMU": {"layer": "内圈 · 后台抓帧", "title": "后台显存直读模拟器画面", "metric": "52.7 帧/秒", "metricSub": "约 18.9 ms / 帧 · 窗口切后台也能读图", "role": "直接从 MuMu 模拟器显存通道读取 540×960 竖屏画面，不抢电脑前台鼠标，窗口被遮挡也不影响运行。", "io": "把无遮挡原图同步送给 YOLO 识图与传统几何/场景识别。"}, "YOLO": {"layer": "内圈 · 唯一神经网络", "title": "YOLO26n 16 类目标与姿态识别", "metric": "2.0 ms", "metricSub": "5.22 MB 轻模型 · 验证集精度 92.6%", "role": "运行时唯一的深度学习模型：一次前向框出障碍物、强力道具、旋转金币，以及熊大奔跑、腾空、翻滚三种姿态。", "io": "输出画面中全部目标的位置、类别与置信度。"}, "GEO": {"layer": "内圈 · 传统视觉几何", "title": "透视三车道标定 + 关卡颜色判别", "metric": "1.0 ms", "metricSub": "零额外神经网络 · 经典 CV 算法", "role": "靠木板接缝与海滩青蓝护栏实时画出左中右三条跑道；同时靠画面色域占比一眼认出森林、峡谷藤蔓、浅海或结算弹窗。", "io": "把 2D 像素框翻译成「物体在第几条道、当前处于什么关卡」。"}, "FSM": {"layer": "实机运行 · 状态机决策", "title": "五级优先级状态机", "metric": "0.1 ms", "metricSub": "确定性规则 · 每帧动作可追溯", "role": "结合动作时间窗过滤误判后，按「特殊场景 > 近距避险 > 战略道具 > 远距预判 > 顺路吃币」逐级输出动作。", "io": "输出具体操控指令（左/右/跳/滚/长按或保持）与决策原因。"}, "ADB": {"layer": "内圈 · 触控执行", "title": "常驻 ADB 触控管道下发操作", "metric": "4.0 ms", "metricSub": "低延迟滑动 + 四连藤蔓精准长按", "role": "保持常驻触控通道发送滑动；遇到峡谷深谷时自动回放 4 根藤蔓的精准按压与松手节拍（925/578/868/780 ms）。", "io": "将决策转为游戏内真实手势；一旦撞车立刻触发外圈黑匣子。"}, "BBOX": {"layer": "外圈 · 事故黑匣子", "title": "撞车自动留存死前 140 帧与决策日志", "metric": "前 140 帧", "metricSub": "原图 + 感知叠加图 + 逐帧决策日志", "role": "程序在内存中滚动缓存最近约 5 秒画面；一旦判定撞车结束，立刻落盘保存死前全过程证据，不靠人肉盯屏复现。", "io": "把完整事故现场交给后台 AI 智能体做根因排查。"}, "AGENT": {"layer": "外圈 · 智能体定时巡检与自修", "title": "AI 智能体定闹钟排查日志并修补单测", "metric": "21 项全绿", "metricSub": "定时唤醒 → 看死前图改逻辑 → 跑通单测", "role": "智能体在后台挂好闹钟定时巡检：一旦发现翻车，直接读日志看死前截图定位根因，精准修补逻辑并写进 21 项边界回归测试防复发。", "io": "全部测试通过后，通知沙箱停旧启新，进入下一轮自动长跑验证。"}, "LAUNCH": {"layer": "外圈 · 沙箱自动启停", "title": "AI 智能体在沙箱内自动停旧启新", "metric": "全自动闭环", "metricSub": "启动 → 实机长跑 → 排查 → 修复 → 热重启", "role": "智能体直接在沙箱内启动、监控与关闭自动机脚本，无需人肉守在电脑前反复重开，持续自循环打磨出 10,375 米纪录。", "io": "拉起内圈后台抓帧与实时跑酷链路。"}}, "archTrace": [{"visited": [], "cur": "LAUNCH", "edge": null, "caption": "第 1 步：AI 智能体在沙箱内自动启动跑酷脚本，开启无人值守长跑。"}, {"visited": ["LAUNCH"], "cur": "MUMU", "edge": {"src": "LAUNCH", "dst": "MUMU"}, "caption": "第 2 步：后台以 52.7 FPS 无遮挡直读模拟器画面，不抢电脑前台。"}, {"visited": ["LAUNCH", "MUMU"], "cur": "YOLO", "edge": {"src": "MUMU", "dst": "YOLO"}, "caption": "第 3 步：唯一神经网络 YOLO26n 用 2.0 ms 框出 16 类目标与熊大三态。"}, {"visited": ["LAUNCH", "MUMU", "YOLO"], "cur": "GEO", "edge": {"src": "MUMU", "dst": "GEO"}, "caption": "第 4 步：传统几何标出青色三道边界，颜色特征判别森林/峡谷/浅海。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO"], "cur": "FSM", "edge": {"src": "YOLO", "dst": "FSM"}, "caption": "第 5 步：五级状态机 0.1 ms 内按「保命 > 道具 > 预判 > 吃币」拍板。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM"], "cur": "ADB", "edge": {"src": "FSM", "dst": "ADB"}, "caption": "第 6 步：常驻触控管道下发滑动或四连藤蔓长按，全链路约 26 ms。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB"], "cur": "BBOX", "edge": {"src": "FSM", "dst": "BBOX"}, "caption": "第 7 步：实机一旦撞车，黑匣子自动存下死前 140 帧与完整决策日志。"}, {"visited": ["LAUNCH", "MUMU", "YOLO", "GEO", "FSM", "ADB", "BBOX"], "cur": "AGENT", "edge": {"src": "BBOX", "dst": "AGENT"}, "caption": "第 8 步：AI 智能体按闹钟自动醒来，看死前截图改逻辑、补 21 项单测并通知沙箱热重启！"}], "hitlNodes": {"S1": {"title": "1. 冷启动种子集", "metric": "~200 帧起手", "desc": "先从基础跑酷视频采集约 200 帧核心画面，覆盖最致命的木障、挖掘机、滚木、土坑与基础道具，跑通第一版识别。"}, "S2": {"title": "2. 多模态大模型预筛与初标", "metric": "智能化冷启动", "desc": "借助多模态理解能力强的模型筛选高质量截图、剔除无效过场帧，并自动给出初步标注框，大幅减轻纯手画负担。"}, "S3": {"title": "3. 人工审核与精修", "metric": "确立金标准", "desc": "人工快速核对初标，修齐紧贴轮廓、补全侧面旋转金币与熊大跑/跳/滚三态，并删掉撞倒大笑等干扰废帧。"}, "S4": {"title": "4. 本地小模型批标 + 人工复核", "metric": "省去 80% 重复画框", "desc": "把人工精修的金标准喂给本地小模型自动批量预标剩余几百帧素材，人工只需抽检复核是否吻合心意，再将高置信样本并入训练集。"}, "S6": {"title": "5. 渐进微调（v1 → v6）", "metric": "704 帧 16 类 · mAP 92.6%", "desc": "数据不是一蹴而就，而是从两百余帧滚动扩充到 704 帧、6 个版本持续微调，最终达到 92.6% 平均精度与 2.0 ms 推理速度。"}, "S7": {"title": "6. 实机长跑捕获新场景新道具", "metric": "持续发现盲区", "desc": "模型跑得越远，越会撞见阳光沙滩、跨道巨石、新道具和弯曲林荫道；新画面自动回流进下一轮多模态初筛与增量微调。"}}, "decisionScenarios": [{"id": "boost_excavator", "label": "01 海滩老虎接挖掘机连环避让", "tier": "第四级 · 远距提前换道", "action": "提前右切连换两道（左道 → 右道）", "img": "assets/run_7180_combo_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2"], "cur": "T2_ACT", "edge": {"src": "T2", "dst": "T2_ACT"}, "scene": "7,180 米海滩木栈道：刚从左道错开右侧老虎，正前方一二道又迎面冲来宽体挖掘机。", "naive": "如果只按单个中心点映射障碍，容易把占住两道的宽体挖掘机误算成只挡一条道；且加速俯冲若被当成翻滚锁死换道，就会来不及连续右切两道。", "ours": "采用边缘侵占跨道判定 + 1 秒翻滚动作时间窗校验：确认宽体挖掘机横压一二道后立刻触发连续右移，从右道安全缝隙稳健穿行。"}, {"id": "river_mushroom", "label": "02 河边大蘑菇与金币陷阱", "tier": "第三级 · 战略道具保护", "action": "稳住左道不偏航（必踩大蘑菇）", "img": "assets/case_river_mushroom.webp", "visited": ["IN", "T0", "T1", "T15"], "cur": "T15_ACT", "edge": {"src": "T15", "dst": "T15_ACT"}, "scene": "前方是跳不过去的深河，左道近处是必踩的弹跳大蘑菇，关卡故意在旁边中道放了一串诱饵金币。", "naive": "如果在道具层发现角色已在蘑菇道上就直接放行给后面的吃币层，低优先级的旁道金币就会在最后一刻把角色拉偏，直接坠河。", "ours": "在第三级设置「蘑菇近距护道锁」：只要当前车道近处有大蘑菇，直接锁定保持当前车道并屏蔽吃币层，确保稳稳弹跃深河。"}, {"id": "jump_corridor_coin", "label": "03 障碍群前保命优先兼收金币", "tier": "第五级 · 安全走廊吃币", "action": "避险优先，顺路收入整串金币", "img": "assets/run_5156_coin_ar.webp", "visited": ["IN", "T0", "T1", "T15", "T2", "T4"], "cur": "T4_ACT", "edge": {"src": "T4", "dst": "T4_ACT"}, "scene": "5,156 米海滩段：前方三道分布着老虎与木箱，中道与右道排着一长串闪亮金币。", "naive": "若把吃币权重抬得过高，程序极易冲进前方死胡同；反之若一刀切禁止吃币，又会白白错过安全通道里的成串金币。", "ours": "吃币永远处于最低优先级：必须先确认目标道在安全距离内无致死障碍，再优先选择金币更密的安全道，避障与收币兼得。"}, {"id": "tiger_mount", "label": "04 吃到老虎蛋稳居中道", "tier": "第一级 · 特殊状态保护锁", "action": "开启 2.2 秒无敌稳态巡航", "img": "assets/run_6002_beach_ar.webp", "visited": ["IN", "T0"], "cur": "T0_LOCK", "edge": {"src": "T0", "dst": "T0_LOCK"}, "scene": "熊大在中道捡起老虎蛋，瞬间变身骑虎冲锋状态，一路可直接撞飞路障。", "naive": "变身瞬间脚下会多出一只老虎模型，如果缺乏状态记忆，检测器很容易把它误判成迎面扑来的野虎，导致角色吃完道具反而左右乱闪。", "ours": "记录拾取老虎蛋的时间戳，自动激活 2.2 秒无敌保护锁并忽略脚下坐骑框，让角色稳居中道一路清场。"}, {"id": "canyon_vine", "label": "05 峡谷藤蔓四连穿环过崖", "tier": "第一级 · 峡谷四段序列摆荡", "action": "四连精确序列（925 / 578 / 868 / 780 ms）", "img": "assets/run_4411_vine_ar.webp", "visited": ["IN", "T0"], "cur": "T0_VINE", "edge": {"src": "T0", "dst": "T0_VINE"}, "scene": "跑出森林踏入无路可走的悬崖深谷，必须连续抓 4 根藤蔓穿金币环荡到对岸石拱门。", "naive": "深谷里没有三条跑道也没有常规路障，固定短脉宽容易擦墙落地，且第 4 根藤靠近对岸绿坡时画面色域变化易短暂切出峡谷状态。", "ours": "颜色特征识别进入峡谷后自动回放实机校准的 4 根藤蔓按压与间隔序列，并在第 4 根藤前加入 1.35 秒状态桥接，稳穿前 3 个金币环落回对岸拱门。"}], "decisionNodes": {"IN": {"title": "感知融合输入", "detail": "汇总 16 类目标框、三条跑道边界与当前地形，筛除身后的过期框，算出每条道离最近危险的距离。"}, "T0": {"title": "第一级 · 特殊场景接管", "detail": "优先处理脱离普通三道跑酷规律的状态：峡谷藤蔓、骑虎无敌、大蘑菇高空飞跃。"}, "T0_VINE": {"title": "四连藤蔓精确摆荡", "detail": "回放实机校准的 4 段长按与松手序列（925/578/868/780 ms）加对岸石拱门桥接，稳定穿过前 3 个金币环并平稳着陆。"}, "T0_LOCK": {"title": "坐骑与腾空保护锁", "detail": "吃老虎蛋后 2.2 秒禁乱换道；踩蘑菇升空防止树叶挡视野时乱滑，看到熊大落地奔跑立即提前解锁。"}, "T1": {"title": "第二级 · 贴脸保命避障", "detail": "判断当前跑道是否马上要撞墙、撞挖掘机、撞跨道巨石，或已到达起跳与翻滚触发点。"}, "T1_ACT": {"title": "立即避险动作", "detail": "优先切向安全邻道；从左道跨到右道前先检查中道是否挡路，土坑起跳时机经人工数据校准杜绝早跳。"}, "T15": {"title": "第三级 · 战略道具抢吃", "detail": "按保命收益排序：断崖滑翔翼 > 全屏变金币宝箱 > 无敌老虎蛋 > 高跳大蘑菇，仅在路径安全时去吃。"}, "T15_ACT": {"title": "安全切道与蘑菇护道", "detail": "已对准近距大蘑菇时直接锁道，防止被旁道诱饵金币勾走而掉进深河。"}, "T2": {"title": "第四级 · 远距提前换道", "detail": "在挖掘机和扑面野虎还离得较远时就提前避开，留出充裕反应时间。"}, "T2_ACT": {"title": "同等安全优先吃币道", "detail": "当左右两边一样安全时，不再机械固定往左躲，而是自动挑选金币更多的一侧。"}, "T4": {"title": "第五级 · 安全走廊吃币", "detail": "最低优先级收益层：只要目标道没有致死障碍，主动对齐整串金币。"}, "T4_ACT": {"title": "边避障边连吃金币", "detail": "在保命优先级不变的前提下，实现单局最高 1,811 枚金币的顺路收益。"}, "STAY": {"title": "保持当前车道", "detail": "脚下安全且没有更划算的选择，减少多余滑动，让画面与定位更稳。"}}};
   const slides = DATA.slides;
   const slideEls = slides.map(s => document.getElementById("slide-" + s.id));
   const tbSlideNo = document.getElementById("tbSlideNo");

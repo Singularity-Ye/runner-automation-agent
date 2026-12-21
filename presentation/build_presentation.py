@@ -203,12 +203,12 @@ ARCH_NODES_DATA = {
         "io": "把 2D 像素框翻译成「物体在第几条道、当前处于什么关卡」。",
     },
     "FSM": {
-        "layer": "内圈 · 状态机决策",
-        "title": "五级优先级状态机大脑",
+        "layer": "实机运行 · 状态机决策",
+        "title": "五级优先级状态机",
         "metric": "0.1 ms",
-        "metricSub": "白盒确定性逻辑 · 每帧有据可查",
-        "role": "结合动作时间窗过滤误判后，严格按「特殊场景 > 贴脸保命 > 战略道具 > 远距预判 > 顺路吃币」逐级拍板。",
-        "io": "输出具体操控指令（左/右/跳/滚/长按或保持）与决策理由。",
+        "metricSub": "确定性规则 · 每帧动作可追溯",
+        "role": "结合动作时间窗过滤误判后，按「特殊场景 > 近距避险 > 战略道具 > 远距预判 > 顺路吃币」逐级输出动作。",
+        "io": "输出具体操控指令（左/右/跳/滚/长按或保持）与决策原因。",
     },
     "ADB": {
         "layer": "内圈 · 触控执行",
@@ -566,13 +566,13 @@ GT_SAMPLES = [
 
 
 SLIDE_META = [
-    {"id": "p01", "group": "开篇成果", "label": "熊大快跑 · 实时视觉自动机", "tag": "破万成果"},
-    {"id": "p02", "group": "路线取舍", "label": "四大流派与视觉解耦状态机", "tag": "流派对比"},
-    {"id": "p02b", "group": "路线取舍", "label": "工程选型心法：为什么不走 RL？", "tag": "务实心法"},
-    {"id": "p03", "group": "核心闭环", "label": "实机跑酷 × 智能体自修双闭环", "tag": "双闭环"},
-    {"id": "p04", "group": "核心闭环", "label": "渐进式人机协同标注与评测", "tag": "数据飞轮"},
-    {"id": "p05", "group": "核心闭环", "label": "五级决策大脑实战推演", "tag": "决策树"},
-    {"id": "p08", "group": "局限与开源", "label": "实践收获、局限与现场演示", "tag": "开源演示"},
+    {"id": "p01", "group": "项目概览", "label": "熊大快跑 · 视觉自动化控制", "tag": "概览"},
+    {"id": "p02", "group": "方案分析", "label": "常见技术路线对比", "tag": "路线对比"},
+    {"id": "p02b", "group": "方案分析", "label": "为什么没有采用强化学习", "tag": "选型取舍"},
+    {"id": "p03", "group": "系统实现", "label": "运行链路与智能体自动排查", "tag": "运行流程"},
+    {"id": "p04", "group": "系统实现", "label": "数据集迭代标注与模型评测", "tag": "数据训练"},
+    {"id": "p05", "group": "系统实现", "label": "分层决策逻辑与场景示例", "tag": "决策逻辑"},
+    {"id": "p08", "group": "总结演示", "label": "项目总结、现有局限与演示", "tag": "总结演示"},
 ]
 
 
@@ -657,7 +657,7 @@ def main() -> None:
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>熊大快跑 · 实时解耦视觉自动机</title>
+<title>熊大快跑 · 视觉自动化控制</title>
 <style>
 :root {{
   --sans: 'PingFang SC', 'Noto Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
@@ -1491,7 +1491,7 @@ code, .mono {{ font-family: var(--mono); }}
   <header class="deck-topbar">
     <div class="tb-brand">
       <span class="tb-badge" id="tbSlideNo">01</span>
-      <span class="tb-title" id="tbTitle">熊大快跑 · 实时视觉自动机</span>
+      <span class="tb-title" id="tbTitle">熊大快跑 · 视觉自动化控制</span>
     </div>
     <div class="tb-progress" id="tbProgress" aria-label="章节进度"></div>
     <div id="deckPicker"></div>
@@ -1506,32 +1506,32 @@ code, .mono {{ font-family: var(--mono); }}
         <div class="cover-left">
           <div>
             <div class="cover-tag">计算机视觉课程实践项目</div>
-            <h1 class="cover-title">熊大快跑<br/><em>实时解耦视觉自动机</em></h1>
+            <h1 class="cover-title">熊大快跑<br/><em>视觉自动化控制</em></h1>
             <p class="cover-desc">
-              用轻量视觉模型看懂障碍、道具与熊大姿态，靠几何透视线标定左中右三条跑道，再交给一套清晰可查的分级决策规则——单局自主奔跑突破 <strong>10,375 米</strong>，并在未纳入海洋训练样本的情况下冲进 8,613 米浅海关卡。
+              使用轻量目标检测模型识别画面元素，结合透视几何标定左中右三条跑道，再由分级状态机输出操作指令。单局实测最高推进至 <strong>10,375 米</strong>，并在未纳入浅海训练样本的情况下进入 8,613 米浅海路段。
             </p>
           </div>
 
           <div class="kpi-quad">
             <div class="kpi-card k-pine">
               <div class="kpi-val">10,375 m</div>
-              <div class="kpi-lbl">实机最高自主里程</div>
-              <div class="kpi-sub">跨过森林、四连藤蔓峡谷、海滩与弯道林荫</div>
+              <div class="kpi-lbl">单局最高实测里程</div>
+              <div class="kpi-sub">途经森林、峡谷藤蔓、海滩与弯道路段</div>
             </div>
             <div class="kpi-card k-pine">
               <div class="kpi-val">8,613 m</div>
-              <div class="kpi-lbl">零海洋训练闯入浅海</div>
-              <div class="kpi-sub">视觉语义与赛道几何解耦带来的跨地形泛化</div>
+              <div class="kpi-lbl">无浅海训练样本下进入浅海</div>
+              <div class="kpi-sub">目标识别与跑道定位分离带来的跨场景迁移</div>
             </div>
             <div class="kpi-card k-amber">
               <div class="kpi-val">2.0 ms</div>
-              <div class="kpi-lbl">单帧视觉识别耗时</div>
-              <div class="kpi-sub">704 帧 16 类 mAP50 达 92.6% · 后台 52.7 帧/秒</div>
+              <div class="kpi-lbl">单帧视觉推理耗时</div>
+              <div class="kpi-sub">704 帧 16 类验证集 mAP50 为 92.6% · 抓帧 52.7 FPS</div>
             </div>
             <div class="kpi-card k-amber">
               <div class="kpi-val">1,811 枚</div>
-              <div class="kpi-lbl">单局最高实机金币</div>
-              <div class="kpi-sub">保命优先的前提下顺路收割金币串</div>
+              <div class="kpi-lbl">单局最高实测金币</div>
+              <div class="kpi-sub">在安全避障前提下优先选择高金币车道</div>
             </div>
           </div>
         </div>
@@ -1540,18 +1540,18 @@ code, .mono {{ font-family: var(--mono); }}
           <div class="specimen-head">
             <span style="font-size:12.5px;font-weight:700;color:var(--sub);white-space:nowrap">实机视角</span>
             <div class="u-tabs" id="coverTabs" style="gap:14px">
-              <button type="button" class="u-tab on" data-cimg="assets/run_10375_ar.webp" data-ctext="10,354 米 · 破万米实时识别框与透视赛道线">10,375m 破万</button>
-              <button type="button" class="u-tab" data-cimg="assets/run_8613_ocean_ar.webp" data-ctext="8,613 米 · 自主闯入浅海关卡（1,010 金币）">8,613m 浅海</button>
-              <button type="button" class="u-tab" data-cimg="assets/run_7619_curve_ar.webp" data-ctext="7,619 米 · 穿越弯曲森林林荫跑道">7,619m 弯道</button>
+              <button type="button" class="u-tab on" data-cimg="assets/run_10375_ar.webp" data-ctext="10,354 米 · 森林路段目标框与透视三道线">10,375m 森林</button>
+              <button type="button" class="u-tab" data-cimg="assets/run_8613_ocean_ar.webp" data-ctext="8,613 米 · 浅海路段实机画面（1,010 金币）">8,613m 浅海</button>
+              <button type="button" class="u-tab" data-cimg="assets/run_7619_curve_ar.webp" data-ctext="7,619 米 · 弯曲林荫跑道实机画面">7,619m 弯道</button>
               <button type="button" class="u-tab" id="coverVideoTab" data-cvideo="assets/demo_split.mp4" data-ctext="实机双屏短片示意（点击播放/暂停）" hidden>实机短片</button>
             </div>
           </div>
-          <div class="specimen-stage" id="coverStage" data-zoom-src="assets/run_10375_ar.webp" data-zoom-cap="10,354 米 · 破万米实时识别框与透视赛道线">
-            <img id="coverImg" src="assets/run_10375_ar.webp" alt="熊大快跑破万米实机视觉画面" />
+          <div class="specimen-stage" id="coverStage" data-zoom-src="assets/run_10375_ar.webp" data-zoom-cap="10,354 米 · 森林路段目标框与透视三道线">
+            <img id="coverImg" src="assets/run_10375_ar.webp" alt="熊大快跑实机视觉画面" />
             <video id="coverVideo" controls playsinline preload="metadata" src="assets/demo_split.mp4" style="display:none;width:100%;height:100%;object-fit:contain;background:#0f1115"></video>
           </div>
           <div class="specimen-cap">
-            <span id="coverCap">10,354 米 · 破万米实时识别框与透视赛道线</span>
+            <span id="coverCap">10,354 米 · 森林路段目标框与透视三道线</span>
             <b>点击放大</b>
           </div>
         </aside>
@@ -1563,9 +1563,9 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">02</span>
-          <h2>为什么不直接端到端，而要做「视觉解耦状态机」？</h2>
+          <h2>常见技术路线对比与本方案定位</h2>
         </div>
-        <div class="sh-sub">横向对比游戏自动化四大技术流派：我们承接了传统状态机的白盒可控，用唯一 YOLO + 透视几何突破 3D 跑酷瓶颈</div>
+        <div class="sh-sub">横向对比四种常见的游戏自动化实现方式，说明本方案在视觉识别、跑道定位与控制逻辑上的分工</div>
       </div>
 
       <div class="p02-grid">
@@ -1602,7 +1602,7 @@ code, .mono {{ font-family: var(--mono); }}
                   <th>模板匹配 + 状态机</th>
                   <th>整图模式识别</th>
                   <th>端到端强化学习</th>
-                  <th class="col-ours">本方案 · 视觉解耦状态机</th>
+                  <th class="col-ours">本方案（检测 + 几何 + 状态机）</th>
                 </tr>
               </thead>
               <tbody>
@@ -1647,16 +1647,16 @@ code, .mono {{ font-family: var(--mono); }}
 
           <div class="principle-band">
             <div class="princ-card">
-              <b>继承状态机基因 · 白盒可控</b>
-              <p>与 MAA 等脚本同源：关卡状态机 + 五级仲裁树 + 21 项单测，保底线且可分钟级定点排错。</p>
+              <b>状态机负责决策与排错</b>
+              <p>与 MAA 等脚本思路一致：关卡状态机 + 五级规则 + 21 项单元测试，逻辑透明、便于定位问题。</p>
             </div>
             <div class="princ-card b2">
-              <b>升级感知 · 唯一 YOLO 破 3D 瓶颈</b>
-              <p>用 1 个 5.2 MB 目标检测模型取代模板匹配（2.0 ms）；整图场景仍用 &lt;0.2 ms 颜色统计。</p>
+              <b>单一轻模型负责目标检测</b>
+              <p>运行时仅用 1 个 5.2 MB 目标检测模型替代模板匹配（2.0 ms）；界面与场景切换仍用颜色统计。</p>
             </div>
             <div class="princ-card b3">
-              <b>补齐桥梁 · 透视几何 + 可接混合 RL</b>
-              <p>透视三道线与延迟拟合把检测框连上状态机；未来可在安全盾之上接入轻量 RL 优化高阶收益。</p>
+              <b>几何标定连接识别与控制</b>
+              <p>透视三道线与延迟拟合把检测框映射为跑道与时机；后续如需优化高阶策略，可在规则兜底之上叠加 RL。</p>
             </div>
           </div>
         </div>
@@ -1668,17 +1668,17 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">03</span>
-          <h2>工程选型心法：为什么坚决不走端到端强化学习？</h2>
+          <h2>技术选型取舍：为什么没有采用强化学习？</h2>
         </div>
-        <div class="sh-sub">目标可以定得远大，但技术选型要算清「沉没成本」——从三条路线取舍与世界模型看务实第一性原理</div>
+        <div class="sh-sub">从开发成本、可逆性与实际约束出发，评估不同路线的投入产出比</div>
       </div>
 
       <div class="phil-grid">
         <div class="phil-left">
           <div class="thesis-banner">
-            <b>可以“先定高目标再降要求”，但强化学习是一条几乎无法回头的单行道</b>
+            <b>可以先定高目标再逐步降级，但端到端强化学习的前期沉没成本几乎不可逆</b>
             <p>
-              做工程最怕把「听起来酷」当成「值得做」。端到端强化学习还没跑出第一米，就得先砸大量心血解决闭源模拟器多开加速、奖励塑形和数天算力；一旦在稀有关卡卡死，前期代码和权重几乎无法迁移回规则体系——<strong>与其在不可逆的高门槛里空转，不如一开始就实事求是，选投入产出比最高的解耦路线。</strong>
+              端到端强化学习在跑通基本避障前，需要先解决闭源模拟器加速、多开采样、奖励函数设计与长时间训练；一旦在稀有关卡收敛困难，前期搭建的训练链路与权重很难直接复用到规则方案中。<strong>在有限算力与课程周期内，优先选择可控、可验证的方案更为务实。</strong>
             </p>
           </div>
 
@@ -1686,22 +1686,22 @@ code, .mono {{ font-family: var(--mono); }}
             <div class="phil-card c-brick">
               <div class="phil-idx">×</div>
               <div>
-                <h3>为什么坚决放弃端到端强化学习？</h3>
-                <p>闭源手游锁死 25 FPS 无法百倍加速，4,000 米峡谷藤蔓与 8,000 米浅海又极度稀疏，硬训属于低胜率赌博；且撞车后黑盒不可定点修补，风险与回报严重失衡。</p>
+                <h3>不选端到端强化学习的原因</h3>
+                <p>闭源手游帧率受限于实机渲染（约 25 FPS），无法百倍加速采样；4,000 米藤蔓与 8,000 米浅海出现频率极低，黑盒训练收敛成本高且难以定点修补单个错误。</p>
               </div>
             </div>
             <div class="phil-card c-pine">
               <div class="phil-idx">✓</div>
               <div>
-                <h3>与「模板匹配 + 状态机」的契合：守住白盒底线</h3>
-                <p>完全认同传统脚本的白盒状态机哲学——每修一次翻车都能沉淀成 1 行明确逻辑 + 1 项自动化回归测试，零返工浪费，稳扎稳打把里程推上 10,375 米。</p>
+                <h3>沿用「状态机」思路的契合点</h3>
+                <p>保留传统自动化脚本的白盒特性：每次遇到新场景或失败案例，都能对应修改明确的判断条件并补写回归测试，迭代成本低、效果可累积。</p>
               </div>
             </div>
             <div class="phil-card c-amber">
               <div class="phil-idx">↑</div>
               <div>
-                <h3>比「整图 CNN 刷题」更进一步：精准分工</h3>
-                <p>不让神经网络死记背景像素“背答案”，只把 1 个 5.2 MB 的轻量 YOLO 用在最擅长的 3D 物体与姿态识别上，再用透视几何接通三车道，把有限算力花在刀刃上。</p>
+                <h3>相对「整图分类」的改进</h3>
+                <p>不让分类网络直接死记整张画面纹理，而是将单一轻量 YOLO 限定在 3D 目标与姿态检测上，配合透视几何划分车道，减少对背景外观的依赖。</p>
               </div>
             </div>
           </div>
@@ -1710,27 +1710,27 @@ code, .mono {{ font-family: var(--mono); }}
         <aside class="phil-right">
           <div class="analogy-card">
             <div>
-              <div class="analogy-kicker">跨界印证 · 顶会前沿同样奉行务实主义</div>
-              <h3>连 World Labs 世界模型（Atlas），本质也是「绕开死胡同，把关键一环打穿」</h3>
+              <div class="analogy-kicker">跨领域参考 · 从 3D 生成看问题拆解</div>
+              <h3>World Labs（Atlas）的相似取舍：用 2D 视角绕开 3D 数据瓶颈</h3>
             </div>
 
             <div class="analogy-steps">
               <div class="an-step">
-                <b>1. 同样卡在数据与物理边界</b>
-                <span>高质量 3D 资产极度稀缺；而早期基于单点 360° 全景图的场景生成只有单个光心，永远看不见物体背面与遮挡死角，拉成 3D 高斯泼溅一动视角就露馅。</span>
+                <b>1. 现实约束：高质量 3D 数据稀缺</b>
+                <span>三维资产训练数据远少于二维图像；而早期单点 360° 全景图只有单个光心，缺少背面与遮挡区域信息，直接转 3D 高斯泼溅在移动视角时容易出现空洞。</span>
               </div>
               <div class="an-step">
-                <b>2. 务实破局：用海量 2D 视角解决 3D 难题</b>
-                <span>World Labs 并没有硬造天文数字的 3D 数据集，而是直指第一性原理（<em>Views are all you need</em>）——先用海量 2D 视频练出多视角几何一致的“补拍能力”，再顺水推舟输出不穿帮的 3DGS。</span>
+                <b>2. 务实解法：先解决“多视角一致的图”</b>
+                <span>Atlas 并没有强行堆砌海量 3D 监督，而是利用丰富的 2D 视频训练多视角一致生成（<em>Views are all you need</em>），再衔接 3D 高斯泼溅输出完整三维场景。</span>
               </div>
               <div class="an-step s-pine">
-                <b>3. 回到《熊大快跑》：成果永远比“原理显高大上”更重要</b>
-                <span>什么条件干什么事：不迷信听着最玄乎的端到端黑盒，而是看清痛点——用 <strong>YOLO 破 3D 识别 + 透视破车道 + 状态机破可控性</strong>，用最克制的架构交付最扎实的破万米实机成果。</span>
+                <b>3. 回到本项目：按现有条件选最优解</b>
+                <span>工程实践的关键在于结果是否可靠、可复现，而不在于原理是否复杂。在当前条件下，采用 <strong>YOLO 识别 + 透视定位 + 状态机控制</strong> 是投入产出比最高的路线。</span>
               </div>
             </div>
 
             <div class="phil-verdict">
-              一句话总结：<em>先用最务实的架构把硬核结果稳稳攥在手里</em>，再按需在安全盾之上从容叠加混合强化学习。
+              小结：<em>先以可控架构稳定达成目标结果</em>，后续如有更高要求，再在规则兜底之上叠加轻量学习模块。
             </div>
           </div>
         </aside>
@@ -1742,15 +1742,15 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">04</span>
-          <h2>双闭环系统：26ms 实机跑酷 × AI 智能体沙箱自巡检修补</h2>
+          <h2>系统运行链路与智能体自动排查流程</h2>
         </div>
-        <div class="sh-sub">内圈靠视觉与状态机实时跑酷，外圈靠 AI 智能体定时看死前截图改逻辑并热重启 · 点击模块或逐步回放</div>
+        <div class="sh-sub">整合实机运行流程与失败后的定时日志排查循环，点击任意节点查看具体职责</div>
       </div>
 
       <div class="draft-split p03">
         <div class="draft-panel">
           <div class="draft-head">
-            <span class="draft-title">实机运行（内圈）与智能体自进化（外圈）全链路</span>
+            <span class="draft-title">实机运行与智能体日志排查流程</span>
             <div class="draft-tools">
               <button type="button" class="d-btn accent" id="archPlayBtn">逐步回放</button>
               <button type="button" class="d-btn" id="archFit">重置视图</button>
@@ -1817,15 +1817,15 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">05</span>
-          <h2>渐进式人机协同标注飞轮：如何从 200 帧滚出 704 帧 16 类模型？</h2>
+          <h2>数据集迭代标注流程与模型评测</h2>
         </div>
-        <div class="sh-sub">多模态初筛 → 人工精修 → 本地小模型批标 → 实机遇新场景持续扩增微调 · 右侧三图直观验效果</div>
+        <div class="sh-sub">从约 200 帧初始样本逐步扩充至 704 帧 16 类 · 右侧查看训练曲线、各类别 PR 曲线与混淆矩阵</div>
       </div>
 
       <div class="draft-split p04">
         <div class="draft-panel">
           <div class="draft-head">
-            <span class="draft-title">渐进式智能标注与持续微调闭环（v1 → v6）</span>
+            <span class="draft-title">多阶段辅助标注与增量训练流程（v1 → v6）</span>
             <div class="draft-tools">
               <button type="button" class="d-btn" id="hitlFit">重置视图</button>
               <button type="button" class="d-btn" data-focus-slide="slide-p04">展宽画布</button>
@@ -1885,9 +1885,9 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">06</span>
-          <h2>五级决策大脑：遇到复杂局面怎么拍板？</h2>
+          <h2>分层决策逻辑与典型场景示例</h2>
         </div>
-        <div class="sh-sub">切换下方 5 个真实局面，左侧树自动高亮决策路径，右侧对照实机画面讲解取舍</div>
+        <div class="sh-sub">切换下方 5 个实机场景，查看状态机的判断路径与对应操作</div>
       </div>
 
       <div class="scen-strip" id="p05ScenBar">
@@ -1900,7 +1900,7 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="draft-split p05">
         <div class="draft-panel">
           <div class="draft-head">
-            <span class="draft-title">五级优先级仲裁树（绿：经过层级 · 卡其/砖红：最终动作）</span>
+            <span class="draft-title">五级优先级决策流程（绿：经过判断 · 卡其/红：最终动作）</span>
             <div class="draft-tools">
               <button type="button" class="d-btn" id="decFit">重置视图</button>
               <button type="button" class="d-btn" data-focus-slide="slide-p05">展宽画布</button>
@@ -1951,9 +1951,9 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">07</span>
-          <h2>实践收获、已知局限与开源共建方向</h2>
+          <h2>项目总结、现有局限与后续计划</h2>
         </div>
-        <div class="sh-sub">坦诚呈现当前版本的边界与缺口，欢迎开源社区一起把浅海与更远赛道补全 · 随后进入现场实机演示</div>
+        <div class="sh-sub">总结当前实现的有效部分与尚未覆盖的场景边界，随后进行实机演示</div>
       </div>
 
       <div class="p08-grid">
@@ -1961,30 +1961,30 @@ code, .mono {{ font-family: var(--mono); }}
           <div class="take-card">
             <div class="take-no">01</div>
             <div>
-              <h3>用小模型帮人干粗活，把人工花在刀刃上</h3>
-              <p>面对 16 类目标和旋转金币，用轻模型先预标、人只精修 114 帧关键画面，再自动扩增到 704 帧，一个人也能快速训出 92.6% 精度的识别底座。</p>
+              <h3>辅助标注有效降低数据准备成本</h3>
+              <p>借助多模态初筛、人工精修与本地小模型批标，在单人条件下逐步扩充出 704 帧 16 类数据集，验证集 mAP50 达到 92.6%。</p>
             </div>
           </div>
           <div class="take-card">
             <div class="take-no">02</div>
             <div>
-              <h3>视觉、几何与规则各司其职，比黑盒更耐打</h3>
-              <p>深度学习专注认物体，几何线条负责定跑道，分级规则负责保命与吃币。拆开之后不仅推理只要 2 毫秒，面对没训练过的浅海地形也能稳健泛化。</p>
+              <h3>识别、定位与决策各司其职</h3>
+              <p>目标检测负责识别物体与姿态，几何与颜色统计负责定位跑道和场景，状态机负责输出可控动作，在无浅海样本条件下仍可推进至 8,613 米。</p>
             </div>
           </div>
           <div class="take-card">
             <div class="take-no">03</div>
             <div>
-              <h3>每次撞车留 140 帧证据，修完立刻写测试</h3>
-              <p>把实机长跑里撞出来的连环夹击、河边金币陷阱、跨道巨石和边道透视偏差全部沉淀成 21 项边界测试，让系统一路稳步冲破 10,375 米大关。</p>
+              <h3>事故留档配合单元测试控制回归</h3>
+              <p>每次运行失败自动保存死前 140 帧画面与日志，修补后固化为 21 项边界测试，逐步将单局实测里程提升至 10,375 米。</p>
             </div>
           </div>
         </div>
 
         <aside class="next-card">
           <div>
-            <span style="font-size:12px;font-weight:700;color:var(--pine)">开源计划 · 局限与接力方向</span>
-            <h3 style="margin-top:3px">尚未攻克的浅海海域与开源共建邀请</h3>
+            <span style="font-size:12px;font-weight:700;color:var(--pine)">现有局限与开源计划</span>
+            <h3 style="margin-top:3px">尚未覆盖的场景边界与后续扩展方向</h3>
           </div>
 
           <div class="ocean-callout">
@@ -2025,7 +2025,7 @@ code, .mono {{ font-family: var(--mono); }}
 
   <!-- UNIFIED QUIET FOOTER -->
   <footer class="deck-footer">
-    <span>熊大快跑 · 实时解耦视觉自动机</span>
+    <span>熊大快跑 · 视觉自动化控制</span>
     <div class="foot-nav">
       <button type="button" class="nav-btn" id="prevBtn">← 上一页</button>
       <span id="footCounter" style="min-width:58px;text-align:center">01 / 07</span>
