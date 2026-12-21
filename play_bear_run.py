@@ -586,10 +586,11 @@ def run_bear_session(
                     canyon_entered_at = t0
                     ai_vine_step_idx = 0
                     human_run_sequence = []
-                # Record human mouse-hold start delay, duration & release gap for the EXACT per-vine sequence!
-                if lmb_down and not last_lmb_down:
+                # Record human mouse-hold ONLY in manual teaching mode (`not autopilot`), so dragging/clicking
+                # the floating preview window during AUTO ON can NEVER corrupt our locked 4-vine sequence!
+                if not autopilot and lmb_down and not last_lmb_down:
                     human_vine_press_at = t0
-                elif not lmb_down and last_lmb_down and human_vine_press_at is not None:
+                elif not autopilot and not lmb_down and last_lmb_down and human_vine_press_at is not None:
                     hold_ms = int(round((t0 - human_vine_press_at) * 1000.0))
                     press_t = human_vine_press_at
                     human_vine_press_at = None
@@ -633,7 +634,6 @@ def run_bear_session(
                 if (
                     was_playing
                     and autopilot
-                    and not lmb_down
                     and controller is not None
                     and canyon_entered_at is not None
                     and (state == "canyon_vine" or ai_vine_step_idx < max(4, len(vine_sequence)))
@@ -671,10 +671,10 @@ def run_bear_session(
                     human_vine_release_at = None
                     human_run_sequence = []
             else:
-                # Capture LMB press if the user starts pressing 1-2 frames right before canyon_vine triggers.
-                if lmb_down and not last_lmb_down:
+                # Capture LMB press ONLY in manual teaching mode (`not autopilot`).
+                if not autopilot and lmb_down and not last_lmb_down:
                     human_vine_press_at = t0
-                elif not lmb_down and (t0 - last_vine_seen_at) > 1.5:
+                elif (autopilot or not lmb_down) and (t0 - last_vine_seen_at) > 1.5:
                     canyon_entered_at = None
                     ai_vine_step_idx = 0
                     human_vine_press_at = None
