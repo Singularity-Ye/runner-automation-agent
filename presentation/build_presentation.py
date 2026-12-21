@@ -566,14 +566,50 @@ GT_SAMPLES = [
 
 
 SLIDE_META = [
-    {"id": "p01", "group": "项目概览", "label": "熊大快跑 · 视觉自动化控制", "tag": "概览"},
-    {"id": "p02", "group": "方案分析", "label": "常见技术路线对比", "tag": "路线对比"},
-    {"id": "p02b", "group": "方案分析", "label": "为什么没有采用强化学习", "tag": "选型取舍"},
-    {"id": "p03", "group": "系统实现", "label": "运行链路与智能体自动排查", "tag": "运行流程"},
-    {"id": "p04", "group": "系统实现", "label": "数据集迭代标注与模型评测", "tag": "数据训练"},
-    {"id": "p05", "group": "系统实现", "label": "分层决策逻辑与场景示例", "tag": "决策逻辑"},
-    {"id": "p08", "group": "总结演示", "label": "项目总结、现有局限与演示", "tag": "总结演示"},
+    {"id": "p01", "group": "问题与成果", "label": "熊大快跑 · YOLO 与状态机控制", "tag": "概览"},
+    {"id": "p02", "group": "路线对照", "label": "三条常见路线，各自卡在哪道边界？", "tag": "路线对照"},
+    {"id": "p02b", "group": "路线对照", "label": "为什么放弃端到端强化学习？", "tag": "选型取舍"},
+    {"id": "p03", "group": "系统链路", "label": "实机运行与智能体排查循环", "tag": "运行循环"},
+    {"id": "p04", "group": "数据与评测", "label": "从 200 帧到 704 帧：标注与评测", "tag": "标注评测"},
+    {"id": "p05", "group": "决策逻辑", "label": "复杂局面如何拍板：五级状态机", "tag": "状态机"},
+    {"id": "p08", "group": "边界与开源", "label": "在 10,375 米处停下：局限与演示", "tag": "边界演示"},
 ]
+
+ROUTE_MODALS = {
+    "template": {
+        "colIdx": 1,
+        "badge": "路线 01 · 传统 CV 工程流",
+        "title": "模板匹配 + 有限状态机（FSM）",
+        "rep": "典型代表：明日方舟 MAA、原神 BetterGI（静态 UI 与流程层）",
+        "img": "assets/route_template_fsm.webp",
+        "cap": "示意图：对固定位置 UI 按钮做像素模板匹配，再驱动大厅 → 关卡 → 领奖的状态机循环",
+        "how": "预先截取固定大小与位置的图标模板，在实时截图中逐像素滑窗计算相似度，定位到按钮后触发状态机流转（点击、等待加载、结算重开）。",
+        "fit": "在 2D 固定界面、回合制或慢节奏日常刷图场景中几乎是最优解：无需显卡、零训练成本、状态转移白盒可控。",
+        "gap": "一旦进入 3D 跑酷，障碍物持续近大远小缩放、金币高速旋转、背景从森林切到海滩，静态模板匹配会迅速失效。我们继承了它的「状态机可控性」，并用单一轻量 YOLO 接管 3D 视觉感知。",
+    },
+    "cnn": {
+        "colIdx": 2,
+        "badge": "路线 02 · 行为克隆监督流",
+        "title": "整图模式识别（CNN 端到端按键分类）",
+        "rep": "典型代表：B 站 2024 海绵宝宝版《地铁跑酷》启蒙原型（importMeaning）",
+        "img": "assets/route_cnn_subway.webp",
+        "cap": "启蒙原型实景：直接将整张游戏画面分为「跳跃(W) / 翻滚(S) / 左移(A) / 右移(D)」四类按键标签",
+        "how": "人工先试玩采集大量「整张画面 → 当前按键」样本，直接训练图像分类网络（如 ResNet / MobileNet），推理时输入整帧画面并输出最高概率的按键。",
+        "fit": "原型搭建极快，在单一背景、规则简单的固定赛道上可以迅速跑出可演示的效果。",
+        "gap": "本质是按整图纹理做“刷题匹配”：一旦地形底色切换（森林→海滩→浅海）或出现复合障碍（河边蘑菇+旁道诱饵金币），分布漂移会导致误操作；且撞车后难以判断是没认出障碍还是算错车道。",
+    },
+    "rl": {
+        "colIdx": 3,
+        "badge": "路线 03 · 纯试错黑盒流",
+        "title": "端到端强化学习（PPO / DQN）",
+        "rep": "典型代表：Super Mario Bros PPO、DeepMind Atari DQN",
+        "img": "assets/route_rl_mario.webp",
+        "cap": "示意图：依赖开源模拟器 64× 多开加速并发试错，经由 +1 / -100 奖励信号缓慢更新策略网络",
+        "how": "不写人工避障规则，直接将原始像素输入策略网络，通过数千万帧交互试错与标量奖励（存活加分、撞墙重罚）反向传播更新权重。",
+        "fit": "在开源或可控模拟器（NES / Atari / 自建 Unity 环境）中极具上限——可关闭渲染百倍加速、数十进程并发，并直接读取内存精确坐标与奖励。",
+        "gap": "面对闭源商业安卓手游，帧率锁死在实机 25 FPS 且重开耗时数秒；4,000 米峡谷藤蔓与 8,000 米浅海属于极度稀疏事件，训练成本高且撞车后无法像规则系统那样定点修补。",
+    },
+}
 
 
 def sanitize_svg(svg_text: str) -> str:
@@ -643,6 +679,7 @@ def main() -> None:
     data_payload = json.dumps(
         {
             "slides": SLIDE_META,
+            "routeModals": ROUTE_MODALS,
             "archNodes": ARCH_NODES_DATA,
             "archTrace": ARCH_TRACE_STEPS,
             "hitlNodes": HITL_NODES_DATA,
@@ -657,7 +694,7 @@ def main() -> None:
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>熊大快跑 · 视觉自动化控制</title>
+<title>熊大快跑 · 基于 YOLO 与状态机的跑酷控制</title>
 <style>
 :root {{
   --sans: 'PingFang SC', 'Noto Sans SC', 'MiSans', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
@@ -977,48 +1014,116 @@ code, .mono {{ font-family: var(--mono); }}
 /* ==================== P02 ROUTE COMPARISON ==================== */
 .p02-grid {{
   flex: 1; min-height: 0;
-  display: grid; grid-template-columns: 0.76fr 1.74fr; gap: clamp(14px, 1.5vw, 24px); align-items: stretch;
+  display: grid; grid-template-columns: 0.84fr 1.66fr; gap: clamp(14px, 1.6vw, 24px); align-items: stretch;
 }}
-.origin-card {{
-  background: var(--pure); border: 1.5px solid var(--ink); border-radius: 3px;
-  box-shadow: 3.5px 3.5px 0 var(--ink); padding: clamp(16px, 1.8vh, 24px) clamp(18px, 1.5vw, 24px);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+.route-rail {{
+  display: flex; flex-direction: column; gap: clamp(9px, 1.15vh, 14px); min-height: 0;
 }}
-.origin-card h3 {{ font-size: clamp(17px, 1.25vw, 22px); font-weight: 800; color: var(--ink); }}
-.origin-card p {{ font-size: clamp(12.5px, 0.9vw, 15.5px); line-height: 1.65; color: var(--text); }}
-.chal-list {{ display: flex; flex-direction: column; gap: 9px; }}
-.chal-item {{
-  padding: 10px 12px; background: var(--paper); border: 1px solid var(--rule);
-  border-left: 4px solid var(--amber); border-radius: 2px;
+.route-card {{
+  flex: 1; min-height: 0; background: var(--pure); border: 1.5px solid var(--ink); border-radius: 3px;
+  box-shadow: 3px 3px 0 var(--ink); padding: 9px 11px; cursor: pointer; text-align: left;
+  display: grid; grid-template-columns: 44% 1fr; gap: 11px; align-items: center;
+  transition: transform .14s, box-shadow .14s, background .14s;
 }}
-.chal-item b {{ display: block; font-size: clamp(12.5px, 0.88vw, 15px); color: var(--ink); margin-bottom: 2px; }}
-.chal-item span {{ font-size: clamp(11.5px, 0.82vw, 14px); color: var(--text); line-height: 1.5; }}
+.route-card:hover, .route-card.is-hl {{
+  background: var(--khaki); transform: translate(-1.5px, -1.5px); box-shadow: 4.5px 4.5px 0 var(--ink);
+}}
+.rc-thumb {{
+  height: 100%; max-height: 118px; width: 100%; border: 1.25px solid var(--ink); border-radius: 2px;
+  overflow: hidden; background: var(--paper); display: flex; align-items: center; justify-content: center;
+}}
+.rc-thumb img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
+.rc-body {{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }}
+.rc-top {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; }}
+.rc-kicker {{ font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--pine); }}
+.rc-open {{
+  font-size: 10.5px; font-weight: 700; color: var(--ink); padding: 1px 6px;
+  background: var(--paper); border: 1px solid var(--ink); border-radius: 2px; white-space: nowrap;
+}}
+.route-card:hover .rc-open {{ background: var(--pure); color: var(--pine); border-color: var(--pine); }}
+.rc-body h3 {{ font-size: clamp(13px, 0.96vw, 16px); font-weight: 800; color: var(--ink); line-height: 1.28; }}
+.rc-body p {{ font-size: clamp(11px, 0.78vw, 13px); color: var(--text); line-height: 1.44; }}
+.rc-rep {{ font-size: 10.8px; color: var(--sub); font-weight: 600; }}
 
-.p02-right {{ display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 0; }}
+.p02-right {{ display: flex; flex-direction: column; gap: clamp(12px, 1.5vh, 18px); min-height: 0; }}
 .cmp-wrap {{
+  flex: 1; display: flex; flex-direction: column;
   background: var(--pure); border: 1.5px solid var(--ink); border-radius: 3px;
   box-shadow: 3.5px 3.5px 0 var(--ink); overflow: hidden;
 }}
-.lc-table {{ width: 100%; border-collapse: collapse; font-size: clamp(11.5px, 0.8vw, 14px); }}
+.lc-table {{ width: 100%; height: 100%; border-collapse: collapse; font-size: clamp(11.5px, 0.82vw, 14.2px); }}
 .lc-table th, .lc-table td {{
-  padding: clamp(8px, 1.05vh, 13px) clamp(9px, 0.82vw, 13px);
-  border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; line-height: 1.46;
+  padding: clamp(9px, 1.25vh, 16px) clamp(10px, 0.9vw, 14px);
+  border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; line-height: 1.48;
+  transition: background .14s;
 }}
 .lc-table th {{ background: var(--khaki); border-bottom: 1.5px solid var(--ink); font-weight: 800; color: var(--ink); }}
+.lc-table th[data-rcol] {{ cursor: pointer; }}
+.lc-table th[data-rcol]:hover {{ background: var(--khaki-deep); }}
 .lc-table th.col-ours {{ background: #dceee6; color: var(--pine); }}
 .lc-table td.col-dim {{ font-weight: 700; color: var(--ink); width: 88px; white-space: nowrap; background: var(--paper); }}
-.lc-table td.col-ours {{ background: rgba(31, 111, 84, .06); font-weight: 600; color: var(--ink); }}
+.lc-table td.col-ours {{ background: rgba(31, 111, 84, .065); font-weight: 600; color: var(--ink); }}
+.lc-table .col-hl {{ background: rgba(243, 235, 216, .72) !important; }}
+.lc-table th.col-hl {{ background: #e8dcc0 !important; color: var(--brick) !important; }}
 .lc-table tr:last-child td {{ border-bottom: 0; }}
 
-.principle-band {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }}
+.principle-band {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex-shrink: 0; }}
 .princ-card {{
   background: var(--pure); border: 1.4px solid var(--ink); border-radius: 3px;
-  padding: clamp(11px, 1.25vh, 16px) clamp(13px, 1.1vw, 18px); border-top: 4px solid var(--pine);
+  padding: clamp(11px, 1.3vh, 16px) clamp(13px, 1.1vw, 18px); border-top: 4px solid var(--pine);
 }}
 .princ-card.b2 {{ border-top-color: var(--amber); }}
 .princ-card.b3 {{ border-top-color: var(--brick); }}
-.princ-card b {{ display: block; font-size: clamp(13px, 0.92vw, 16px); margin-bottom: 4px; color: var(--ink); }}
-.princ-card p {{ font-size: clamp(11.5px, 0.82vw, 14px); color: var(--text); line-height: 1.52; }}
+.princ-card b {{ display: block; font-size: clamp(13px, 0.92vw, 15.5px); margin-bottom: 4px; color: var(--ink); }}
+.princ-card p {{ font-size: clamp(11.5px, 0.8vw, 13.8px); color: var(--text); line-height: 1.5; }}
+
+/* ==================== ROUTE DETAIL POPOVER MODAL ==================== */
+.route-modal {{
+  position: fixed; inset: 0; z-index: 180;
+  background: rgba(24, 26, 31, .68); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center; padding: 28px;
+}}
+.route-modal.open {{ display: flex; }}
+.rm-card {{
+  width: min(980px, 92vw); max-height: 86vh; overflow: hidden;
+  background: var(--paper); border: 1.8px solid var(--ink); border-radius: 4px;
+  box-shadow: 7px 7px 0 var(--ink); display: flex; flex-direction: column;
+}}
+.rm-head {{
+  padding: 12px 18px; background: var(--khaki); border-bottom: 1.5px solid var(--ink);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}}
+.rm-head-l {{ display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }}
+.rm-badge {{
+  font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--pine);
+  padding: 2px 8px; background: var(--pure); border: 1.2px solid var(--ink); border-radius: 2px;
+}}
+.rm-head h3 {{ font-size: 18px; font-weight: 800; color: var(--ink); }}
+.rm-close {{
+  padding: 4px 12px; background: var(--pure); border: 1.3px solid var(--ink); border-radius: 2px;
+  font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--ink);
+}}
+.rm-close:hover {{ background: var(--ink); color: var(--pure); }}
+.rm-body {{
+  padding: 18px 20px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: stretch;
+}}
+.rm-media {{ display: flex; flex-direction: column; gap: 8px; }}
+.rm-img-box {{
+  flex: 1; min-height: 240px; max-height: 390px; background: #14161a; border: 1.4px solid var(--ink);
+  border-radius: 2px; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: zoom-in;
+}}
+.rm-img-box img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
+.rm-cap {{ font-size: 12px; color: var(--sub); line-height: 1.45; }}
+.rm-notes {{ display: flex; flex-direction: column; gap: 10px; justify-content: center; }}
+.rm-rep {{ font-size: 12.5px; font-weight: 700; color: var(--pine); }}
+.rm-box {{
+  padding: 10px 12px; background: var(--pure); border: 1px solid var(--rule);
+  border-left: 3.5px solid var(--ink); border-radius: 2px;
+}}
+.rm-box.b-fit {{ border-left-color: var(--amber); }}
+.rm-box.b-gap {{ border-left-color: var(--pine); background: rgba(31, 111, 84, .055); }}
+.rm-box b {{ display: block; font-size: 12.5px; color: var(--ink); margin-bottom: 3px; }}
+.rm-box p {{ font-size: 13px; color: var(--text); line-height: 1.55; }}
 
 /* ==================== P02B ENGINEERING PHILOSOPHY ==================== */
 .phil-grid {{
@@ -1491,7 +1596,7 @@ code, .mono {{ font-family: var(--mono); }}
   <header class="deck-topbar">
     <div class="tb-brand">
       <span class="tb-badge" id="tbSlideNo">01</span>
-      <span class="tb-title" id="tbTitle">熊大快跑 · 视觉自动化控制</span>
+      <span class="tb-title" id="tbTitle">熊大快跑 · YOLO 与状态机控制</span>
     </div>
     <div class="tb-progress" id="tbProgress" aria-label="章节进度"></div>
     <div id="deckPicker"></div>
@@ -1505,10 +1610,10 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="cover-grid">
         <div class="cover-left">
           <div>
-            <div class="cover-tag">计算机视觉课程实践项目</div>
-            <h1 class="cover-title">熊大快跑<br/><em>视觉自动化控制</em></h1>
+            <div class="cover-tag">计算机视觉课程实践 · YOLO26n + 透视几何 + 状态机</div>
+            <h1 class="cover-title">熊大快跑<br/><em>基于 YOLO 与状态机的跑酷控制</em></h1>
             <p class="cover-desc">
-              使用轻量目标检测模型识别画面元素，结合透视几何标定左中右三条跑道，再由分级状态机输出操作指令。单局实测最高推进至 <strong>10,375 米</strong>，并在未纳入浅海训练样本的情况下进入 8,613 米浅海路段。
+              高速 3D 跑酷中，障碍外观随光照与地形剧烈变化，而避障动作必须严守毫秒级几何边界。我们将任务拆回三个各司其职的层次：<strong>单一轻量 YOLO 负责看懂物体与姿态，透视几何负责标定三条跑道，分级状态机负责守住保命底线</strong>——单局实测推进至 <strong>10,375 米</strong>，并在零浅海训练样本下自主闯入 8,613 米浅海。
             </p>
           </div>
 
@@ -1563,82 +1668,105 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">02</span>
-          <h2>常见技术路线对比与本方案定位</h2>
+          <h2>三条常见路线，各自卡在哪一道边界上？</h2>
         </div>
-        <div class="sh-sub">横向对比四种常见的游戏自动化实现方式，说明本方案在视觉识别、跑道定位与控制逻辑上的分工</div>
+        <div class="sh-sub">点击左侧图卡展开案例浮窗详解，悬停自动联动高亮右侧对比列</div>
       </div>
 
       <div class="p02-grid">
-        <div class="origin-card">
-          <div>
-            <span style="font-size:12px;font-weight:700;color:var(--pine)">灵感起点</span>
-            <h3 style="margin-top:5px">B 站《地铁跑酷》整图模式识别原型</h3>
-            <p style="margin-top:9px">
-              最初参考的方案非常直接：截下整张游戏画面喂给图像分类网络，直接输出「左、右、跳、滚」四个按键。这套做法搭建极快，但在《熊大快跑》里很快撞上了三道墙：
-            </p>
-          </div>
-          <div class="chal-list">
-            <div class="chal-item">
-              <b>地形切换太剧烈</b>
-              <span>一局里会先后经过森林木板、悬崖滑翔、瀑布藤蔓、阳光沙滩和浅海，画面底色一换，靠整图纹理分类的网络很容易失灵。</span>
+        <div class="route-rail" id="p02RouteRail">
+          <button type="button" class="route-card" data-route="template" data-rcol="1">
+            <div class="rc-thumb">
+              <img src="assets/route_template_fsm.webp" alt="模板匹配与状态机示意图" />
             </div>
-            <div class="chal-item">
-              <b>复合障碍讲究先后顺序</b>
-              <span>横切过来的挖掘机、跨两道巨石、河边大蘑菇和旁道金币同时出现时，单帧分类很难说清「先保命还是先吃道具」。</span>
+            <div class="rc-body">
+              <div class="rc-top">
+                <span class="rc-kicker">路线 01</span>
+                <span class="rc-open">点击图解 ↗</span>
+              </div>
+              <h3>模板匹配 + 状态机</h3>
+              <p>静态 UI 按钮极稳且白盒可控，但面对 3D 缩放与旋转物体迅速失效。</p>
+              <span class="rc-rep">代表：明日方舟 MAA · 原神 BetterGI</span>
             </div>
-            <div class="chal-item">
-              <b>撞车后无从下手修改</b>
-              <span>整图黑盒撞上路障后，分不清是没认出障碍还是算错了车道，只能不断补数据重训，现场演示太看运气。</span>
+          </button>
+
+          <button type="button" class="route-card" data-route="cnn" data-rcol="2">
+            <div class="rc-thumb" style="background:#0d0f12">
+              <img src="assets/route_cnn_subway.webp" alt="海绵宝宝版地铁跑酷整图分类原型" />
             </div>
-          </div>
+            <div class="rc-body">
+              <div class="rc-top">
+                <span class="rc-kicker">路线 02 · 灵感起点</span>
+                <span class="rc-open">点击图解 ↗</span>
+              </div>
+              <h3>整图模式识别（CNN）</h3>
+              <p>把整帧画面直接映射为按键，换地形底色或遇复合障碍容易漂移撞车。</p>
+              <span class="rc-rep">代表：B 站海绵宝宝《地铁跑酷》原型</span>
+            </div>
+          </button>
+
+          <button type="button" class="route-card" data-route="rl" data-rcol="3">
+            <div class="rc-thumb">
+              <img src="assets/route_rl_mario.webp" alt="马里奥端到端强化学习示意图" />
+            </div>
+            <div class="rc-body">
+              <div class="rc-top">
+                <span class="rc-kicker">路线 03</span>
+                <span class="rc-open">点击图解 ↗</span>
+              </div>
+              <h3>端到端强化学习</h3>
+              <p>依赖开源模拟器多开百倍加速；闭源手游 25 FPS 且稀有关卡极难收敛。</p>
+              <span class="rc-rep">代表：Super Mario PPO · Atari DQN</span>
+            </div>
+          </button>
         </div>
 
         <div class="p02-right">
           <div class="cmp-wrap">
-            <table class="lc-table">
+            <table class="lc-table" id="p02Table">
               <thead>
                 <tr>
                   <th>维度</th>
-                  <th>模板匹配 + 状态机</th>
-                  <th>整图模式识别</th>
-                  <th>端到端强化学习</th>
-                  <th class="col-ours">本方案（检测 + 几何 + 状态机）</th>
+                  <th data-route="template" data-rcol="1">模板匹配 + 状态机 ↗</th>
+                  <th data-route="cnn" data-rcol="2">整图模式识别 ↗</th>
+                  <th data-route="rl" data-rcol="3">端到端强化学习 ↗</th>
+                  <th class="col-ours">本方案：YOLO + 透视 + 状态机</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td class="col-dim">3D 视觉适应</td>
-                  <td>认固定贴图，3D 缩放旋转易失效</td>
-                  <td>强依赖背景，换海滩或肤色易崩</td>
-                  <td>4,000m 峡谷与浅海太稀有难泛化</td>
+                  <td data-rcol="1">认固定贴图，3D 缩放旋转易失效</td>
+                  <td data-rcol="2">强依赖背景，换海滩或肤色易崩</td>
+                  <td data-rcol="3">4,000m 峡谷与浅海太稀有难泛化</td>
                   <td class="col-ours">唯一 YOLO 认 3D 物体，零样本进浅海</td>
                 </tr>
                 <tr>
                   <td class="col-dim">数据成本</td>
-                  <td>免训练，但需手截大量 UI 模板</td>
-                  <td>需数千帧人工示范，换图要重录</td>
-                  <td>实机 25 FPS 训千万帧需连跑数天</td>
+                  <td data-rcol="1">免训练，但需手截大量 UI 模板</td>
+                  <td data-rcol="2">需数千帧人工示范，换图要重录</td>
+                  <td data-rcol="3">实机 25 FPS 训千万帧需连跑数天</td>
                   <td class="col-ours">704 帧 16 类即达 92.6% 精度</td>
                 </tr>
                 <tr>
                   <td class="col-dim">可解释排错</td>
-                  <td>状态机白盒可控，排错快</td>
-                  <td>只出按键概率，撞车原因难查</td>
-                  <td>黑盒调奖励像盲盒，重训易遗忘</td>
+                  <td data-rcol="1">状态机白盒可控，排错快</td>
+                  <td data-rcol="2">只出按键概率，撞车原因难查</td>
+                  <td data-rcol="3">黑盒调奖励像盲盒，重训易遗忘</td>
                   <td class="col-ours">沿用状态机白盒 + 140 帧黑匣子定位</td>
                 </tr>
                 <tr>
                   <td class="col-dim">空间定位</td>
-                  <td>擅长 2D 固定按钮与静态界面</td>
-                  <td>无显式左中右车道概念</td>
-                  <td>空间位置隐式混在黑盒权重里</td>
+                  <td data-rcol="1">擅长 2D 固定按钮与静态界面</td>
+                  <td data-rcol="2">无显式左中右车道概念</td>
+                  <td data-rcol="3">空间位置隐式混在黑盒权重里</td>
                   <td class="col-ours">透视青线把 2D 框精确映射成三道</td>
                 </tr>
                 <tr>
                   <td class="col-dim">特殊关卡</td>
-                  <td>擅长定时流程，不善高速避障</td>
-                  <td>无法处理四连藤蔓与无敌计时</td>
-                  <td>稀疏奖励极难学出四连藤蔓节拍</td>
+                  <td data-rcol="1">擅长定时流程，不善高速避障</td>
+                  <td data-rcol="2">无法处理四连藤蔓与无敌计时</td>
+                  <td data-rcol="3">稀疏奖励极难学出四连藤蔓节拍</td>
                   <td class="col-ours">状态机直接接管四连摆荡与骑虎无敌</td>
                 </tr>
               </tbody>
@@ -1668,9 +1796,9 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">03</span>
-          <h2>技术选型取舍：为什么没有采用强化学习？</h2>
+          <h2>同样面对数据与算力约束，为什么放弃端到端强化学习？</h2>
         </div>
-        <div class="sh-sub">从开发成本、可逆性与实际约束出发，评估不同路线的投入产出比</div>
+        <div class="sh-sub">从不可逆的前期沉没成本，到 World Labs Atlas 以二维视角绕开三维数据瓶颈的同构取舍</div>
       </div>
 
       <div class="phil-grid">
@@ -1742,9 +1870,9 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">04</span>
-          <h2>系统运行链路与智能体自动排查流程</h2>
+          <h2>从单帧避障到无人值守：实机运行与智能体排查循环</h2>
         </div>
-        <div class="sh-sub">整合实机运行流程与失败后的定时日志排查循环，点击任意节点查看具体职责</div>
+        <div class="sh-sub">前台由轻量视觉与状态机实时响应，后台由定时巡检智能体读取死前 140 帧与日志定点修补</div>
       </div>
 
       <div class="draft-split p03">
@@ -1817,9 +1945,9 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">05</span>
-          <h2>数据集迭代标注流程与模型评测</h2>
+          <h2>从 200 帧冷启动到 704 帧：渐进式辅助标注与模型评测</h2>
         </div>
-        <div class="sh-sub">从约 200 帧初始样本逐步扩充至 704 帧 16 类 · 右侧查看训练曲线、各类别 PR 曲线与混淆矩阵</div>
+        <div class="sh-sub">多模态初筛、人工定标与小模型批标交替推进，右侧三图分别检验收敛、单类偏科与误判边界</div>
       </div>
 
       <div class="draft-split p04">
@@ -1885,9 +2013,9 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">06</span>
-          <h2>分层决策逻辑与典型场景示例</h2>
+          <h2>复杂局面如何拍板：五级优先级状态机与五组实机对照</h2>
         </div>
-        <div class="sh-sub">切换下方 5 个实机场景，查看状态机的判断路径与对应操作</div>
+        <div class="sh-sub">把“保命优先、道具护道、吃币殿后”写成可追溯的确定性分支，切换局面观察真实路径</div>
       </div>
 
       <div class="scen-strip" id="p05ScenBar">
@@ -1951,9 +2079,9 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">07</span>
-          <h2>项目总结、现有局限与后续计划</h2>
+          <h2>在 10,375 米处停下：已知边界、8,613 米浅海与开源计划</h2>
         </div>
-        <div class="sh-sub">总结当前实现的有效部分与尚未覆盖的场景边界，随后进行实机演示</div>
+        <div class="sh-sub">记录当前系统已经做到与尚未覆盖的清晰边界，随后进入现场实机演示</div>
       </div>
 
       <div class="p08-grid">
@@ -2025,7 +2153,7 @@ code, .mono {{ font-family: var(--mono); }}
 
   <!-- UNIFIED QUIET FOOTER -->
   <footer class="deck-footer">
-    <span>熊大快跑 · 视觉自动化控制</span>
+    <span>熊大快跑 · YOLO + 透视几何 + 状态机</span>
     <div class="foot-nav">
       <button type="button" class="nav-btn" id="prevBtn">← 上一页</button>
       <span id="footCounter" style="min-width:58px;text-align:center">01 / 07</span>
@@ -2034,6 +2162,42 @@ code, .mono {{ font-family: var(--mono); }}
     <span id="footHint">← / → 翻页 · 悬停右上角或按 M 展开目录</span>
   </footer>
 </main>
+
+<!-- ROUTE COMPARISON DETAIL POPOVER MODAL -->
+<div class="route-modal" id="routeModal" role="dialog" aria-modal="true">
+  <div class="rm-card" id="rmCard">
+    <div class="rm-head">
+      <div class="rm-head-l">
+        <span class="rm-badge" id="rmBadge">路线 01</span>
+        <h3 id="rmTitle">模板匹配 + 有限状态机</h3>
+      </div>
+      <button type="button" class="rm-close" id="rmClose">关闭 (Esc)</button>
+    </div>
+    <div class="rm-body">
+      <div class="rm-media">
+        <div class="rm-img-box" id="rmImgBox" data-zoom-src="" data-zoom-cap="">
+          <img id="rmImg" alt="技术路线图解" />
+        </div>
+        <div class="rm-cap" id="rmCap"></div>
+      </div>
+      <div class="rm-notes">
+        <div class="rm-rep" id="rmRep"></div>
+        <div class="rm-box">
+          <b>核心工作机制</b>
+          <p id="rmHow"></p>
+        </div>
+        <div class="rm-box b-fit">
+          <b>最擅长的适用场景</b>
+          <p id="rmFit"></p>
+        </div>
+        <div class="rm-box b-gap">
+          <b>在《熊大快跑》中的边界与借鉴</b>
+          <p id="rmGap"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ZOOMABLE LIGHTBOX -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
@@ -2123,6 +2287,10 @@ code, .mono {{ font-family: var(--mono); }}
   document.addEventListener("keydown", e => {{
     if (document.getElementById("lightbox").classList.contains("open")) {{
       if (e.key === "Escape") closeLightbox();
+      return;
+    }}
+    if (document.getElementById("routeModal").classList.contains("open")) {{
+      if (e.key === "Escape") closeRouteModal();
       return;
     }}
     if (/INPUT|SELECT|TEXTAREA/.test((document.activeElement && document.activeElement.tagName) || "")) return;
@@ -2256,6 +2424,59 @@ code, .mono {{ font-family: var(--mono); }}
       coverStage.style.cursor = "zoom-in";
     }}
   }});
+
+  // 6b. P02 Route Comparison Hover Sync + Detail Popover Modal
+  const routeModal = document.getElementById("routeModal");
+  const p02Table = document.getElementById("p02Table");
+  const p02Rail = document.getElementById("p02RouteRail");
+
+  function setColHighlight(colIdx) {{
+    if (!p02Table || !p02Rail) return;
+    p02Table.querySelectorAll("[data-rcol]").forEach(el => {{
+      el.classList.toggle("col-hl", colIdx !== null && String(el.dataset.rcol) === String(colIdx));
+    }});
+    p02Rail.querySelectorAll(".route-card").forEach(c => {{
+      c.classList.toggle("is-hl", colIdx !== null && String(c.dataset.rcol) === String(colIdx));
+    }});
+  }}
+
+  function openRouteModal(key) {{
+    const d = DATA.routeModals && DATA.routeModals[key];
+    if (!d) return;
+    document.getElementById("rmBadge").textContent = d.badge;
+    document.getElementById("rmTitle").textContent = d.title;
+    document.getElementById("rmRep").textContent = d.rep;
+    document.getElementById("rmImg").src = d.img;
+    document.getElementById("rmImgBox").setAttribute("data-zoom-src", d.img);
+    document.getElementById("rmImgBox").setAttribute("data-zoom-cap", `${{d.title}} · ${{d.cap}}`);
+    document.getElementById("rmCap").textContent = d.cap;
+    document.getElementById("rmHow").textContent = d.how;
+    document.getElementById("rmFit").textContent = d.fit;
+    document.getElementById("rmGap").textContent = d.gap;
+    setColHighlight(d.colIdx);
+    routeModal.classList.add("open");
+  }}
+  function closeRouteModal() {{
+    routeModal.classList.remove("open");
+    setColHighlight(null);
+  }}
+
+  document.getElementById("rmClose").addEventListener("click", closeRouteModal);
+  document.getElementById("rmCard").addEventListener("click", e => e.stopPropagation());
+  routeModal.addEventListener("click", closeRouteModal);
+
+  if (p02Rail && p02Table) {{
+    p02Rail.querySelectorAll(".route-card").forEach(card => {{
+      card.addEventListener("mouseenter", () => setColHighlight(card.dataset.rcol));
+      card.addEventListener("mouseleave", () => !routeModal.classList.contains("open") && setColHighlight(null));
+      card.addEventListener("click", () => openRouteModal(card.dataset.route));
+    }});
+    p02Table.querySelectorAll("th[data-route]").forEach(th => {{
+      th.addEventListener("mouseenter", () => setColHighlight(th.dataset.rcol));
+      th.addEventListener("mouseleave", () => !routeModal.classList.contains("open") && setColHighlight(null));
+      th.addEventListener("click", () => openRouteModal(th.dataset.route));
+    }});
+  }}
 
   // 7. P03 Architecture Mermaid + Step Trace
   function renderArchNode(nid) {{
