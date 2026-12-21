@@ -1610,7 +1610,7 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="cover-grid">
         <div class="cover-left">
           <div>
-            <div class="cover-tag">计算机视觉课程实践 · YOLO26n + 透视几何 + 状态机</div>
+            <div class="cover-tag">深度学习课程实践 · YOLO26n + 透视几何 + 状态机</div>
             <h1 class="cover-title">熊大快跑<br/><em>基于 YOLO 与状态机的跑酷控制</em></h1>
             <p class="cover-desc">
               高速 3D 跑酷中，障碍外观随光照与地形剧烈变化，而避障动作必须严守毫秒级几何边界。我们将任务拆回三个各司其职的层次：<strong>单一轻量 YOLO 负责看懂物体与姿态，透视几何负责标定三条跑道，分级状态机负责守住保命底线</strong>——单局实测推进至 <strong>10,375 米</strong>，并在零浅海训练样本下自主闯入 8,613 米浅海。
