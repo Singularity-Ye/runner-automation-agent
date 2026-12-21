@@ -963,7 +963,7 @@ code, .mono {{ font-family: var(--mono); }}
 /* ==================== P02 ROUTE COMPARISON ==================== */
 .p02-grid {{
   flex: 1; min-height: 0;
-  display: grid; grid-template-columns: 0.88fr 1.62fr; gap: clamp(16px, 1.6vw, 26px); align-items: stretch;
+  display: grid; grid-template-columns: 0.76fr 1.74fr; gap: clamp(14px, 1.5vw, 24px); align-items: stretch;
 }}
 .origin-card {{
   background: var(--pure); border: 1.5px solid var(--ink); border-radius: 3px;
@@ -985,14 +985,14 @@ code, .mono {{ font-family: var(--mono); }}
   background: var(--pure); border: 1.5px solid var(--ink); border-radius: 3px;
   box-shadow: 3.5px 3.5px 0 var(--ink); overflow: hidden;
 }}
-.lc-table {{ width: 100%; border-collapse: collapse; font-size: clamp(12px, 0.86vw, 15px); }}
+.lc-table {{ width: 100%; border-collapse: collapse; font-size: clamp(11.5px, 0.8vw, 14px); }}
 .lc-table th, .lc-table td {{
-  padding: clamp(9px, 1.15vh, 14px) clamp(11px, 1vw, 16px);
-  border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; line-height: 1.5;
+  padding: clamp(8px, 1.05vh, 13px) clamp(9px, 0.82vw, 13px);
+  border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; line-height: 1.46;
 }}
 .lc-table th {{ background: var(--khaki); border-bottom: 1.5px solid var(--ink); font-weight: 800; color: var(--ink); }}
 .lc-table th.col-ours {{ background: #dceee6; color: var(--pine); }}
-.lc-table td.col-dim {{ font-weight: 700; color: var(--ink); width: 120px; background: var(--paper); }}
+.lc-table td.col-dim {{ font-weight: 700; color: var(--ink); width: 88px; white-space: nowrap; background: var(--paper); }}
 .lc-table td.col-ours {{ background: rgba(31, 111, 84, .06); font-weight: 600; color: var(--ink); }}
 .lc-table tr:last-child td {{ border-bottom: 0; }}
 
@@ -1493,9 +1493,9 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">02</span>
-          <h2>为什么不直接端到端，而要拆成四层来做？</h2>
+          <h2>为什么不直接端到端，而要做「视觉解耦状态机」？</h2>
         </div>
-        <div class="sh-sub">直面两个高频追问：运行时到底用了几个神经网络模型？决策换成端到端强化学习会怎样？</div>
+        <div class="sh-sub">横向对比游戏自动化四大技术流派：我们承接了传统状态机的白盒可控，用唯一 YOLO + 透视几何突破 3D 跑酷瓶颈</div>
       </div>
 
       <div class="p02-grid">
@@ -1528,42 +1528,48 @@ code, .mono {{ font-family: var(--mono); }}
             <table class="lc-table">
               <thead>
                 <tr>
-                  <th>对比维度</th>
+                  <th>维度</th>
+                  <th>模板匹配 + 状态机</th>
                   <th>整图模式识别</th>
                   <th>端到端强化学习</th>
-                  <th class="col-ours">本方案 · 四层解耦架构</th>
+                  <th class="col-ours">本方案 · 视觉解耦状态机</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
+                  <td class="col-dim">3D 视觉适应</td>
+                  <td>认固定贴图，3D 缩放旋转易失效</td>
+                  <td>强依赖背景，换海滩或肤色易崩</td>
+                  <td>4,000m 峡谷与浅海太稀有难泛化</td>
+                  <td class="col-ours">唯一 YOLO 认 3D 物体，零样本进浅海</td>
+                </tr>
+                <tr>
                   <td class="col-dim">数据成本</td>
-                  <td>需数千帧示范，换场景要重新采集</td>
-                  <td>实机 25 FPS 无法百倍加速，训千万帧需连跑数天</td>
-                  <td class="col-ours">704 帧 16 类即达 92.6% 精度，无需试错采样</td>
+                  <td>免训练，但需手截大量 UI 模板</td>
+                  <td>需数千帧人工示范，换图要重录</td>
+                  <td>实机 25 FPS 训千万帧需连跑数天</td>
+                  <td class="col-ours">704 帧 16 类即达 92.6% 精度</td>
                 </tr>
                 <tr>
-                  <td class="col-dim">跨地形表现</td>
-                  <td>强依赖背景像素，进海滩或换肤易崩</td>
-                  <td>4,000m 峡谷与 8,000m 浅海太稀有，极难泛化</td>
-                  <td class="col-ours">认物体与定跑道分开做，零海洋样本直进浅海</td>
+                  <td class="col-dim">可解释排错</td>
+                  <td>状态机白盒可控，排错快</td>
+                  <td>只出按键概率，撞车原因难查</td>
+                  <td>黑盒调奖励像盲盒，重训易遗忘</td>
+                  <td class="col-ours">沿用状态机白盒 + 140 帧黑匣子定位</td>
                 </tr>
                 <tr>
-                  <td class="col-dim">可解释性</td>
-                  <td>只输出按键概率，撞车原因难查</td>
-                  <td>策略藏在黑盒权重里，调奖励易诱发贪币坠河</td>
-                  <td class="col-ours">每帧输出清晰动作理由，一眼看懂为何这么走</td>
-                </tr>
-                <tr>
-                  <td class="col-dim">排错速度</td>
-                  <td>补标加重新训练动辄数小时</td>
-                  <td>撞车无法定点修补，改奖励重训易遗忘旧能力</td>
-                  <td class="col-ours">看崩前 140 帧秒定位，分钟级修补 + 21 项单测锁定</td>
+                  <td class="col-dim">空间定位</td>
+                  <td>擅长 2D 固定按钮与静态界面</td>
+                  <td>无显式左中右车道概念</td>
+                  <td>空间位置隐式混在黑盒权重里</td>
+                  <td class="col-ours">透视青线把 2D 框精确映射成三道</td>
                 </tr>
                 <tr>
                   <td class="col-dim">特殊关卡</td>
-                  <td>无法处理四连藤蔓长按与骑虎无敌计时</td>
-                  <td>稀疏奖励下极难学出四连藤蔓毫秒级按压节奏</td>
-                  <td class="col-ours">第一级特殊状态直接接管四连摆荡与骑虎无敌期</td>
+                  <td>擅长定时流程，不善高速避障</td>
+                  <td>无法处理四连藤蔓与无敌计时</td>
+                  <td>稀疏奖励极难学出四连藤蔓节拍</td>
+                  <td class="col-ours">状态机直接接管四连摆荡与骑虎无敌</td>
                 </tr>
               </tbody>
             </table>
@@ -1571,16 +1577,16 @@ code, .mono {{ font-family: var(--mono); }}
 
           <div class="principle-band">
             <div class="princ-card">
-              <b>唯一神经网络 · 只管「认物体」</b>
-              <p>运行时仅加载 1 个轻量目标检测模型（5.2 MB），2.0 ms 认出 16 类障碍、金币与熊大姿态。</p>
+              <b>继承状态机基因 · 白盒可控</b>
+              <p>与 MAA 等脚本同源：关卡状态机 + 五级仲裁树 + 21 项单测，保底线且可分钟级定点排错。</p>
             </div>
             <div class="princ-card b2">
-              <b>传统视觉 · 零模型「判场景与三道」</b>
-              <p>整图关卡识别靠 HSV 颜色统计（&lt;0.2 ms），三车道靠木板与蓝护栏透视几何，不额外堆模型。</p>
+              <b>升级感知 · 唯一 YOLO 破 3D 瓶颈</b>
+              <p>用 1 个 5.2 MB 目标检测模型取代模板匹配（2.0 ms）；整图场景仍用 &lt;0.2 ms 颜色统计。</p>
             </div>
             <div class="princ-card b3">
-              <b>分级状态机 · 可单测 + 可接混合 RL</b>
-              <p>决策层是规则规划器 + 人工延迟校准，不是黑盒；未来可在规则安全盾之上接轻量强化学习。</p>
+              <b>补齐桥梁 · 透视几何 + 可接混合 RL</b>
+              <p>透视三道线与延迟拟合把检测框连上状态机；未来可在安全盾之上接入轻量 RL 优化高阶收益。</p>
             </div>
           </div>
         </div>
