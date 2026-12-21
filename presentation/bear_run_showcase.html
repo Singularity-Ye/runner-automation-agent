@@ -853,9 +853,9 @@ code, .mono { font-family: var(--mono); }
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">02</span>
-          <h2>为什么放弃整图分类，拆成四层来做？</h2>
+          <h2>为什么不直接端到端，而要拆成四层来做？</h2>
         </div>
-        <div class="sh-sub">从《地铁跑酷》整图迁移学习出发，针对《熊大快跑》多地形与复杂障碍做出取舍</div>
+        <div class="sh-sub">直面两个高频追问：运行时到底用了几个神经网络模型？决策换成端到端强化学习会怎样？</div>
       </div>
 
       <div class="p02-grid">
@@ -898,32 +898,32 @@ code, .mono { font-family: var(--mono); }
                 <tr>
                   <td class="col-dim">数据成本</td>
                   <td>需数千帧示范，换场景要重新采集</td>
-                  <td>需百万级交互试错，模拟器训练极慢</td>
+                  <td>实机 25 FPS 无法百倍加速，训千万帧需连跑数天</td>
                   <td class="col-ours">704 帧 16 类即达 92.6% 精度，无需试错采样</td>
                 </tr>
                 <tr>
                   <td class="col-dim">跨地形表现</td>
                   <td>强依赖背景像素，进海滩或换肤易崩</td>
-                  <td>容易死记起步路段，长程泛化弱</td>
+                  <td>4,000m 峡谷与 8,000m 浅海太稀有，极难泛化</td>
                   <td class="col-ours">认物体与定跑道分开做，零海洋样本直进浅海</td>
                 </tr>
                 <tr>
                   <td class="col-dim">可解释性</td>
                   <td>只输出按键概率，撞车原因难查</td>
-                  <td>策略藏在权重里，调奖励函数像开盲盒</td>
+                  <td>策略藏在黑盒权重里，调奖励易诱发贪币坠河</td>
                   <td class="col-ours">每帧输出清晰动作理由，一眼看懂为何这么走</td>
                 </tr>
                 <tr>
                   <td class="col-dim">排错速度</td>
                   <td>补标加重新训练动辄数小时</td>
-                  <td>改奖励重头训练，容易改坏旧能力</td>
+                  <td>撞车无法定点修补，改奖励重训易遗忘旧能力</td>
                   <td class="col-ours">看崩前 140 帧秒定位，分钟级修补 + 21 项单测锁定</td>
                 </tr>
                 <tr>
                   <td class="col-dim">特殊关卡</td>
-                  <td>无法处理 560ms 长按藤蔓与无敌计时</td>
-                  <td>稀疏奖励极难学会多段藤蔓摆荡</td>
-                  <td class="col-ours">第一级特殊状态直接接管定时摆荡与骑虎无敌期</td>
+                  <td>无法处理四连藤蔓长按与骑虎无敌计时</td>
+                  <td>稀疏奖励下极难学出四连藤蔓毫秒级按压节奏</td>
+                  <td class="col-ours">第一级特殊状态直接接管四连摆荡与骑虎无敌期</td>
                 </tr>
               </tbody>
             </table>
@@ -931,16 +931,16 @@ code, .mono { font-family: var(--mono); }
 
           <div class="principle-band">
             <div class="princ-card">
-              <b>深度学习管「看懂物体」</b>
-              <p>轻量目标检测模型只管找出障碍、道具、金币和熊大姿态，2.0 毫秒出框，不受背景变化干扰。</p>
+              <b>唯一神经网络 · 只管「认物体」</b>
+              <p>运行时仅加载 1 个轻量目标检测模型（5.2 MB），2.0 ms 认出 16 类障碍、金币与熊大姿态。</p>
             </div>
             <div class="princ-card b2">
-              <b>传统几何管「标定跑道」</b>
-              <p>用木板接缝、沙滩护栏和颜色直方图算出跑道与地形，几乎不占算力。</p>
+              <b>传统视觉 · 零模型「判场景与三道」</b>
+              <p>整图关卡识别靠 HSV 颜色统计（&lt;0.2 ms），三车道靠木板与蓝护栏透视几何，不额外堆模型。</p>
             </div>
             <div class="princ-card b3">
-              <b>分级规则管「保命与收益」</b>
-              <p>保命 > 道具 > 吃币边界清晰，每次踩坑都能写成自动化测试锁死。</p>
+              <b>分级状态机 · 可单测 + 可接混合 RL</b>
+              <p>决策层是规则规划器 + 人工延迟校准，不是黑盒；未来可在规则安全盾之上接轻量强化学习。</p>
             </div>
           </div>
         </div>
