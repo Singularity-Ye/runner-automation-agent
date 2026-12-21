@@ -580,12 +580,12 @@ ROUTE_MODALS = {
         "colIdx": 1,
         "badge": "路线 01 · 传统 CV 工程流",
         "title": "模板匹配 + 有限状态机（FSM）",
-        "rep": "典型代表：明日方舟 MAA、原神 BetterGI（静态 UI 与流程层）",
+        "rep": "典型代表：原神 BetterGI、明日方舟 MAA（实机遮罩窗口）",
         "img": "assets/route_template_fsm.webp",
-        "cap": "示意图：对固定位置 UI 按钮做像素模板匹配，再驱动大厅 → 关卡 → 领奖的状态机循环",
-        "how": "预先截取固定大小与位置的图标模板，在实时截图中逐像素滑窗计算相似度，定位到按钮后触发状态机流转（点击、等待加载、结算重开）。",
-        "fit": "在 2D 固定界面、回合制或慢节奏日常刷图场景中几乎是最优解：无需显卡、零训练成本、状态转移白盒可控。",
-        "gap": "一旦进入 3D 跑酷，障碍物持续近大远小缩放、金币高速旋转、背景从森林切到海滩，静态模板匹配会迅速失效。我们继承了它的「状态机可控性」，并用单一轻量 YOLO 接管 3D 视觉感知。",
+        "cap": "BetterGI 原神实机画面：左下角透明遮罩实时输出「拾取 / 剧情 / 钓鱼 / 传送」状态机日志与识别反馈",
+        "how": "预先截取固定大小与位置的图标模板，在实时截图中逐像素滑窗计算相似度（复杂目标辅以轻量检测/OCR），定位后驱动状态机按既定流程点击或按键。",
+        "fit": "在固定 UI、日常刷图、大世界定时采集等场景中极其稳定：白盒可控、维护简单、不侵入游戏内存。",
+        "gap": "纯模板匹配一旦进入高速 3D 跑酷，障碍持续近大远小缩放、金币高速旋转、地形剧烈切换就会迅速失效。我们继承了它的「状态机可控性」，并用单一轻量 YOLO 接管 3D 视觉感知。",
     },
     "cnn": {
         "colIdx": 2,
@@ -600,13 +600,13 @@ ROUTE_MODALS = {
     },
     "rl": {
         "colIdx": 3,
-        "badge": "路线 03 · 纯试错黑盒流",
-        "title": "端到端强化学习（PPO / DQN）",
-        "rep": "典型代表：Super Mario Bros PPO、DeepMind Atari DQN",
+        "badge": "路线 03 · 试错进化 / 强化学习流",
+        "title": "端到端强化学习 / 神经进化（PPO · DQN · NEAT）",
+        "rep": "典型代表：Super Mario（MarI/O & PPO）、DeepMind Atari DQN",
         "img": "assets/route_rl_mario.webp",
-        "cap": "示意图：依赖开源模拟器 64× 多开加速并发试错，经由 +1 / -100 奖励信号缓慢更新策略网络",
-        "how": "不写人工避障规则，直接将原始像素输入策略网络，通过数千万帧交互试错与标量奖励（存活加分、撞墙重罚）反向传播更新权重。",
-        "fit": "在开源或可控模拟器（NES / Atari / 自建 Unity 环境）中极具上限——可关闭渲染百倍加速、数十进程并发，并直接读取内存精确坐标与奖励。",
+        "cap": "经典马里奥实机画面（MarI/O）：左上角局部栅格输入经神经网络直接连线到右侧 A/B/Up/Right 等按键输出",
+        "how": "不写人工避障规则，直接将画面或状态输入策略网络，依靠开源模拟器多开加速进行海量交互试错，通过存活加分与失败惩罚反向更新权重。",
+        "fit": "在开源或可控模拟器（NES / SNES / Atari / 自建环境）中上限极高——可关闭渲染百倍加速、多进程并发，并直接读取游戏内存坐标与精确奖励。",
         "gap": "面对闭源商业安卓手游，帧率锁死在实机 25 FPS 且重开耗时数秒；4,000 米峡谷藤蔓与 8,000 米浅海属于极度稀疏事件，训练成本高且撞车后无法像规则系统那样定点修补。",
     },
 }
@@ -793,16 +793,16 @@ code, .mono {{ font-family: var(--mono); }}
   padding: 0 12px; border: 1.5px solid var(--ink); background: var(--khaki); border-radius: 3px;
   font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer;
   box-shadow: 2px 2px 0 var(--ink);
-  transition: transform .15s, box-shadow .15s, background .14s;
+  transition: box-shadow .12s ease, background .12s ease;
 }}
 .cp-trigger:hover, .case-picker.is-open .cp-trigger {{
-  background: var(--khaki-deep); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink);
+  background: var(--khaki-deep); box-shadow: 3px 3px 0 var(--ink);
 }}
 .cp-trigger .cp-bars {{ display: inline-flex; flex-direction: column; gap: 2.5px; width: 11px; }}
 .cp-trigger .cp-bars i {{ display: block; height: 1.5px; background: var(--ink); }}
 .cp-trigger .cp-cnt {{ font-family: var(--mono); font-size: 11.5px; color: var(--sub); }}
 .cp-trigger .cp-txt {{ max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-.cp-trigger .cp-caret {{ font-size: 10px; transition: transform .2s; }}
+.cp-trigger .cp-caret {{ font-size: 10px; transition: transform .16s ease; }}
 .case-picker.is-open .cp-trigger .cp-caret {{ transform: rotate(180deg); }}
 
 .cp-menu {{
@@ -810,38 +810,40 @@ code, .mono {{ font-family: var(--mono); }}
   width: min(360px, calc(100vw - 28px)); max-height: calc(100vh - 76px);
   overflow-y: auto; overflow-x: hidden;
   display: flex; flex-direction: column; gap: 6px; padding: 9px 11px 11px;
-  background: rgba(247, 246, 242, .94); backdrop-filter: blur(8px);
-  border: 1.5px dashed rgba(24, 26, 31, .30); border-radius: 3px;
+  background: #f7f6f2;
+  border: 1.5px dashed rgba(24, 26, 31, .35); border-radius: 3px;
+  box-shadow: 0 10px 28px rgba(24, 26, 31, .12);
   z-index: 120; opacity: 0; visibility: hidden; pointer-events: none;
-  transition: opacity .15s ease, visibility 0s linear .18s;
+  transition: opacity .14s ease, visibility 0s linear .16s;
 }}
 .cp-menu:before {{ content: ""; position: absolute; left: -12px; right: -12px; top: -14px; height: 16px; }}
 .case-picker.is-open .cp-menu {{
   opacity: 1; visibility: visible; pointer-events: auto;
-  transition: opacity .15s ease, visibility 0s;
+  transition: opacity .14s ease, visibility 0s;
 }}
 .cp-grp {{
   display: flex; align-items: center; gap: 7px; padding: 3px 2px 1px;
   font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--sub);
-  opacity: 0; transform: translateX(24px); transition: transform .14s ease, opacity .12s ease;
+  opacity: 0; transition: opacity .14s ease;
 }}
 .cp-grp:before {{ content: ""; width: 11px; height: 1.5px; background: var(--ink); }}
 .case-picker.is-open .cp-grp {{
-  opacity: 1; transform: translateX(0);
-  transition: transform .36s cubic-bezier(.22, 1.26, .36, 1) calc(var(--i, 0) * 32ms), opacity .2s ease calc(var(--i, 0) * 32ms);
+  opacity: 1;
+  transition: opacity .16s ease calc(var(--i, 0) * 18ms);
 }}
 .cp-item {{
   width: 100%; text-align: left; cursor: pointer;
   display: grid; grid-template-columns: 26px 1fr auto; align-items: baseline; gap: 8px;
   padding: 8px 10px; background: var(--pure); border: 1.35px solid var(--ink); border-radius: 2px;
   box-shadow: 2.5px 2.5px 0 rgba(24, 26, 31, .14); color: var(--ink); font-size: 13px;
-  opacity: 0; transform: translateX(40px) rotate(1.3deg); pointer-events: none;
+  opacity: 0; pointer-events: none;
+  transition: opacity .14s ease, background .1s ease, box-shadow .1s ease, border-color .1s ease;
 }}
 .case-picker.is-open .cp-item {{
-  opacity: 1; transform: translateX(0) rotate(0deg); pointer-events: auto;
-  transition: transform .42s cubic-bezier(.22, 1.32, .36, 1) calc(var(--i, 0) * 34ms), opacity .22s ease calc(var(--i, 0) * 34ms), background .12s;
+  opacity: 1; pointer-events: auto;
+  transition: opacity .18s ease calc(var(--i, 0) * 20ms), background .1s ease, box-shadow .1s ease, border-color .1s ease;
 }}
-.case-picker.is-open .cp-item:hover {{ background: var(--paper); transform: translate(-1px, -1px); box-shadow: 3.5px 3.5px 0 var(--ink); }}
+.case-picker.is-open .cp-item:hover {{ background: var(--paper); border-color: var(--pine); box-shadow: 3px 3px 0 var(--ink); }}
 .cp-item.on {{ background: var(--khaki); font-weight: 700; box-shadow: 3px 3px 0 var(--ink); }}
 .cp-item .cp-idx {{ font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--sub); }}
 .cp-item.on .cp-idx {{ color: var(--ink); }}
@@ -852,11 +854,11 @@ code, .mono {{ font-family: var(--mono); }}
 .cp-foot {{
   display: flex; justify-content: space-between; padding: 4px 2px 0;
   font-family: var(--mono); font-size: 11px; color: var(--sub);
-  opacity: 0; transform: translateX(20px);
+  opacity: 0; transition: opacity .14s ease;
 }}
 .case-picker.is-open .cp-foot {{
-  opacity: 1; transform: translateX(0);
-  transition: transform .36s cubic-bezier(.22, 1.25, .36, 1) calc(var(--i, 0) * 32ms), opacity .2s ease calc(var(--i, 0) * 32ms);
+  opacity: 1;
+  transition: opacity .18s ease calc(var(--i, 0) * 18ms);
 }}
 
 /* ==================== SLIDES VIEWPORT ==================== */
@@ -1030,9 +1032,9 @@ code, .mono {{ font-family: var(--mono); }}
 }}
 .rc-thumb {{
   height: 100%; max-height: 118px; width: 100%; border: 1.25px solid var(--ink); border-radius: 2px;
-  overflow: hidden; background: var(--paper); display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: #0d0f12; display: flex; align-items: center; justify-content: center;
 }}
-.rc-thumb img {{ width: 100%; height: 100%; object-fit: contain; display: block; }}
+.rc-thumb img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
 .rc-body {{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }}
 .rc-top {{ display: flex; justify-content: space-between; align-items: center; gap: 6px; }}
 .rc-kicker {{ font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--pine); }}
@@ -1677,7 +1679,7 @@ code, .mono {{ font-family: var(--mono); }}
         <div class="route-rail" id="p02RouteRail">
           <button type="button" class="route-card" data-route="template" data-rcol="1">
             <div class="rc-thumb">
-              <img src="assets/route_template_fsm.webp" alt="模板匹配与状态机示意图" />
+              <img src="assets/route_template_fsm.webp" alt="原神 BetterGI 视觉脚本实机画面" />
             </div>
             <div class="rc-body">
               <div class="rc-top">
@@ -1692,7 +1694,7 @@ code, .mono {{ font-family: var(--mono); }}
 
           <button type="button" class="route-card" data-route="cnn" data-rcol="2">
             <div class="rc-thumb" style="background:#0d0f12">
-              <img src="assets/route_cnn_subway.webp" alt="海绵宝宝版地铁跑酷整图分类原型" />
+              <img src="assets/route_cnn_subway.webp" alt="海绵宝宝版地铁跑酷整图分类原型" style="object-fit:contain" />
             </div>
             <div class="rc-body">
               <div class="rc-top">
@@ -1707,7 +1709,7 @@ code, .mono {{ font-family: var(--mono); }}
 
           <button type="button" class="route-card" data-route="rl" data-rcol="3">
             <div class="rc-thumb">
-              <img src="assets/route_rl_mario.webp" alt="马里奥端到端强化学习示意图" />
+              <img src="assets/route_rl_mario.webp" alt="Super Mario World MarI/O 神经网络试错实机画面" />
             </div>
             <div class="rc-body">
               <div class="rc-top">
@@ -1716,7 +1718,7 @@ code, .mono {{ font-family: var(--mono); }}
               </div>
               <h3>端到端强化学习</h3>
               <p>依赖开源模拟器多开百倍加速；闭源手游 25 FPS 且稀有关卡极难收敛。</p>
-              <span class="rc-rep">代表：Super Mario PPO · Atari DQN</span>
+              <span class="rc-rep">代表：Super Mario MarI/O / PPO · Atari DQN</span>
             </div>
           </button>
         </div>
