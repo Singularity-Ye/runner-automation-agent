@@ -63,6 +63,7 @@ class SplitScreenRecorder:
         self.frame_count = 0
         self._queue: queue.Queue | None = None
         self._thread: threading.Thread | None = None
+        self._pending_threads: list[threading.Thread] = []
         self._tmp_path: Path | None = None
         self._final_path: Path | None = None
 
@@ -100,23 +101,45 @@ class SplitScreenRecorder:
         except queue.Full:
             pass
 
-    def stop(self) -> Path | None:
+    def stop(self, *, wait: bool = False) -> Path | None:
         if not self.active:
+            if wait:
+                self.wait_all()
             return None
         self.active = False
         q = self._queue
         t = self._thread
         final_p = self._final_path
-        if q is not None:
-            try:
-                q.put(None, timeout=1.0)
-            except queue.Full:
-                pass
-        if t is not None:
-            t.join(timeout=8.0)
         self._queue = None
         self._thread = None
+        if q is not None:
+            try:
+                q.put_nowait(None)
+            except queue.Full:
+                # Drop oldest queued frame to signal stop immediately without blocking the live autopilot loop
+                try:
+                    q.get_nowait()
+                except queue.Empty:
+                    pass
+                try:
+                    q.put_nowait(None)
+                except queue.Full:
+                    pass
+        if t is not None:
+            self._pending_threads = [th for th in self._pending_threads if th.is_alive()]
+            self._pending_threads.append(t)
+            if wait:
+                self.wait_all()
+            else:
+                print("[REC] 已停止采集，后台异步压制 H.264 中（不阻塞当前跑酷）...")
         return final_p
+
+    def wait_all(self, timeout: float = 15.0) -> None:
+        deadline = time.monotonic() + timeout
+        for th in list(self._pending_threads):
+            rem = max(0.1, deadline - time.monotonic())
+            th.join(timeout=rem)
+        self._pending_threads = [th for th in self._pending_threads if th.is_alive()]
 
     @staticmethod
     def _compose_pair(raw_bgr, vis_bgr, screen_state: str, elapsed_s: float):
@@ -742,8 +765,7 @@ def run_bear_session(
             inst_fps = 1.0 / max(1e-4, time.monotonic() - t0)
             fps = inst_fps if fps == 0.0 else (0.85 * fps + 0.15 * inst_fps)
     finally:
-        if recorder.active:
-            recorder.stop()
+        recorder.stop(wait=True)
         capture.close()
         if controller is not None:
             controller.close()

@@ -784,11 +784,29 @@ class BearRunPlanner:
                 return mush_dec
 
             # 2. Early proactive sidestep (with 2-deep lookahead to avoid stepping into a landing trap or dead end)
+            # Single-lane static `block` signs don't need twitchy horizon dodges at y=0.34; especially when coins sit
+            # directly in front of the sign in ego lane, hold until the coins are eaten (up to lethal_danger_y=0.46)!
+            single_static_block = front.name == "block" and len(front_lanes) == 1
+            ego_coins_in_front = single_static_block and any(
+                c_lane == ego and c_ent.norm_bottom_y >= by + 0.015 for c_ent, c_lane in coins
+            )
+            if (
+                ego_coins_in_front
+                and by < self.cfg.lethal_danger_y
+                and not in_lateral
+                and not in_vertical
+                and dodge_threats[best_adj] < 0.38
+            ):
+                return BearDecision("NOOP", "hold_coins_before_block", ego, ego, lane_threats)
+
+            other_lanes_clear = all(dodge_threats[l] == 0.0 for l in (0, 1, 2) if l != ego)
             early_y = (
                 self.cfg.excavator_lookahead_y
                 if front.name == "excavator"
                 else self.cfg.tiger_lookahead_y
                 if front.name == "tiger"
+                else max(self.cfg.lookahead_y, 0.41)
+                if (single_static_block and other_lanes_clear and lane_safe_coins[best_adj] == 0)
                 else self.cfg.lookahead_y
             )
             if front.is_lethal and by >= early_y and not in_lateral and not in_vertical:

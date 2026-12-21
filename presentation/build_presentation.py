@@ -1583,6 +1583,38 @@ code, .mono {{ font-family: var(--mono); }}
 .zoom-hud-reset {{ display: none; }}
 .iz-host.iz-zoomed .zoom-hud-reset {{ display: inline-block; }}
 
+.clip-row {{ display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }}
+.clip-pill {{
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; background: var(--khaki); color: var(--ink);
+  border: 1.2px solid var(--ink); border-radius: 2px;
+  font-size: 11.5px; font-weight: 700; cursor: pointer;
+  transition: background .12s, color .12s;
+}}
+.clip-pill:hover {{ background: var(--pine); color: #ffffff; border-color: var(--pine); }}
+.clip-pill.full {{ width: 100%; justify-content: center; margin-top: 2px; padding: 4px 6px; font-size: 11px; }}
+
+/* VIDEO SHOWCASE MODAL */
+.video-modal {{
+  position: fixed; inset: 0; z-index: 230;
+  background: rgba(18, 20, 24, .82); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center; padding: 24px;
+}}
+.video-modal.open {{ display: flex; }}
+.vm-card {{
+  width: min(920px, 92vw); max-height: 90vh; overflow: hidden;
+  background: var(--paper); border: 1.8px solid var(--ink); border-radius: 4px;
+  box-shadow: 7px 7px 0 var(--ink); display: flex; flex-direction: column;
+}}
+.vm-body {{ padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }}
+.vm-stage {{
+  background: #0d0f12; border: 1.4px solid var(--ink); border-radius: 2px;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  max-height: 68vh;
+}}
+.vm-stage video {{ max-width: 100%; max-height: 68vh; display: block; object-fit: contain; }}
+.vm-cap {{ font-size: 12.5px; color: var(--sub); line-height: 1.45; }}
+
 /* ==================== ZOOMABLE & DRAGGABLE LIGHTBOX ==================== */
 .lightbox {{
   position: fixed; inset: 0; z-index: 260;
@@ -1678,7 +1710,7 @@ code, .mono {{ font-family: var(--mono); }}
               <button type="button" class="u-tab on" data-cimg="assets/run_10375_ar.webp" data-ctext="10,354 米 · 森林路段目标框与透视三道线">10,375m 森林</button>
               <button type="button" class="u-tab" data-cimg="assets/run_8613_ocean_ar.webp" data-ctext="8,613 米 · 浅海路段实机画面（1,010 金币）">8,613m 浅海</button>
               <button type="button" class="u-tab" data-cimg="assets/run_7619_curve_ar.webp" data-ctext="7,619 米 · 弯曲林荫跑道实机画面">7,619m 弯道</button>
-              <button type="button" class="u-tab" id="coverVideoTab" data-cvideo="assets/demo_split.mp4" data-ctext="实机双屏短片示意（点击播放/暂停）" hidden>实机短片</button>
+              <button type="button" class="u-tab" id="coverVideoTab" data-cvideo="assets/demo_split.mp4" data-ctext="18 秒实机双屏精华：避障 → 4,155m 峡谷藤蔓 → 7,625m 浅海">实机短片</button>
             </div>
           </div>
           <div class="specimen-stage" id="coverStage" data-zoom-src="assets/run_10375_ar.webp" data-zoom-cap="10,354 米 · 森林路段目标框与透视三道线">
@@ -1846,6 +1878,10 @@ code, .mono {{ font-family: var(--mono); }}
               <div>
                 <h3>不选端到端强化学习的原因</h3>
                 <p>闭源手游帧率受限于实机渲染（约 25 FPS），无法百倍加速采样；4,000 米藤蔓与 8,000 米浅海出现频率极低，黑盒训练收敛成本高且难以定点修补单个错误。</p>
+                <div class="clip-row">
+                  <button type="button" class="clip-pill" data-video-src="assets/clip_vine.mp4" data-video-title="实机双屏 · 4,155 米峡谷四连藤蔓摆荡" data-video-cap="左：MuMu 原生实机画面；右：状态机自动接管峡谷藤蔓长按序列，单局跑至 4,000+ 米才偶遇一次">▶ 实拍：4,155m 峡谷藤蔓 (7s)</button>
+                  <button type="button" class="clip-pill" data-video-src="assets/clip_ocean.mp4" data-video-title="实机双屏 · 7,625 米浅海零样本闯关与碰撞" data-video-cap="左：MuMu 原生实机画面；右：自动切换 ocean 场景并推进数百米，最终因未训练浅海木栅栏而撞停">▶ 实拍：7,625m 浅海路段 (8s)</button>
+                </div>
               </div>
             </div>
             <div class="phil-card c-pine">
@@ -2151,6 +2187,7 @@ code, .mono {{ font-family: var(--mono); }}
                 <img src="assets/run_8613_ocean_ar.webp" alt="8613米浅海实机画面" />
               </div>
               <span>8,613 m 浅海实拍<br>滚轮缩放 · 点击全屏</span>
+              <button type="button" class="clip-pill full" data-video-src="assets/clip_ocean.mp4" data-video-title="实机双屏 · 7,625 米浅海零样本闯关与碰撞" data-video-cap="左：MuMu 原生实机画面；右：自动切换 ocean 场景并推进，最终因未训练浅海新障碍而撞停">▶ 播放浅海双屏实拍</button>
             </div>
             <div class="next-list">
               <div class="next-row">
@@ -2227,6 +2264,25 @@ code, .mono {{ font-family: var(--mono); }}
           <p id="rmGap"></p>
         </div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO SHOWCASE MODAL -->
+<div class="video-modal" id="videoModal" role="dialog" aria-modal="true">
+  <div class="vm-card">
+    <div class="rm-head">
+      <div class="rm-head-l">
+        <span class="rm-badge">实机双屏录像</span>
+        <h3 id="vmTitle">实机双屏演示</h3>
+      </div>
+      <button type="button" class="rm-close" id="vmClose">关闭 (Esc)</button>
+    </div>
+    <div class="vm-body">
+      <div class="vm-stage">
+        <video id="vmPlayer" controls playsinline loop preload="metadata"></video>
+      </div>
+      <div class="vm-cap" id="vmCap"></div>
     </div>
   </div>
 </div>
@@ -2319,6 +2375,10 @@ code, .mono {{ font-family: var(--mono); }}
   document.addEventListener("keydown", e => {{
     if (document.getElementById("lightbox").classList.contains("open")) {{
       if (e.key === "Escape") closeLightbox();
+      return;
+    }}
+    if (document.getElementById("videoModal").classList.contains("open")) {{
+      if (e.key === "Escape") closeVideoModal();
       return;
     }}
     if (document.getElementById("routeModal").classList.contains("open")) {{
@@ -2537,6 +2597,8 @@ code, .mono {{ font-family: var(--mono); }}
     if (btn.dataset.cvideo) {{
       coverImg.style.display = "none";
       coverVideo.style.display = "block";
+      coverVideo.currentTime = 0;
+      coverVideo.play().catch(() => {{}});
       resetInlineZoom(coverStage);
       coverStage.removeAttribute("data-zoom-src");
       coverStage.style.cursor = "default";
@@ -2607,6 +2669,33 @@ code, .mono {{ font-family: var(--mono); }}
       th.addEventListener("click", () => openRouteModal(th.dataset.route));
     }});
   }}
+
+  // 6c. Highlight Video Modal (P03 vine/ocean proof clips + P07 ocean clip)
+  const videoModal = document.getElementById("videoModal");
+  const vmPlayer = document.getElementById("vmPlayer");
+  const vmTitle = document.getElementById("vmTitle");
+  const vmCap = document.getElementById("vmCap");
+  function openVideoModal(src, title, cap) {{
+    if (!src) return;
+    vmTitle.textContent = title || "实机双屏录像";
+    vmCap.textContent = cap || "";
+    vmPlayer.src = src;
+    vmPlayer.currentTime = 0;
+    videoModal.classList.add("open");
+    vmPlayer.play().catch(() => {{}});
+  }}
+  function closeVideoModal() {{
+    vmPlayer.pause();
+    videoModal.classList.remove("open");
+  }}
+  document.getElementById("vmClose").addEventListener("click", closeVideoModal);
+  videoModal.addEventListener("click", e => {{
+    if (e.target === videoModal) closeVideoModal();
+  }});
+  document.addEventListener("click", e => {{
+    const vbtn = e.target.closest("[data-video-src]");
+    if (vbtn) openVideoModal(vbtn.dataset.videoSrc, vbtn.dataset.videoTitle, vbtn.dataset.videoCap);
+  }});
 
   // 7. P03 Architecture Mermaid + Step Trace
   function renderArchNode(nid) {{

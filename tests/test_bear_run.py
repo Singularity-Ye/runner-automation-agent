@@ -1346,6 +1346,29 @@ class BearRunUnitTests(unittest.TestCase):
         )
         self.assertNotEqual(d_no_suicide.action, "LEFT")
 
+        # 22. Single-lane static `block` with coins in front: hold ego lane to eat the coins before dodging,
+        #     and still cleanly sidestep once the block reaches lethal_danger_y (0.46).
+        p_blk_coin = BearRunPlanner()
+        p_blk_coin.ego_lane = 1
+        d_eat = p_blk_coin.decide(
+            [
+                _ent("block", 0.50, 0.39, 0.14, conf=0.92),
+                _ent("coin", 0.50, 0.47, 0.06, conf=0.88),
+                _ent("coin", 0.50, 0.54, 0.06, conf=0.88),
+            ],
+            now=220.0,
+        )
+        self.assertEqual(d_eat.action, "NOOP")
+        self.assertEqual(d_eat.reason, "hold_coins_before_block")
+        d_dodge = p_blk_coin.decide(
+            [
+                _ent("block", 0.50, 0.47, 0.16, conf=0.94),
+                _ent("coin", 0.50, 0.54, 0.06, conf=0.88),
+            ],
+            now=220.4,
+        )
+        self.assertIn(d_dodge.action, ("LEFT", "RIGHT"))
+
 
 if __name__ == "__main__":
     unittest.main()
