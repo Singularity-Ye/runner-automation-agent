@@ -200,9 +200,9 @@ ARCH_NODES_DATA = {
         "layer": "实机运行 · 跑道与场景判断",
         "title": "透视推算左中右三道 + 色调区分关卡",
         "metric": "1.0 ms",
-        "metricSub": "无需额外神经网络 · 传统图像处理",
-        "role": "根据木栈道接缝与海滩护栏推算出近大远小的左中右三条跑道边界，把 YOLO 框出的物体精确对应到第几条道；同时靠画面色调占比一眼分出森林、峡谷藤蔓、浅海或结算弹窗。",
-        "io": "把 2D 目标框翻译成「障碍在第几条道、当前跑到了什么关卡」。",
+        "metricSub": "经典几何与 OpenCV · 无需神经网络",
+        "role": "画面中央那两道向地平线收拢的青色斜线（看起来像一个三角形）就是本模块画出的「三车道透视标尺」：靠木栈道接缝与海滩护栏拟合出左/中/右三条道，脚下绿点标记熊大当前车道；同时靠画面色调占比分辨森林、峡谷藤蔓或浅海。",
+        "io": "把 YOLO 的 2D 框坐标精确翻译成「物体在第几条道、当前处于什么关卡」。",
     },
     "FSM": {
         "layer": "实机运行 · 状态机决策",
@@ -241,7 +241,7 @@ ARCH_NODES_DATA = {
         "title": "AI 智能体在沙箱内自动停旧启新",
         "metric": "全自动闭环",
         "metricSub": "启动 → 实机长跑 → 排查 → 修复 → 热重启",
-        "role": "智能体直接在沙箱内启动、监控与关闭自动机脚本，无需人肉守在电脑前反复重开，持续自循环打磨出 10,375 米纪录。",
+        "role": "智能体直接在沙箱内启动、监控与关闭自动机脚本，无需人肉守在电脑前反复重开，持续自循环打磨出 10,604 米 / 2,071 金币纪录。",
         "io": "拉起模拟器后台抓屏与实时跑酷链路。",
     },
 }
@@ -335,7 +335,7 @@ DECISION_SCENARIOS = [
         "label": "04 吃到老虎蛋稳居中道",
         "tier": "第一级 · 特殊状态保护锁",
         "action": "开启 2.2 秒无敌稳态巡航",
-        "img": "assets/run_6002_beach_ar.webp",
+        "img": "assets/run_tiger_egg_ar.webp",
         "visited": ["IN", "T0"],
         "cur": "T0_LOCK",
         "edge": {"src": "T0", "dst": "T0_LOCK"},
@@ -348,7 +348,7 @@ DECISION_SCENARIOS = [
         "label": "05 峡谷藤蔓四连穿环过崖",
         "tier": "第一级 · 峡谷四段序列摆荡",
         "action": "四连精确序列（925 / 578 / 868 / 780 ms）",
-        "img": "assets/run_4411_vine_ar.webp",
+        "img": "assets/run_4399_vine_clean_ar.webp",
         "visited": ["IN", "T0"],
         "cur": "T0_VINE",
         "edge": {"src": "T0", "dst": "T0_VINE"},
@@ -370,7 +370,7 @@ DECISION_NODES_DATA = {
     "T2": {"title": "第四级 · 远距提前换道", "detail": "在挖掘机和扑面野虎还离得较远时就提前避开，留出充裕反应时间。"},
     "T2_ACT": {"title": "同等安全优先吃币道", "detail": "当左右两边一样安全时，不再机械固定往左躲，而是自动挑选金币更多的一侧。"},
     "T4": {"title": "第五级 · 安全走廊吃币", "detail": "最低优先级收益层：只要目标道没有致死障碍，主动对齐整串金币。"},
-    "T4_ACT": {"title": "边避障边连吃金币", "detail": "在保命优先级不变的前提下，实现单局最高 1,811 枚金币的顺路收益。"},
+    "T4_ACT": {"title": "边避障边连吃金币", "detail": "在保命优先级不变的前提下，实现单局最高 2,071 枚金币的顺路收益。"},
     "STAY": {"title": "保持当前车道", "detail": "脚下安全且没有更划算的选择，减少多余滑动，让画面与定位更稳。"},
 }
 
@@ -429,7 +429,7 @@ CRASH_CASES = [
         "short": "峡谷藤蔓四连穿环着陆",
         "tag": "序列校准",
         "title": "记录人工长按与松手节奏，四连摆荡稳定穿前 3 金币环落回石拱门",
-        "img": "assets/run_4411_vine_ar.webp",
+        "img": "assets/run_4399_vine_clean_ar.webp",
         "cap": "4,411 米峡谷着陆留影 · 4 根藤蔓精确序列回放 + 对岸石拱门状态桥接",
         "what": "早期固定短脉宽虽能过崖但容易擦着对岸山壁落地；且第 4 根藤靠近对岸绿崖时场景识别短暂掉出峡谷态，漏掉最后一荡。",
         "why": "第 1 根藤需要长蓄力（约 925ms）才能拉高弧线穿环，而第 4 根藤前对岸草坡入镜导致颜色分类短暂切为未知态。",
@@ -574,7 +574,7 @@ SLIDE_META = [
     {"id": "p03", "group": "系统链路", "label": "实机运行与智能体排查循环", "tag": "运行循环"},
     {"id": "p04", "group": "数据与评测", "label": "从 200 帧到 704 帧：标注与评测", "tag": "标注评测"},
     {"id": "p05", "group": "决策逻辑", "label": "复杂局面如何拍板：五级状态机", "tag": "状态机"},
-    {"id": "p08", "group": "边界与开源", "label": "在 10,375 米处停下：局限与演示", "tag": "边界演示"},
+    {"id": "p08", "group": "边界与开源", "label": "在 10,604 米处停下：局限与开源", "tag": "边界开源"},
 ]
 
 ROUTE_MODALS = {
@@ -1564,6 +1564,15 @@ code, .mono {{ font-family: var(--mono); }}
 .iz-host img {{ transform-origin: center center; will-change: transform; -webkit-user-drag: none; }}
 .iz-host.iz-zoomed {{ cursor: grab !important; }}
 .iz-host.iz-dragging {{ cursor: grabbing !important; }}
+.iz-host.iz-video-mode .zoom-hud {{ display: none !important; }}
+.repo-pill {{
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; background: var(--khaki); color: var(--ink);
+  border: 1.3px solid var(--ink); border-radius: 3px;
+  font-family: var(--mono); font-size: 11.5px; font-weight: 800;
+  text-decoration: none; transition: background .12s, color .12s;
+}}
+.repo-pill:hover {{ background: var(--pine); color: #ffffff; border-color: var(--pine); }}
 .zoom-hud {{
   position: absolute; right: 8px; bottom: 8px; z-index: 6;
   display: inline-flex; align-items: center; gap: 5px;
@@ -1702,13 +1711,13 @@ code, .mono {{ font-family: var(--mono); }}
             <div class="cover-tag">深度学习课程实践 · YOLO26n + 透视几何 + 状态机</div>
             <h1 class="cover-title">熊大快跑<br/><em>基于 YOLO 与状态机的跑酷控制</em></h1>
             <p class="cover-desc">
-              高速 3D 跑酷中，障碍外观随光照与地形剧烈变化，而避障动作必须严守毫秒级几何边界。我们将任务拆回三个各司其职的层次：<strong>单一轻量 YOLO 负责看懂物体与姿态，透视几何负责标定三条跑道，分级状态机负责守住保命底线</strong>——单局实测推进至 <strong>10,375 米</strong>，并在零浅海训练样本下自主闯入 8,613 米浅海。
+              高速 3D 跑酷中，障碍外观随光照与地形剧烈变化，而避障动作必须严守毫秒级几何边界。我们将任务拆回三个各司其职的层次：<strong>单一轻量 YOLO 负责看懂物体与姿态，透视几何负责标定三条跑道，分级状态机负责守住保命底线</strong>——单局实测推进至 <strong>10,604 米 · 2,071 枚金币</strong>，并在零浅海训练样本下自主闯入 8,613 米浅海。
             </p>
           </div>
 
           <div class="kpi-quad">
             <div class="kpi-card k-pine">
-              <div class="kpi-val">10,375 m</div>
+              <div class="kpi-val">10,604 m</div>
               <div class="kpi-lbl">单局最高实测里程</div>
               <div class="kpi-sub">途经森林、峡谷藤蔓、海滩与弯道路段</div>
             </div>
@@ -1723,7 +1732,7 @@ code, .mono {{ font-family: var(--mono); }}
               <div class="kpi-sub">704 帧 16 类验证集 mAP50 为 92.6% · 后台抓屏 52.7 FPS</div>
             </div>
             <div class="kpi-card k-amber">
-              <div class="kpi-val">1,811 枚</div>
+              <div class="kpi-val">2,071 枚</div>
               <div class="kpi-lbl">单局最高实测金币</div>
               <div class="kpi-sub">在安全避障前提下优先选择高金币车道</div>
             </div>
@@ -1733,20 +1742,20 @@ code, .mono {{ font-family: var(--mono); }}
         <aside class="cover-right">
           <div class="specimen-head">
             <span style="font-size:12.5px;font-weight:700;color:var(--sub);white-space:nowrap">实机视角</span>
-            <div class="u-tabs" id="coverTabs" style="gap:14px">
-              <button type="button" class="u-tab on" data-cimg="assets/run_10375_ar.webp" data-ctext="10,354 米 · 森林路段目标框与透视三道线">10,375m 森林</button>
+            <div class="u-tabs" id="coverTabs" style="gap:12px">
+              <button type="button" class="u-tab on" id="coverVideoTab" data-cvideo="assets/clip_10604.mp4" data-cposter="assets/poster_10604.webp" data-ctext="10,604 米 · 2,071 金币双屏实拍（左原生 · 右识别与透视三道）">10,604m 实拍</button>
+              <button type="button" class="u-tab" data-cvideo="assets/demo_split.mp4" data-cposter="assets/poster_10604.webp" data-ctext="27 秒三幕双屏精华：10,604m 森林 → 4,155m 峡谷藤蔓 → 7,625m 浅海">三幕精华</button>
               <button type="button" class="u-tab" data-cimg="assets/run_8613_ocean_ar.webp" data-ctext="8,613 米 · 浅海路段实机画面（1,010 金币）">8,613m 浅海</button>
               <button type="button" class="u-tab" data-cimg="assets/run_7619_curve_ar.webp" data-ctext="7,619 米 · 弯曲林荫跑道实机画面">7,619m 弯道</button>
-              <button type="button" class="u-tab" id="coverVideoTab" data-cvideo="assets/demo_split.mp4" data-ctext="18 秒实机双屏精华：避障 → 4,155m 峡谷藤蔓 → 7,625m 浅海">实机短片</button>
             </div>
           </div>
-          <div class="specimen-stage" id="coverStage" data-zoom-src="assets/run_10375_ar.webp" data-zoom-cap="10,354 米 · 森林路段目标框与透视三道线">
-            <img id="coverImg" src="assets/run_10375_ar.webp" alt="熊大快跑实机视觉画面" />
-            <video id="coverVideo" controls playsinline preload="metadata" src="assets/demo_split.mp4" style="display:none;width:100%;height:100%;object-fit:contain;background:#0f1115"></video>
+          <div class="specimen-stage iz-video-mode" id="coverStage" style="cursor:default">
+            <img id="coverImg" src="assets/run_10375_ar.webp" alt="熊大快跑实机视觉画面" style="display:none" />
+            <video id="coverVideo" controls playsinline loop preload="metadata" poster="assets/poster_10604.webp" src="assets/clip_10604.mp4" style="display:block;width:100%;height:100%;object-fit:contain;background:#0f1115"></video>
           </div>
           <div class="specimen-cap">
-            <span id="coverCap">10,354 米 · 森林路段目标框与透视三道线</span>
-            <b>滚轮缩放 · 点击全屏</b>
+            <span id="coverCap">10,604 米 · 2,071 金币双屏实拍（左原生 · 右识别与透视三道）</span>
+            <b id="coverHint">点击播放 / 暂停</b>
           </div>
         </aside>
       </div>
@@ -2177,7 +2186,7 @@ code, .mono {{ font-family: var(--mono); }}
       <div class="slide-head">
         <div class="sh-lead">
           <span class="sh-num">07</span>
-          <h2>在 10,375 米处停下：已知边界、8,613 米浅海与开源计划</h2>
+          <h2>在 10,604 米处停下：已知边界、8,613 米浅海与开源仓库</h2>
         </div>
         <div class="sh-sub">记录当前系统已经做到与尚未覆盖的清晰边界，随后进入现场实机演示</div>
       </div>
@@ -2202,7 +2211,7 @@ code, .mono {{ font-family: var(--mono); }}
             <div class="take-no">03</div>
             <div>
               <h3>事故留档配合单元测试控制回归</h3>
-              <p>每次运行失败自动保存死前 140 帧画面与日志，修补后固化为 21 项边界测试，逐步将单局实测里程提升至 10,375 米。</p>
+              <p>每次运行失败自动保存死前 140 帧画面与日志，修补后固化为 21 项边界测试，逐步将单局实测里程提升至 10,604 米 / 2,071 金币。</p>
             </div>
           </div>
         </div>
@@ -2231,20 +2240,23 @@ code, .mono {{ font-family: var(--mono); }}
                 <span>熊大本体框目前绑定默认皮肤；7,619 米后的弯曲林荫道与破万米后的极速节奏，仍需增量微调或轻量化时序预测。</span>
               </div>
               <div class="next-row">
-                <b>方向三 · Boss 战预警与社区开源复现</b>
-                <span>项目即将整理开源（含全部检测权重、21 项单测与采集工具链），方便社区扩展光头强 Boss 投掷物预警与更多角色适配。</span>
+                <b>方向三 · GitHub 开源仓库与社区接力</b>
+                <span>已整理完整工程仓库（含 YOLO26n 权重、21 项单元测试、ADB 抓屏与采集工具链），欢迎复现与接力扩展浅海标注与 Boss 战预警。</span>
+                <div style="margin-top:6px">
+                  <a class="repo-pill" href="https://github.com/Singularity-Ye/runner-automation-agent" target="_blank" rel="noopener">GitHub · Singularity-Ye/runner-automation-agent ↗</a>
+                </div>
               </div>
             </div>
           </div>
 
           <div class="cmd-block">
-            <span>现场实机启动命令</span>
-            <pre>python play_bear_run.py --weights weights/bear-run-v6.pt --capture mumu-ipc</pre>
+            <span>现场实机置顶演示命令（F6 切换置顶 · F7 双屏录屏 · F8 暂停/继续）</span>
+            <pre>python play_bear_run.py --weights weights/bear-run-v6.pt --capture mumu-ipc --topmost</pre>
           </div>
 
           <div class="thanks-line">
             <div>感谢各位老师与同学聆听</div>
-            <em>项目即将开源 · 欢迎提问与实机检验</em>
+            <a class="repo-pill" href="https://github.com/Singularity-Ye/runner-automation-agent" target="_blank" rel="noopener">开源仓库指引 ↗</a>
           </div>
         </aside>
       </div>
@@ -2648,18 +2660,14 @@ code, .mono {{ font-family: var(--mono); }}
     openLightbox(box.getAttribute("data-zoom-src"), box.getAttribute("data-zoom-cap"));
   }});
 
-  // 6. P01 Cover Specimen Switcher (+ silent optional short demo video)
+  // 6. P01 Cover Specimen Switcher (default: latest 10,604m split-screen video)
   const coverTabs = document.getElementById("coverTabs");
   const coverImg = document.getElementById("coverImg");
   const coverVideo = document.getElementById("coverVideo");
-  const coverVideoTab = document.getElementById("coverVideoTab");
   const coverCap = document.getElementById("coverCap");
+  const coverHint = document.getElementById("coverHint");
   const coverStage = document.getElementById("coverStage");
-  if (coverVideo && coverVideoTab) {{
-    coverVideo.addEventListener("loadedmetadata", () => {{
-      coverVideoTab.hidden = false;
-    }});
-  }}
+  mountInlineZoom(coverStage);
   coverTabs.addEventListener("click", e => {{
     const btn = e.target.closest(".u-tab");
     if (!btn) return;
@@ -2669,20 +2677,29 @@ code, .mono {{ font-family: var(--mono); }}
     if (btn.dataset.cvideo) {{
       coverImg.style.display = "none";
       coverVideo.style.display = "block";
+      if (btn.dataset.cposter) coverVideo.poster = btn.dataset.cposter;
+      if (coverVideo.getAttribute("src") !== btn.dataset.cvideo) {{
+        coverVideo.setAttribute("src", btn.dataset.cvideo);
+        coverVideo.load();
+      }}
       coverVideo.currentTime = 0;
       coverVideo.play().catch(() => {{}});
       resetInlineZoom(coverStage);
+      coverStage.classList.add("iz-video-mode");
       coverStage.removeAttribute("data-zoom-src");
       coverStage.style.cursor = "default";
+      if (coverHint) coverHint.textContent = "点击播放 / 暂停";
     }} else {{
       if (coverVideo) {{ coverVideo.pause(); coverVideo.style.display = "none"; }}
       coverImg.style.display = "block";
       const src = btn.dataset.cimg;
       coverImg.src = src;
       resetInlineZoom(coverStage);
+      coverStage.classList.remove("iz-video-mode");
       coverStage.setAttribute("data-zoom-src", src);
       coverStage.setAttribute("data-zoom-cap", txt);
       coverStage.style.cursor = "zoom-in";
+      if (coverHint) coverHint.textContent = "滚轮缩放 · 点击全屏";
     }}
   }});
 
