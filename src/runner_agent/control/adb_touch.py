@@ -7,21 +7,40 @@ import time
 from pathlib import Path
 from typing import Optional, Tuple
 
-_COMMON_MUMU_ADB_PATHS = (
-    Path(r"D:\Program Files\Netease\MuMu\nx_device\15.0\shell\adb.exe"),
-    Path(r"C:\Program Files\Netease\MuMu\nx_device\15.0\shell\adb.exe"),
-    Path(r"D:\Program Files\Netease\MuMuPlayer-12.0\shell\adb.exe"),
-    Path(r"C:\Program Files\Netease\MuMuPlayer-12.0\shell\adb.exe"),
+_COMMON_MUMU_ADB_PATHS = tuple(
+    Path(f"{drive}/{sub}")
+    for drive in ("D:", "C:", "E:", "F:")
+    for sub in (
+        "Program Files/Netease/MuMu/nx_device/15.0/shell/adb.exe",
+        "Program Files/Netease/MuMu/nx_main/adb.exe",
+        "Program Files/Netease/MuMu/shell/adb.exe",
+        "Program Files/Netease/MuMuPlayer-12.0/shell/adb.exe",
+        "Program Files/Netease/MuMuPlayerGlobal-12.0/shell/adb.exe",
+        "Netease/MuMu/nx_device/15.0/shell/adb.exe",
+        "Netease/MuMu/shell/adb.exe",
+    )
 )
 
-_DEFAULT_SERIALS = ("127.0.0.1:16384", "127.0.0.1:7555", "emulator-5554")
+_DEFAULT_SERIALS = ("127.0.0.1:16384", "127.0.0.1:7555", "emulator-5554", "127.0.0.1:5555", "127.0.0.1:62001")
 
 
 def find_mumu_adb(explicit_path: Optional[str | Path] = None) -> Optional[Path]:
-    if explicit_path:
-        p = Path(explicit_path)
-        if p.is_file():
-            return p
+    for cand in (explicit_path, os.environ.get("ADB_PATH", "").strip() or None):
+        if cand:
+            p = Path(cand)
+            if p.is_file():
+                return p
+    # Discover adb.exe inside any running or configured MuMu install directory
+    try:
+        from runner_agent.capture.mumu_ipc import _discover_mumu_roots
+
+        for root in _discover_mumu_roots():
+            for rel in ("nx_device/15.0/shell/adb.exe", "nx_main/adb.exe", "shell/adb.exe"):
+                p = root / rel
+                if p.is_file():
+                    return p
+    except Exception:
+        pass
     for candidate in _COMMON_MUMU_ADB_PATHS:
         if candidate.is_file():
             return candidate
@@ -133,7 +152,9 @@ class AdbTouchController:
             return None
 
         kwargs = _popen_kwargs()
-        for target in ("127.0.0.1:16384", "127.0.0.1:7555"):
+        env_serial = os.environ.get("ADB_SERIAL", "").strip()
+        probe_targets = [env_serial] if env_serial and ":" in env_serial else ["127.0.0.1:16384", "127.0.0.1:7555"]
+        for target in probe_targets:
             try:
                 subprocess.run(
                     [str(exe), "connect", target],
@@ -157,11 +178,28 @@ class AdbTouchController:
             if len(parts) >= 2 and parts[1] == "device":
                 online.append(parts[0])
 
-        chosen = None
-        for preferred in _DEFAULT_SERIALS:
-            if preferred in online:
-                chosen = preferred
-                break
+        # Fallback probe for BlueStacks / Nox if no MuMu/USB device is online yet
+        if not online and not env_serial:
+            for extra in ("127.0.0.1:5555", "127.0.0.1:62001"):
+                try:
+                    subprocess.run([str(exe), "connect", extra], capture_output=True, timeout=2, **kwargs)
+                except Exception:
+                    pass
+            try:
+                devices_out = subprocess.check_output([str(exe), "devices"], text=True, timeout=3, **kwargs)
+                for line in devices_out.splitlines()[1:]:
+                    parts = line.strip().split()
+                    if len(parts) >= 2 and parts[1] == "device":
+                        online.append(parts[0])
+            except Exception:
+                pass
+
+        chosen = env_serial if (env_serial and env_serial in online) else None
+        if chosen is None:
+            for preferred in _DEFAULT_SERIALS:
+                if preferred in online:
+                    chosen = preferred
+                    break
         if chosen is None and online:
             chosen = online[0]
         if chosen is None:
